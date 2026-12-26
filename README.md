@@ -60,7 +60,7 @@ replace a default.
 
 ---
 
-## 🚀 Releases
+## 🔖 Releases
 
 This repository follows [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html) (SemVer).
 A repository calls the workflows at a release's version tag, such as `v1.2.0`.
@@ -116,6 +116,15 @@ also runs, and the version each tool is pinned to.
 
 No license is granted: all rights reserved. Under GitHub's Terms of Service, other GitHub users can
 still view and fork this public repository, as GitHub's page _Licensing a repository_ explains.
+
+---
+
+## 🔗 See Also
+
+- [Template](https://github.com/tannergolden/template): the files every repository on the account
+  starts with.
+- [Callers](docs/references/Callers.md): what each caller runs, and what it grants.
+- [Documentation](docs/README.md): this repository's own pages.
 
 ---
 
