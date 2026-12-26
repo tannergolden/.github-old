@@ -45,7 +45,8 @@ release holds and how each repository moves to one.
 
 Start with [Calling The Workflows](docs/distribution/Calling-The-Workflows.md) to call the workflows
 from a repository, or with [Community Health Files](docs/references/Community-Health-Files.md) to
-replace a default.
+replace a default. [Prompts](.agents/PROMPTS.md) holds ready-made requests to give an AI agent for
+work that only this repository has.
 
 ---
 
