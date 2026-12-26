@@ -124,7 +124,6 @@ still view and fork this public repository, as GitHub's page _Licensing a reposi
 - [Template](https://github.com/tannergolden/template): the files every repository on the account
   starts with.
 - [Callers](docs/references/Callers.md): what each caller runs, and what it grants.
-- [Documentation](docs/README.md): this repository's own pages.
 
 ---
 
