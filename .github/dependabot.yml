@@ -5,8 +5,9 @@
 # in docs/distribution/Changing-A-Universal-Workflow.md gives the steps.
 version: 2
 updates:
+  # The workflows, an action at the root, and every composite action.
   - package-ecosystem: 'github-actions'
-    directory: '/'
+    directories: ['/', '/.github/actions/*']
     schedule:
       interval: 'weekly'
     # A release must be a week old before Dependabot proposes it.
@@ -21,7 +22,7 @@ updates:
       prefix: 'build'
       word-separator: '-'
       branch-name-case: 'lowercase'
-    # Minor and patch updates arrive together; each major update arrives alone. The group's
+    # Minor and patch updates arrive together, and each major update arrives alone. A group's
     # name is one short word, since Dependabot builds the title from it.
     groups:
       actions:
