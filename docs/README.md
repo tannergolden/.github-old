@@ -89,6 +89,13 @@ What to look up: tables of what each file holds, what reads it, and where it is 
 
 ---
 
+## 🔬 Research
+
+[Research](research/README.md) holds the reports on what was looked into for this repository, and says
+how to write and recheck one. Look there before you research anything.
+
+---
+
 ## 🔗 See Also
 
 - [Repository Defaults](../README.md): what this repository gives every repository on the account.
