@@ -39,6 +39,7 @@ carry out, and each page links to the standard behind it rather than repeating i
 | Call the universal workflows from a repository                   | [Calling The Workflows](distribution/Calling-The-Workflows.md)                          |
 | Change a universal workflow, or add one                          | [Changing A Universal Workflow](distribution/Changing-A-Universal-Workflow.md)          |
 | Fix a check that failed, such as `baseline-checks / Secret scan` | The page for its first half, such as [Baseline Checks](distribution/Baseline-Checks.md) |
+| Look into a question, or recheck an answer                       | [Research](research/README.md)                                                          |
 
 ---
 
@@ -91,8 +92,11 @@ What to look up: tables of what each file holds, what reads it, and where it is 
 
 ## 🔬 Research
 
-[Research](research/README.md) holds the reports on what was looked into for this repository, and says
-how to write and recheck one. Look there before you research anything.
+What was looked into, and what was found.
+
+| Document                       | Covers                                                                |
+| :----------------------------- | :-------------------------------------------------------------------- |
+| [Research](research/README.md) | The reports on what was looked into, and how to write and recheck one |
 
 ---
 
