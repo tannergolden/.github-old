@@ -112,8 +112,7 @@ class Block(Docs):
             }
         )
         self.assertIn(
-            "## ⚙️ Operations\n\nWhat runs here.\n\n"
-            "More in [its README](operations/README.md).\n\n|",
+            "## ⚙️ Operations\n\nWhat runs here. [Operations index](operations/README.md)\n\n|",
             block,
         )
         self.assertIn("## 📁 Plain\n\n|", block)

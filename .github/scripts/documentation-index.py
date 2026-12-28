@@ -154,10 +154,9 @@ def block(base):
         inside = [folder, *folder.parents][: len(folder.relative_to(base).parts)]
         name = " / ".join(called(each) for each in reversed(inside))
         parts.append(f"## {emoji[1] if emoji else '📁'} {name}")
-        if lead(text):
-            parts.append(lead(text))
         if readme.is_file():
-            parts.append(f"More in [its README]({address(readme, base)}).")
+            its = f"[{cell(called(folder))} index]({address(readme, base)})"
+            parts.append(f"{lead(text)} {its}".strip())
         if pages(folder):
             parts.append(table(rows(folder)))
         parts.append("---")
