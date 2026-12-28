@@ -1,0 +1,28 @@
+name: 📚 Documentation Index
+
+# Writes the documentation index again once a week, on Mondays at 1:41 pm UTC. Run it by hand, from
+# the Actions tab, to have it sooner.
+# It calls the reusable workflow beside it by local path, which GitHub resolves to the same commit,
+# so a change is checked by the version it changes.
+
+on:
+  schedule:
+    - cron: '41 13 * * 1'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  # One run at a time, scheduled or by hand and from any branch, since each works on the same branch
+  # and issue: a run waits for the one before it, and none is cancelled midway.
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  documentation-index:
+    name: documentation-index
+    permissions:
+      contents: write # put the fresh index on a branch of its own
+      issues: write # keep the issue that links the pull request to open
+      pull-requests: read # find the pull request already open from that branch
+    uses: ./.github/workflows/documentation-index.yml
