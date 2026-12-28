@@ -3,8 +3,8 @@ name: ⏰ Schedule
 # The daily sweeps: scans the whole history for secrets, checks the workflows and root files again,
 # hands an item back to triage once its author answers, closes what is left waiting, and catches up
 # the labels and statuses that a run with a read-only token left alone. On Mondays it brings the
-# documentation's index and related links up to date, and in the first week of a month it posts the
-# summary of the month before to Discussions.
+# documentation's index, links and License section up to date, and in the first week of a month it
+# posts the summary of the month before to Discussions.
 # It runs at 12:41 pm UTC, the first time each day when midnight has passed in every time zone, so a
 # month is over everywhere before its summary posts. Run it by hand, from the Actions tab, after a
 # run that failed or that GitHub dropped.

@@ -115,8 +115,17 @@ also runs, and the version each tool is pinned to.
 
 ## 📜 License
 
-No license is granted: all rights reserved. Under GitHub's Terms of Service, other GitHub users can
-still view and fork this public repository, as GitHub's page _Licensing a repository_ explains.
+<!-- license: written from the license file, so change that file and not this block -->
+
+No license is granted: all rights reserved.
+
+| For you         | In short                                                                           |
+| :-------------- | :--------------------------------------------------------------------------------- |
+| **You may**     | View this repository, and fork it on GitHub, as GitHub's Terms of Service allow    |
+| **You may not** | Copy, change, share or sell any of it, or use it in other work, without permission |
+| **To ask**      | Contact [@tannergolden](https://github.com/tannergolden) before you use any of it  |
+
+<!-- end of generated block -->
 
 ---
 

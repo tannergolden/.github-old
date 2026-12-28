@@ -1000,6 +1000,7 @@ class ScriptSource(unittest.TestCase):
         ("discussion-posts.yml", "discussion-posts"): "Discussion posts",
         ("documentation-upkeep.yml", "documentation-index"): "Documentation index",
         ("documentation-upkeep.yml", "related-links"): "Related links",
+        ("documentation-upkeep.yml", "license-section"): "License section",
         ("pull-request-triage.yml", "release-preview"): "Release preview",
         ("release.yml", "release"): "Release",
     }

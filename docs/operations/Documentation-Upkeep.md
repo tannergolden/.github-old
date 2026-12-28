@@ -1,8 +1,8 @@
 <!--
 title: '📇 DOCUMENTATION UPKEEP'
-description: 'How the Documentation Upkeep workflow keeps the index and the related links in step with the pages: the lines each goes between, where each part comes from, the issue that links the pull request, and each warning. Read it before you add the index to a README, call the workflow or change it, or when an index or a link is wrong.'
+description: 'How the Documentation Upkeep workflow keeps the index, the related links and the License section of the README in step with the pages: the lines each goes between, where each part comes from, the issue that links the pull request, and each warning. Read it before you add the index to a README, call the workflow or change it, or when an index or a link is wrong.'
 type: reference
-keywords: [documentation upkeep, documentation index, related links, see also, docs readme, generated index, weekly, folder readme, pull request link]
+keywords: [documentation upkeep, documentation index, related links, see also, license section, rights, docs readme, generated index, weekly, folder readme, pull request link]
 -->
 
 <!-- markdownlint-disable MD041 -->
@@ -13,7 +13,7 @@ keywords: [documentation upkeep, documentation index, related links, see also, d
 
 <a name="top"></a>
 
-**Keeps the index and the related links in step with the pages, once a week.**
+**Keeps the index, the links and the License section up to date, once a week.**
 
 _You open each pull request with one link._
 
@@ -25,20 +25,21 @@ _You open each pull request with one link._
 
 Documentation Upkeep, [`documentation-upkeep.yml`](../../.github/workflows/documentation-upkeep.yml),
 reads every page under `docs/` on the default branch and brings up to date what follows from them.
-It holds two jobs, and each runs
+It holds three jobs, and each runs
 [`documentation-upkeep.py`](../../.github/scripts/documentation-upkeep.py) for its own part:
 
 - **Documentation index** writes the index of `docs/` from what each page says of itself.
 - **Related links** fills the See Also section of each page with the pages closest to it.
+- **License section** says in the root `README.md` what the repository's license allows.
 
-Neither writes to a long-lived branch or opens a pull request of its own. A pull request a workflow
+None writes to a long-lived branch or opens a pull request of its own. A pull request a workflow
 opens needs a setting that also lets workflows approve pull requests, which
 [Repository Settings][settings] keeps off, and its checks wait for a person. So each job leaves its
 change on a branch, and one issue holds a link. You open the pull request with it, and its checks
 run at once.
 
 Of this repository's callers, only [⏰ Schedule](../../.github/workflows/.github-schedule.yml) calls
-it. On its daily run both jobs do their work on Mondays, in UTC, and pass at once on other days, as
+it. On its daily run the jobs do their work on Mondays, in UTC, and pass at once on other days, as
 `waits for Monday`. So a page that changes often asks for one pull request a week, not one a day. A
 caller whose cron names its days gets the work done in each of its runs. Start the caller by hand,
 from the **Actions** tab, to have it sooner.
@@ -124,6 +125,42 @@ Leave the section to the job, so its links stay current.
 
 ---
 
+## 📜 Stating The License
+
+License section says in the root `README.md` what the license at the root of the repository allows,
+and follows it as it is added, changed or removed:
+
+| The root holds                    | The section says                                                  |
+| :-------------------------------- | :---------------------------------------------------------------- |
+| No license file                   | What a reader may and may not do, and who to ask                  |
+| A license GitHub names            | What a reader may do and must do, and what the license leaves out |
+| Its own license, or several files | That the repository has its own license, with a link to each file |
+
+A file counts as a license when its name starts with `LICENSE`, `LICENCE`, `UNLICENSE` or `COPYING`,
+in any case. GitHub compares the whole text of the file, so a license with a clause of its own is
+never taken for the standard one.
+
+The job adds the section above See Also or the footer where a README has none, and writes it
+between two lines:
+
+```markdown
+<!-- license: written from the license file, so change that file and not this block -->
+<!-- end of generated block -->
+```
+
+- **A License section you wrote stays as it is.** To hand it over, put the two lines in place of its
+  text.
+- **The words come from GitHub's labels** for a license, such as `commercial-use`, and each label
+  always reads the same. A label the job does not know shows in GitHub's own words.
+- **The copyright line** is copied from an MIT, BSD or ISC license. Others hold no line of the
+  owner's.
+- **A private repository without a license** gets no word on viewing or forking, which GitHub's terms
+  allow only in a public one.
+
+The footers are not the job's to keep: the line beside the credit stays as a person wrote it.
+
+---
+
 ## 🔧 The Jobs
 
 Each job checks out the default branch and compares its part with what the pages say. What it does
@@ -146,10 +183,11 @@ To offer a change, a job works through these steps:
    opened it. Its link opens the pull request with the title and the description filled in, and the
    merge closes the issue.
 
-| Job                 | Its branch                 | Its issue                              |
-| :------------------ | :------------------------- | :------------------------------------- |
-| Documentation index | `docs/documentation-index` | The documentation index is out of date |
-| Related links       | `docs/related-links`       | Some See Also links are out of date    |
+| Job                 | Its branch                 | Its issue                                   |
+| :------------------ | :------------------------- | :------------------------------------------ |
+| Documentation index | `docs/documentation-index` | The documentation index is out of date      |
+| Related links       | `docs/related-links`       | Some See Also links are out of date         |
+| License section     | `docs/license-section`     | The README's License section is out of date |
 
 Each commit's title takes an emoji that none of the last hundred commits' titles holds, while one is
 left. A page with neither a `description:` nor a bold line gets an empty row and a warning.
@@ -179,10 +217,11 @@ the API with the run's own token.
 
 <!-- generated by tests/doc_blocks.py from documentation-upkeep.yml: jobs -->
 
-| Job                 | ID                    | Asks for                                                                                                                                                                                                               |
-| :------------------ | :-------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Documentation index | `documentation-index` | `contents: write`: put the fresh index on a branch of its own<br />`issues: write`: keep the issue that links the pull request to open<br />`pull-requests: read`: find the pull request already open from that branch |
-| Related links       | `related-links`       | `contents: write`: put the fresh links on a branch of its own<br />`issues: write`: keep the issue that links the pull request to open<br />`pull-requests: read`: find the pull request already open from that branch |
+| Job                 | ID                    | Asks for                                                                                                                                                                                                                 |
+| :------------------ | :-------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Documentation index | `documentation-index` | `contents: write`: put the fresh index on a branch of its own<br />`issues: write`: keep the issue that links the pull request to open<br />`pull-requests: read`: find the pull request already open from that branch   |
+| Related links       | `related-links`       | `contents: write`: put the fresh links on a branch of its own<br />`issues: write`: keep the issue that links the pull request to open<br />`pull-requests: read`: find the pull request already open from that branch   |
+| License section     | `license-section`     | `contents: write`: put the fresh section on a branch of its own<br />`issues: write`: keep the issue that links the pull request to open<br />`pull-requests: read`: find the pull request already open from that branch |
 
 <!-- end of generated block -->
 
@@ -200,7 +239,7 @@ jobs:
   documentation-upkeep:
     name: documentation-upkeep
     permissions:
-      contents: write # put the fresh index on a branch of its own; put the fresh links on a branch of its own
+      contents: write # put the fresh index on a branch of its own; put the fresh links on a branch of its own; put the fresh section on a branch of its own
       issues: write # keep the issue that links the pull request to open
       pull-requests: read # find the pull request already open from that branch
     uses: tannergolden/.github/.github/workflows/documentation-upkeep.yml@<version>
@@ -212,16 +251,18 @@ jobs:
 
 ## 🧯 Troubleshooting
 
-| The run says                                                             | Because                                                                            | Do this                                                                                  |
-| :----------------------------------------------------------------------- | :--------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------- |
-| `No README under docs/ holds the lines the index goes between.`          | No `README.md` under `docs/` holds the block                                       | Add the two lines, as [Adding The Index](#-adding-the-index) shows, or remove the caller |
-| `<page> has no description, so its row says nothing.`                    | The page has neither a `description:` nor a bold line                              | Give the page a `description:`                                                           |
-| `<readme> has the line that starts the index, but not '<line>' after it` | The block's last line is gone, so the job cannot tell where it ends. The job fails | Put the line back                                                                        |
-| `docs/README.md does not hold the lines the index goes between, …`       | Related links works only where the index is kept                                   | Add the two lines to `docs/README.md`                                                    |
-| `<page>: a See Also block starts, but …`                                 | The block's last line is gone. The job fails                                       | Put the line back                                                                        |
-| `The branch <branch> ends in a commit this workflow did not make, …`     | A person committed to the job's branch                                             | Merge the branch through a pull request, or delete it                                    |
-| `This repository has issues turned off, …`                               | The job has no issue to keep the link in                                           | Open the link from the run's summary, or turn issues on                                  |
-| `<method> <path>: <answer>`                                              | A call to GitHub failed. The job fails, and the summary says `could not finish`    | Read GitHub's answer and fix its cause. The next run finishes what this one left         |
+| The run says                                                                 | Because                                                                            | Do this                                                                                  |
+| :--------------------------------------------------------------------------- | :--------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------- |
+| `No README under docs/ holds the lines the index goes between.`              | No `README.md` under `docs/` holds the block                                       | Add the two lines, as [Adding The Index](#-adding-the-index) shows, or remove the caller |
+| `<page> has no description, so its row says nothing.`                        | The page has neither a `description:` nor a bold line                              | Give the page a `description:`                                                           |
+| `<readme> has the line that starts the index, but not '<line>' after it`     | The block's last line is gone, so the job cannot tell where it ends. The job fails | Put the line back                                                                        |
+| `docs/README.md does not hold the lines the index goes between, …`           | Related links works only where the index is kept                                   | Add the two lines to `docs/README.md`                                                    |
+| `<page>: a See Also block starts, but …`                                     | The block's last line is gone. The job fails                                       | Put the line back                                                                        |
+| `A person keeps the License section of README.md, or there is no README.md.` | The section has no block, so the job leaves it alone                               | Nothing, or put the block in place of its text                                           |
+| `README.md has the line that starts the license, but no '<line>' after it`   | The block's last line is gone. The job fails                                       | Put the line back                                                                        |
+| `The branch <branch> ends in a commit this workflow did not make, …`         | A person committed to the job's branch                                             | Merge the branch through a pull request, or delete it                                    |
+| `This repository has issues turned off, …`                                   | The job has no issue to keep the link in                                           | Open the link from the run's summary, or turn issues on                                  |
+| `<method> <path>: <answer>`                                                  | A call to GitHub failed. The job fails, and the summary says `could not finish`    | Read GitHub's answer and fix its cause. The next run finishes what this one left         |
 
 ---
 

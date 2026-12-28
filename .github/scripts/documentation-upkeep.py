@@ -20,14 +20,21 @@ branch:
       <!-- see also: picked from the pages, so write a link of your own above this block -->
       <!-- end of generated block -->
 
+- License section writes what the license at the root allows in the License section of the root
+  README, between these two lines, and adds the section where there is none:
+
+      <!-- license: written from the license file, so change that file and not this block -->
+      <!-- end of generated block -->
+
 On a daily schedule each does its work on Mondays, in UTC, and in any other run at once.
 
 A job writes nothing to the default branch. When its part is out of date, it puts the fresh one on
 a branch of its own, in one commit, and keeps one issue with a link that opens the pull request,
 filled in. A person opens it, so its checks run as they do for anyone's.
 
-With no REPOSITORY in the environment, as on a computer, it does the work of every job in the folder
-it runs in, and calls no API.
+With no REPOSITORY in the environment, as on a computer, it does the work of the first two jobs in
+the folder it runs in, and calls no API. GitHub alone names a license, so the third needs a run
+there.
 """
 
 import collections
@@ -119,9 +126,9 @@ def width(text):
     )
 
 
-def table(rows):
-    """The table of ROWS, laid out as Prettier lays one out."""
-    rows = [("Document", "Covers"), *rows]
+def table(rows, head=("Document", "Covers")):
+    """The table of ROWS under HEAD, laid out as Prettier lays one out."""
+    rows = [head, *rows]
     wide = [max(3, *(width(row[i]) for row in rows)) for i in (0, 1)]
 
     def line(row):
@@ -379,6 +386,16 @@ def item(path, said, base):
     return "\n".join([*lines, line])
 
 
+def footer(lines):
+    """Where a page's footer starts: the last rule with a centered block under it, or None."""
+    rules = (
+        n
+        for n in range(len(lines) - 1, 0, -1)
+        if lines[n] == "---" and "\n".join(lines[n + 1 :]).lstrip().startswith("<div")
+    )
+    return next(rules, None)
+
+
 def ways_up(page, root):
     """The line that always links the repository's README and the nearest index above PAGE."""
     above = page.parent if page.name != "README.md" else page.parent.parent
@@ -401,14 +418,7 @@ def with_picks(text, up, picks):
         inside = without_picks(lines[start:end])
         after = lines[end:]
     elif up or picks:
-        plain = [x for x, _ in outline(text)]
-        # Before the footer: the last rule with a centered block under it.
-        rules = (
-            n
-            for n in range(len(plain) - 1, 0, -1)
-            if plain[n] == "---" and "\n".join(plain[n + 1 :]).lstrip().startswith("<div")
-        )
-        start = next(rules, None)
+        start = footer(lines)
         inside = ["## 🔗 See Also", ""]
         if start is None:
             lines = [*text.rstrip("\n").split("\n"), "", "---", ""]
@@ -498,6 +508,154 @@ def written(root):
     return Found(held, fresh, sorted(set(silent)))
 
 
+LICENSED = "<!-- license: written from the license file, so change that file and not this block -->"
+# The licenses whose own text holds the owner's copyright line.
+SIGNED = {"mit", "isc", "bsd-2-clause", "bsd-3-clause"}
+# What each of GitHub's labels for a license means to a reader.
+MAY = {
+    "modifications": "change it",
+    "distribution": "share it",
+    "patent-use": "use its contributors' patents",
+}
+MUST = {
+    "include-copyright": "keep the copyright and license notice in every copy",
+    "include-copyright--source": "keep the copyright and license notice in every copy of its code",
+    "document-changes": "say what you changed",
+    "disclose-source": "publish the source of what you share",
+    "network-use-disclose": "offer the source to anyone who uses it over a network",
+    "same-license": "keep the same license on it",
+    "same-license--file": "keep the same license on each file you change",
+    "same-license--library": "keep the same license on your changes to it",
+}
+# Wraps text without breaking an address.
+WHOLE = {"break_long_words": False, "break_on_hyphens": False}
+SUMMARY = "This is a summary, not legal advice. Where the two differ, the license decides."
+
+
+def series(items, word="and"):
+    """ITEMS as one list in words, with a comma before the last where an item holds an 'and'."""
+    if len(items) < 2:
+        return "".join(items)
+    long = len(items) > 2 and any(" and " in item for item in items)
+    return f"{', '.join(items[:-1])}{',' if long else ''} {word} {items[-1]}"
+
+
+def opened(text):
+    return text[:1].upper() + text[1:]
+
+
+def said_of(labels, known):
+    """What LABELS mean, in the order of KNOWN. One GitHub adds later shows in its own words."""
+    late = [label.replace("-", " ") for label in labels if label not in known]
+    return [known[label] for label in known if label in labels] + late
+
+
+def allowed(about):
+    """The table of what the license ABOUT describes lets a reader do."""
+    may, must, no = (about[key] for key in ("permissions", "conditions", "limitations"))
+    how = [
+        w for k, w in (("commercial-use", "commercially"), ("private-use", "privately")) if k in may
+    ]
+    use = [f"use it {series(how, 'or')}"] if how else []
+    rest = [label for label in may if label not in ("commercial-use", "private-use")]
+    known = {
+        "warranty": "any warranty",
+        "trademark-use": "any right to its trademarks",
+        "patent-use": "any right to its patents",
+    }
+    without = opened(series(said_of([x for x in no if x != "liability"], known), "or"))
+    held = "The author is not liable for what happens when you use it"
+    rows = [
+        ("**You may**", opened(series(use + said_of(rest, MAY)))),
+        ("**You must**", opened(series(said_of(must, MUST)))),
+        (
+            "**Not included**",
+            ". ".join(x for x in (without, held if "liability" in no else "") if x),
+        ),
+    ]
+    return table([(name, cell(said)) for name, said in rows if said], ("For you", "In short"))
+
+
+def unlicensed(repo, server, private):
+    """What the section says where no file grants a license."""
+    owner = repo.split("/")[0]
+    view = "View this repository, and fork it on GitHub, as GitHub's Terms of Service allow"
+    no = "Copy, change, share or sell any of it, or use it in other work, without permission"
+    rows = [
+        # Those terms cover a public repository alone.
+        *([] if private else [("**You may**", view)]),
+        ("**You may not**", no),
+        ("**To ask**", f"Contact [@{owner}]({server}/{owner}) before you use any of it"),
+    ]
+    said = "No license is granted: all rights reserved."
+    return f"{said}\n\n{table(rows, ('For you', 'In short'))}"
+
+
+def license_at(root, repo, server, sha):
+    """What the License section says of the license in ROOT, by the name GitHub gives it at SHA."""
+    files = sorted(
+        p
+        for p in root.iterdir()
+        if p.is_file() and re.match(r"(un)?licen[sc]e|copying", p.name, re.I)
+    )
+    if not files:
+        return unlicensed(repo, server, api(f"repos/{repo}")["private"])
+    found = api(f"repos/{repo}/license?ref={sha}", missing={}) if len(files) == 1 else {}
+    key = (found.get("license") or {}).get("key", "other")
+    if key == "other" or found["path"] != files[0].name:
+        # Its terms are its own, so only the file can say what they are.
+        links = series([f"[{p.name}](/{urllib.parse.quote(p.name)})" for p in files])
+        said = f"This repository has its own license. Read {links} before you use any of it."
+        return textwrap.fill(said, 100, **WHOLE)
+    about = api(f"licenses/{key}")
+    name = about["name"].removeprefix("The ")
+    name += "" if "licen" in name.lower() else " license"
+    said = f"Distributed under the [{name}](/{urllib.parse.quote(files[0].name)})."
+    text = files[0].read_text(encoding="utf-8", errors="replace")
+    owner = re.search(r"^\s*Copyright (?:\(c\)|©) ([^\[<\n]+?)\.?\s*$", text, re.M | re.I)
+    line = f"Copyright © {owner[1]}. " if owner and key in SIGNED else ""
+    opening = textwrap.fill(line + said, 100, **WHOLE)
+    return f"{opening}\n\n{allowed(about)}\n\n{SUMMARY}"
+
+
+def with_license(text, said):
+    """TEXT, the root README, with SAID in its License section. A section without the block is a
+    person's, and stays as it is. With no section, one goes above See Also or the footer."""
+    block = f"{LICENSED}\n\n{said}\n\n{END}"
+    lines = text.split("\n")
+    if LICENSED in lines:
+        start = lines.index(LICENSED)
+        if END not in lines[start:]:
+            raise ValueError(
+                f"README.md has the line that starts the license, but no '{END}' after it"
+            )
+        return "\n".join([*lines[:start], block, *lines[lines.index(END, start) + 1 :]])
+    if any(plain and re.match(r"## .*\blicen[sc]e\b", x, re.I) for x, plain in outline(text)):
+        return text
+    part = ["## 📜 License", "", block, ""]
+    also = section(text)
+    if also:
+        return "\n".join([*lines[: also[0]], *part, "---", "", *lines[also[0] :]])
+    foot = footer(lines)
+    if foot is None:
+        return "\n".join([*text.rstrip("\n").split("\n"), "", "---", "", *part])
+    return "\n".join([*lines[:foot], "---", "", *part, *lines[foot:]])
+
+
+def licensed(root):
+    """What the License section of the root README should be. It writes nothing."""
+    front, env = root / "README.md", os.environ
+    if not front.is_file() or front.is_symlink():
+        return Found([], {}, [])
+    said = license_at(root, env["REPOSITORY"], env["SERVER_URL"], env["BASE_SHA"])
+    raw = front.read_bytes().decode("utf-8")
+    text = raw.replace("\r\n", "\n")
+    new = with_license(text, said)
+    held = ["README.md"] if LICENSED in new else []
+    new = new.replace("\n", "\r\n") if "\r\n" in raw else new
+    return Found(held, {} if new == raw else {"README.md": new}, [])
+
+
 class Job(NamedTuple):
     """What one job keeps, and the words it offers a change with."""
 
@@ -549,6 +707,22 @@ JOBS = {
         passed="the links picked are the closest pages",
         doubt="whether each link helps the page's reader.",
         risk="A link that does not help is the sign of a problem. One you write takes its place.",
+    ),
+    "license-section": Job(
+        name="License section",
+        find=licensed,
+        branch="docs/license-section",
+        issue="The README's License section is out of date",
+        subject="docs(license): {} bring the License section up to date",
+        emoji="⚖📜🖋🪪🔏📝🧾🗞🏛🪧🗃",
+        none="A person keeps the License section of README.md, or there is no README.md.",
+        fine="The License section matches the license",
+        stale="The license changed, and the License section of `README.md` does not show it yet.",
+        bullet="`docs(license)`: writes the License section again in",
+        left="the license itself, and the rest of the README.",
+        passed="the section matches the license at the root, as GitHub names it",
+        doubt="whether the license at the root is the one the owner wants.",
+        risk="A section that names the wrong license is the sign of a problem.",
     ),
 }
 BOT = "github-actions[bot]"
@@ -849,8 +1023,11 @@ def waits(cron, day):
 
 
 def write_here(root):
-    """Does the work of every job in the folder ROOT, one after the other."""
+    """Does the work of each job that needs no answer from GitHub, in the folder ROOT."""
     for job in JOBS.values():
+        if job.find is licensed:
+            print(f"{job.name}: only GitHub names a license, so a run there writes it")
+            continue
         found = job.find(root)
         for path, text in found.fresh.items():
             (root / path).write_bytes(text.encode("utf-8"))
