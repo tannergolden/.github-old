@@ -422,6 +422,104 @@ class LicenseSection(Docs):
         self.assertEqual(text.count("\n"), text.count("\r\n"))
 
 
+class Statuses(Docs):
+    """The notice under a page's title that says where it stands."""
+
+    HEAD = '<div align="center">\n\n# Page\n\n<a name="top"></a>\n\n**A page.**\n\n</div>\n'
+    BODY = "\n---\n\n## One\n\nText.\n"
+
+    def page(self, **fields):
+        lines = "\n".join(f"{name}: {value}" for name, value in fields.items())
+        return f"<!--\ntitle: Page\n{lines}\n-->\n\n{self.HEAD}{self.BODY}"
+
+    def after(self, text, day=datetime.date(2026, 12, 28)):
+        """The page TEXT after a pass on DAY, which a second pass must leave as it is."""
+        with mock.patch.object(index, "today", lambda: day):
+            self.write({"docs/A.md": text})
+            self.write(index.statuses(self.root).fresh)
+            self.assertEqual(index.statuses(self.root).fresh, {}, "a second pass changes nothing")
+        return (self.root / "docs/A.md").read_bytes().decode("utf-8")
+
+    def test_a_page_that_does_not_hold_says_so_below_its_header(self):
+        for fields, mark, said in (
+            ({"status": "draft"}, "WARNING", "is a draft"),
+            ({"status": "deprecated"}, "WARNING", "do not follow it"),
+            ({"status": "archived"}, "NOTE", "kept as history"),
+            ({"status": "'Proposed'", "type": "record"}, "NOTE", "not in force yet"),
+            ({"status": "'Rejected'", "type": "record"}, "NOTE", "was rejected"),
+        ):
+            with self.subTest(fields):
+                text = self.after(self.page(**fields))
+                before, notice = text.split(index.NOTICE)
+                notice, after = notice.split(index.END)
+                self.assertTrue(before.endswith(self.HEAD + "\n"))
+                self.assertTrue(notice.startswith(f"\n\n> [!{mark}]\n> This "), notice)
+                self.assertIn(said, notice)
+                self.assertEqual(after, "\n" + self.BODY)
+
+    def test_an_example_of_a_notice_in_code_stays(self):
+        example = f"\n```markdown\n{index.NOTICE}\n{index.END}\n```\n"
+        for fields, notices in (({}, 0), ({"status": "draft"}, 1)):
+            with self.subTest(fields):
+                text = self.after(self.page(**fields) + example)
+                self.assertTrue(text.endswith(example))
+                self.assertEqual(text.count(index.NOTICE), 1 + notices)
+        self.assertEqual(self.after(text.replace("status: draft", "")), self.page() + example)
+
+    def test_a_page_that_holds_and_a_decision_whose_record_says_why_get_none(self):
+        for fields in (
+            {},
+            {"status": "current"},
+            {"status": "'Accepted'", "type": "record"},
+            {"status": "'Superseded'", "type": "record"},
+            {"status": "'Deprecated'", "type": "record"},
+            {"status": "draft", "type": "template"},
+            {"verified": "2020-01-01", "type": "guide"},
+            {"verified": "2020-01-01", "type": "template"},
+            {"verified": "soon", "type": "record"},
+        ):
+            with self.subTest(fields):
+                text = self.page(**fields)
+                self.assertEqual(self.after(text), text)
+
+    def test_a_report_says_so_once_its_claims_are_over_three_months_old(self):
+        for checked, day, old in (
+            ("2026-09-28", datetime.date(2026, 12, 28), False),
+            ("2026-09-28", datetime.date(2026, 12, 29), True),
+            ("2026-11-30", datetime.date(2027, 2, 28), False),
+            ("2026-11-30", datetime.date(2027, 3, 1), True),
+            ("2027-01-31", datetime.date(2027, 4, 30), False),
+            ("2027-01-31", datetime.date(2027, 5, 1), True),
+        ):
+            with self.subTest(checked=checked, day=day):
+                text = self.after(self.page(type="record", verified=checked), day)
+                self.assertEqual("over three months ago" in text, old)
+        self.assertIn("last checked on 31 January 2027, over", text)
+
+    def test_the_notice_changes_and_goes_with_its_cause(self):
+        plain = self.page(status="current")
+        for ends in ("\n", "\r\n"):
+            page = plain.replace("\n", ends)
+            text = self.after(page.replace("current", "draft"))
+            text = self.after(text.replace("status: draft", "status: archived"))
+            self.assertNotIn("is a draft", text)
+            self.assertEqual(text.count(index.NOTICE), 1)
+            self.assertEqual(self.after(text.replace("status: archived", "status: current")), page)
+
+    def test_a_title_with_no_centered_header_takes_it_right_below(self):
+        text = "<!--\nstatus: draft\n-->\n\n# Page\n\nText.\n\n<div>\n\nEnd.\n\n</div>\n"
+        self.assertIn(f"# Page\n\n{index.NOTICE}\n", self.after(text + "\n## One\n"))
+        self.assertIn(f"# Page\n\n{index.NOTICE}\n", self.after(text))
+
+    def test_a_block_with_no_end_or_a_page_with_no_title_stops_the_job(self):
+        for text, said in (
+            (f"<!--\nstatus: draft\n-->\n\n# Page\n\n{index.NOTICE}\n", "docs/A.md: a status"),
+            ("<!--\nstatus: draft\n-->\n\nText.\n", "docs/A.md: it has no title"),
+        ):
+            with self.subTest(said), self.assertRaisesRegex(ValueError, said):
+                self.after(text)
+
+
 class SeeAlso(Docs):
     """The links the script picks for each page, and where it puts them."""
 
@@ -1159,8 +1257,9 @@ class Offers(Docs):
         files = {
             "README.md": "# Mine\n",
             "docs/README.md": EMPTY,
-            "docs/A.md": page("One", keywords="[harbour, tides, anchors]") + "\nSee [B](B.md).\n",
-            "docs/B.md": page("Two", keywords="[harbour, tides, anchors]"),
+            "docs/A.md": page("One", keywords="[harbour]") + "\nSee [B](B.md).\n",
+            "docs/B.md": page("Two", keywords="[harbour]"),
+            "docs/C.md": page("Three", status="draft"),
         }
         github = self.github(files)
         for job in index.JOBS:
@@ -1170,8 +1269,9 @@ class Offers(Docs):
         )
         for job, paths in (
             ("documentation-index", "docs/README.md"),
-            ("related-links", "docs/A.md\ndocs/B.md\ndocs/README.md"),
+            ("related-links", "docs/A.md\ndocs/B.md\ndocs/C.md\ndocs/README.md"),
             ("license-section", "README.md"),
+            ("status-notices", "docs/C.md"),
         ):
             with self.subTest(job):
                 about = index.JOBS[job]
@@ -1244,6 +1344,7 @@ class Workflow(unittest.TestCase):
         "documentation-index": "Write the index",
         "related-links": "Pick the related links",
         "license-section": "Write the License section",
+        "status-notices": "Write the status notices",
     }
 
     def test_the_step_hands_the_script_what_it_reads(self):

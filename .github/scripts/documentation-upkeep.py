@@ -27,17 +27,25 @@ branch:
       <!-- license: written from the license file, so change that file and not this block -->
       <!-- end of generated block -->
 
+- Status notices tells a reader, under the title of a page of docs/, what its metadata alone says:
+  that it is a draft, deprecated or archived, that a decision is not in force, or that a report's
+  claims were last checked over three months ago. The notice goes between two lines of its own, and
+  goes away with its cause:
+
+      <!-- status notice: written from the metadata above, so change that and not this block -->
+      <!-- end of generated block -->
+
 On a daily schedule each does its work on Mondays, in UTC, and in any other run at once.
 
 A job writes nothing to the default branch. When its part is out of date, it puts the fresh one on
 a branch of its own, in one commit, and keeps one issue with a link that opens the pull request,
 filled in. A person opens it, so its checks run as they do for anyone's.
 
-With no REPOSITORY in the environment, as on a computer, it does the work of the first two jobs in
-the folder it runs in, and calls no API. GitHub alone names a license, so the third needs a run
-there.
+With no REPOSITORY in the environment, as on a computer, it does the work of each job but License
+section in the folder it runs in, and calls no API. Only GitHub names a license.
 """
 
+import calendar
 import collections
 import datetime
 import json
@@ -682,6 +690,105 @@ def licensed(root):
     return Found(held, {} if new == raw else {"README.md": new}, [])
 
 
+NOTICE = (
+    "<!-- status notice: written from the metadata above, so change that and not this block -->"
+)
+STATUS = {
+    "draft": ("WARNING", "This page is a draft, and does not apply yet."),
+    "deprecated": ("WARNING", "This page is deprecated: do not follow it any more."),
+    "archived": ("NOTE", "This page is archived: it is kept as history, and may be out of date."),
+    "proposed": ("NOTE", "This decision is proposed, and not in force yet."),
+    "rejected": ("NOTE", "This decision was rejected, so it is not in force."),
+}
+
+
+def months_on(day, months):
+    """DAY some MONTHS later, or the last day of that month where it is shorter."""
+    year, month = divmod(day.year * 12 + day.month - 1 + months, 12)
+    last = calendar.monthrange(year, month + 1)[1]
+    return datetime.date(year, month + 1, min(day.day, last))
+
+
+def notice(text, day):
+    """What a reader of the page TEXT should know on DAY before the rest, as an alert, or none."""
+    status, kind = field(text, "status").lower(), field(text, "type")
+    # The author of a decision record writes why it was replaced or retired in the record itself.
+    if status in STATUS and not (kind == "record" and status == "deprecated"):
+        mark, said = STATUS[status]
+        return f"> [!{mark}]\n> {said}"
+    try:
+        checked = datetime.date.fromisoformat(field(text, "verified"))
+    except ValueError:
+        return ""
+    if kind != "record" or months_on(checked, 3) >= day:
+        return ""
+    when = f"{checked.day} {checked:%B %Y}"
+    return (
+        f"> [!WARNING]\n> These claims were last checked on {when}, over three months ago.\n"
+        "> Check them again before you rely on one."
+    )
+
+
+def noticed(lines):
+    """The line where the notice of a page starts, or None. An example of one in code is not one."""
+    read = outline("\n".join("" if line == NOTICE else line for line in lines))
+    found = (n for n, (_, plain) in enumerate(read) if plain and lines[n] == NOTICE)
+    return next(found, None)
+
+
+def with_notice(text, said):
+    """TEXT with the notice SAID under its title, or with none."""
+    lines = text.split("\n")
+    start = noticed(lines)
+    if start is not None:
+        if END not in lines[start:]:
+            raise ValueError(f"a status notice starts, but has no '{END}' after it")
+        after = lines[lines.index(END, start) + 1 :]
+        while after and not after[0].strip():
+            after = after[1:]
+        lines = [*lines[:start], *after]
+    if not said:
+        return "\n".join(lines)
+    plain = [plain for _, plain in outline("\n".join(lines))]
+    title = next((n for n, x in enumerate(lines) if plain[n] and x.startswith("# ")), None)
+    if title is None:
+        raise ValueError("it has no title for a status notice to go under")
+    place = title + 1
+    above = next((x for x in reversed(lines[:title]) if x.strip()), "")
+    if above.startswith("<div") and "</div>" in lines[title:]:
+        # Below the centered header, since GitHub draws no alert inside one.
+        place = lines.index("</div>", title) + 1
+    after = lines[place:]
+    while after and not after[0].strip():
+        after = after[1:]
+    return "\n".join([*lines[:place], "", NOTICE, "", said, "", END, "", *after])
+
+
+def statuses(root):
+    """The notice each page of docs/ should open with. It writes nothing."""
+    held, fresh = [], {}
+    for page in sorted((root / "docs").rglob("*.md")):
+        if page.is_symlink():
+            continue
+        path = page.relative_to(root).as_posix()
+        raw = page.read_bytes().decode("utf-8")
+        text = raw.replace("\r\n", "\n")
+        # The metadata of a template is for whoever fills it in.
+        if field(text, "type") == "template":
+            continue
+        said = notice(text, today())
+        if not said and noticed(text.split("\n")) is None:
+            continue
+        held.append(path)
+        try:
+            new = with_notice(text, said)
+        except ValueError as error:
+            raise ValueError(f"{path}: {error}") from None
+        if new != text:
+            fresh[path] = new.replace("\n", "\r\n") if "\r\n" in raw else new
+    return Found(held, fresh, [])
+
+
 class Job(NamedTuple):
     """What one job keeps, and the words it offers a change with."""
 
@@ -749,6 +856,22 @@ JOBS = {
         passed="the section matches the license at the root, as GitHub names it",
         doubt="whether the license at the root is the one the owner wants.",
         risk="A section that names the wrong license is the sign of a problem.",
+    ),
+    "status-notices": Job(
+        name="Status notices",
+        find=statuses,
+        branch="docs/status-notices",
+        issue="Some status notices are out of date",
+        subject="docs(status): {} bring the status notices up to date",
+        emoji="🚥🪧📢⏳🕰📅🔔🚩🏁📆🧭",
+        none="No page under docs/ needs a notice of where it stands.",
+        fine="The status notices match the pages",
+        stale="Some pages under `docs/` changed where they stand, and do not show it yet.",
+        bullet="`docs(status)`: writes the notice under the title again in",
+        left="the rest of each page. To drop a notice, change the metadata it comes from.",
+        passed="each notice matches the metadata of its page",
+        doubt="whether the claims a notice calls old still hold.",
+        risk="A notice on a page that holds is the sign of a problem, and comes from its metadata.",
     ),
 }
 BOT = "github-actions[bot]"
