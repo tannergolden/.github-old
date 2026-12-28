@@ -1,19 +1,19 @@
 <!--
-title: '📇 DOCUMENTATION INDEX'
-description: 'How the Documentation Index workflow writes the index of a repository from its pages: the lines the index goes between, where each row comes from, the issue that links the pull request, and each warning. Read it before you add the index to a README, call the workflow or change it, or when an index is wrong.'
+title: '📇 DOCUMENTATION UPKEEP'
+description: 'How the Documentation Upkeep workflow keeps the index in step with the pages: the lines the index goes between, where each row comes from, the issue that links the pull request, and each warning. Read it before you add the index to a README, call the workflow or change it, or when an index is wrong.'
 type: reference
-keywords: [documentation index, docs readme, generated index, weekly, table of contents, folder readme, pull request link]
+keywords: [documentation upkeep, documentation index, docs readme, generated index, weekly, folder readme, pull request link]
 -->
 
 <!-- markdownlint-disable MD041 -->
 
 <div align="center">
 
-# 📇 DOCUMENTATION INDEX
+# 📇 DOCUMENTATION UPKEEP
 
 <a name="top"></a>
 
-**Writes the index of `docs/` from the pages themselves, once a week.**
+**Keeps the index of `docs/` in step with the pages, once a week.**
 
 _You open its pull request with one link._
 
@@ -23,10 +23,10 @@ _You open its pull request with one link._
 
 ## 💡 What It Does
 
-Documentation Index, [`documentation-index.yml`](../../.github/workflows/documentation-index.yml),
+Documentation Upkeep, [`documentation-upkeep.yml`](../../.github/workflows/documentation-upkeep.yml),
 reads every page under `docs/` on the default branch and writes the index from what each page says
 of itself. It holds one job, **Documentation index**, which runs
-[`documentation-index.py`](../../.github/scripts/documentation-index.py).
+[`documentation-upkeep.py`](../../.github/scripts/documentation-upkeep.py).
 
 It never writes to a long-lived branch, and it opens no pull request of its own. A pull request a
 workflow opens needs a setting that also lets workflows approve pull requests, which
@@ -34,10 +34,11 @@ workflow opens needs a setting that also lets workflows approve pull requests, w
 fresh index on a branch, and one issue holds a link. You open the pull request with it, and its
 checks run at once.
 
-Of this repository's callers, only
-[📚 Documentation Index](../../.github/workflows/.github-documentation-index.yml) calls it, on
-Mondays at 1:41 pm UTC. Start that caller by hand, from the **Actions** tab, to have the index
-sooner.
+Of this repository's callers, only [⏰ Schedule](../../.github/workflows/.github-schedule.yml) calls
+it. On its daily run the job does its work on Mondays, in UTC, and passes at once on other days, as
+`waits for Monday`. So a page that changes often asks for one pull request a week, not one a day. A
+caller whose cron names its days gets the work done in each of its runs. Start the caller by hand,
+from the **Actions** tab, to have it sooner.
 
 ---
 
@@ -56,7 +57,7 @@ an index of that folder alone. A README without them is left as it is.
 
 ---
 
-## 🗂️ Where Each Part Comes From
+## 🗂️ Where Each Row Comes From
 
 To change the index, change the page a row comes from. The next run writes over a change made
 inside the block.
@@ -77,26 +78,29 @@ nor a `README.md` gets no section.
 
 ## 🔧 The Job
 
-The job checks out the default branch and compares each block with what the pages say. What it does
+The job checks out the default branch and compares its part with what the pages say. What it does
 next depends on what it finds:
 
-- **No README holds the block**: it passes with a notice, as `none here`, and calls no API.
-- **Every block is right**: it passes, as `up to date`. It closes its issue if that is open, and
+- **There is nothing for it here**: it passes with a notice, as `none here`, and calls no API.
+- **Everything is right**: it passes, as `up to date`. It closes its issue if that is open, and
   deletes its branch if no pull request uses it.
-- **A block is out of date**: it offers the fresh one, as below, and passes, as `out of date`.
+- **Something is out of date**: it offers the fresh one, as below, and passes, as `out of date`.
 
-To offer an index, the job works through these steps:
+To offer a change, the job works through these steps:
 
-1. **It looks for a pull request already open from its branch**, `docs/documentation-index`. With
-   one open, it changes nothing, as `waiting for its pull request`. The run after the merge writes
-   any later change.
+1. **It looks for a pull request already open from its branch.** With one open, it changes nothing,
+   as `waiting for its pull request`. The run after the merge writes any later change.
 2. **It checks who made the branch's last commit.** When a person did, it warns and stops there, as
    `branch in use`, so nobody's work is lost.
-3. **It puts the fresh index on the branch**, in one commit on top of the default branch, made and
-   signed off by `github-actions[bot]`. A branch that already holds the same commit stays.
-4. **It opens or reopens its issue**, `The documentation index is out of date`. There is only ever
-   one, found by its title and by the bot that opened it. Its link opens the pull request with the
-   title and the description filled in, and the merge closes the issue.
+3. **It puts its change on the branch**, in one commit on top of the default branch, made and signed
+   off by `github-actions[bot]`. A branch that already holds the same commit stays.
+4. **It opens or reopens its issue.** There is only ever one, found by its title and by the bot that
+   opened it. Its link opens the pull request with the title and the description filled in, and the
+   merge closes the issue.
+
+| Job                 | Its branch                 | Its issue                              |
+| :------------------ | :------------------------- | :------------------------------------- |
+| Documentation index | `docs/documentation-index` | The documentation index is out of date |
 
 Each commit's title takes an emoji that none of the last hundred commits' titles holds, while one is
 left. A page with neither a `description:` nor a bold line gets an empty row and a warning.
@@ -105,13 +109,13 @@ left. A page with neither a `description:` nor a bold line gets an empty row and
 
 ## 🎛️ Inputs & Outputs
 
-<!-- generated by tests/doc_blocks.py from documentation-index.yml: inputs -->
+<!-- generated by tests/doc_blocks.py from documentation-upkeep.yml: inputs -->
 
 It takes no inputs.
 
 <!-- end of generated block -->
 
-<!-- generated by tests/doc_blocks.py from documentation-index.yml: outputs -->
+<!-- generated by tests/doc_blocks.py from documentation-upkeep.yml: outputs -->
 
 It sets no outputs.
 
@@ -124,7 +128,7 @@ It sets no outputs.
 The job asks only for what the table below shows, and the calling job grants the same. It calls the
 API with the run's own token.
 
-<!-- generated by tests/doc_blocks.py from documentation-index.yml: jobs -->
+<!-- generated by tests/doc_blocks.py from documentation-upkeep.yml: jobs -->
 
 | Job                 | ID                    | Asks for                                                                                                                                                                                                               |
 | :------------------ | :-------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -136,20 +140,20 @@ API with the run's own token.
 
 ## 📞 Calling It
 
-A repository calls it from a caller of its own, `documentation-index.yml`, once a week, at a
-release's version tag, as [Pinning A Release][pinning] sets out. This is the calling job.
+A repository calls it from its ⏰ Schedule caller, `schedule.yml`, at a release's version tag, as
+[Pinning A Release][pinning] sets out. This is the calling job.
 
-<!-- generated by tests/doc_blocks.py from documentation-index.yml: calling-job -->
+<!-- generated by tests/doc_blocks.py from documentation-upkeep.yml: calling-job -->
 
 ```yaml
 jobs:
-  documentation-index:
-    name: documentation-index
+  documentation-upkeep:
+    name: documentation-upkeep
     permissions:
       contents: write # put the fresh index on a branch of its own
       issues: write # keep the issue that links the pull request to open
       pull-requests: read # find the pull request already open from that branch
-    uses: tannergolden/.github/.github/workflows/documentation-index.yml@<version>
+    uses: tannergolden/.github/.github/workflows/documentation-upkeep.yml@<version>
 ```
 
 <!-- end of generated block -->
@@ -187,7 +191,7 @@ jobs:
 
 <div align="center">
 
-**Describe a page well, and the index follows.**
+**Describe a page well, and the rest follows.**
 
 [↑ Back to Top](#top)
 

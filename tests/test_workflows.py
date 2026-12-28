@@ -998,7 +998,7 @@ class ScriptSource(unittest.TestCase):
     # Each such job, and the title its annotations carry.
     JOBS = {
         ("discussion-posts.yml", "discussion-posts"): "Discussion posts",
-        ("documentation-index.yml", "documentation-index"): "Documentation index",
+        ("documentation-upkeep.yml", "documentation-index"): "Documentation index",
         ("pull-request-triage.yml", "release-preview"): "Release preview",
         ("release.yml", "release"): "Release",
     }
