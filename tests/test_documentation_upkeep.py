@@ -2,6 +2,7 @@
 against a fake GitHub that keeps real git objects, so every tree and commit is one git accepts."""
 
 import contextlib
+import datetime
 import importlib.util
 import io
 import json
@@ -17,19 +18,20 @@ from unittest import mock
 import fake_gh
 from fake_api import needs_yq
 
-SCRIPT = Path(__file__).resolve().parents[1] / ".github" / "scripts" / "documentation-index.py"
+SCRIPT = Path(__file__).resolve().parents[1] / ".github" / "scripts" / "documentation-upkeep.py"
 REPO = "owner/repo"
 SERVER = "https://github.com"
 
 
 def load():
-    spec = importlib.util.spec_from_file_location("documentation_index", SCRIPT)
+    spec = importlib.util.spec_from_file_location("documentation_upkeep", SCRIPT)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
 
 
 index = load()
+JOB = index.JOBS["documentation-index"]
 EMPTY = f"# Documentation\n\nBefore.\n\n{index.START}\n{index.END}\n\nAfter.\n"
 
 
@@ -233,7 +235,7 @@ class GitHub:
         above = [arg for parent in parents for arg in ("-p", parent)]
         return self.git("commit-tree", tree, *above, data=message.encode("utf-8"))
 
-    def head(self, branch=index.BRANCH):
+    def head(self, branch=JOB.branch):
         found = self.git("for-each-ref", "--format=%(objectname)", f"refs/heads/{branch}")
         return found or None
 
@@ -323,12 +325,14 @@ class Offers(Docs):
         self.write(files)
         return GitHub(folder.name, files, **about)
 
-    def go(self, github, code=0):
+    def go(self, github, code=0, job="documentation-index", cron=""):
         """One run of the script on the checkout, against GITHUB. Gives its log and summary."""
         github.calls.clear()
         summary = self.root / "summary.md"
         summary.write_text("", "utf-8")
         env = {
+            "JOB": job,
+            "SCHEDULE": cron,
             "REPOSITORY": REPO,
             "SERVER_URL": SERVER,
             "BASE_SHA": github.base,
@@ -362,7 +366,7 @@ class Offers(Docs):
         title = github.git("show", "-s", "--format=%s", sha)
         github.base = github.commit(tree, title, [github.base], "ada@example.com")
         github.git("update-ref", "refs/heads/Development", github.base)
-        github.git("update-ref", "-d", f"refs/heads/{index.BRANCH}")
+        github.git("update-ref", "-d", f"refs/heads/{JOB.branch}")
         for issue in github.issues:
             issue["state"] = "closed"
         self.write({"docs/README.md": github.show(github.base, "docs/README.md") + "\n"})
@@ -385,7 +389,7 @@ class Offers(Docs):
                 self.assertIn("| [A](A.md)", github.show(sha, "docs/README.md"))
                 self.assertEqual(before, (self.root / "docs/README.md").read_bytes())
                 [issue] = github.issues
-                self.assertEqual((issue["title"], issue["state"]), (index.TITLE, "open"))
+                self.assertEqual((issue["title"], issue["state"]), (JOB.issue, "open"))
                 _, where, query = self.link(issue)
                 self.assertEqual(
                     where, f"{SERVER}/{REPO}/compare/Development...docs/documentation-index"
@@ -463,7 +467,7 @@ class Offers(Docs):
     def test_an_open_pull_request_is_left_alone(self):
         github = self.github()
         self.go(github)
-        github.pulls.append({"number": 7, "branch": index.BRANCH})
+        github.pulls.append({"number": 7, "branch": JOB.branch})
         self.write({"docs/C.md": page("Three")})
         _, summary = self.go(github)
         self.assertEqual(github.writes(), [])
@@ -474,7 +478,7 @@ class Offers(Docs):
         self.go(github)
         tip = github.head()
         theirs = github.commit(github.tree({"x": "y"}), "mine", [tip], "ada@example.com")
-        github.git("update-ref", f"refs/heads/{index.BRANCH}", theirs)
+        github.git("update-ref", f"refs/heads/{JOB.branch}", theirs)
         self.write({"docs/C.md": page("Three")})
         log, _ = self.go(github)
         self.assertIn("::warning title=Documentation index::The branch", log)
@@ -486,11 +490,11 @@ class Offers(Docs):
     def test_another_s_issue_or_a_pull_request_with_the_title_is_not_taken_for_its_own(self):
         github = self.github()
         github.issues += [
-            {"number": 1, "state": "open", "title": index.TITLE, "user": {"login": "ada"}},
+            {"number": 1, "state": "open", "title": JOB.issue, "user": {"login": "ada"}},
             {
                 "number": 2,
                 "state": "open",
-                "title": index.TITLE,
+                "title": JOB.issue,
                 "user": {"login": index.BOT},
                 "pull_request": {},
             },
@@ -510,12 +514,12 @@ class Offers(Docs):
 
     def test_each_title_takes_an_emoji_no_recent_title_holds_then_the_one_unused_longest(self):
         github = self.github()
-        offer = mock.Mock(path=f"repos/{REPO}", base="x")
+        offer = mock.Mock(path=f"repos/{REPO}", base="x", job=JOB)
         for used, chosen in (
-            ("", index.EMOJI[0]),
-            (index.EMOJI[0], index.EMOJI[1]),
-            (index.EMOJI, index.EMOJI[-1]),
-            (index.EMOJI[1:] + index.EMOJI[0], index.EMOJI[0]),
+            ("", JOB.emoji[0]),
+            (JOB.emoji[0], JOB.emoji[1]),
+            (JOB.emoji, JOB.emoji[-1]),
+            (JOB.emoji[1:] + JOB.emoji[0], JOB.emoji[0]),
         ):
             with self.subTest(used):
                 commits = [{"commit": {"message": f"docs(x): {e} y\n\n📇"}} for e in used]
@@ -540,10 +544,62 @@ class Offers(Docs):
 
     def test_a_repository_without_the_block_passes_and_calls_nothing(self):
         github = self.github({"docs/README.md": "# Mine\n"})
-        log, summary = self.go(github)
-        self.assertIn("::notice title=Documentation index::", log)
-        self.assertIn("none here", summary)
-        self.assertEqual(github.calls, [])
+        for job in index.JOBS:
+            with self.subTest(job):
+                log, summary = self.go(github, job=job)
+                self.assertIn(f"::notice title={index.JOBS[job].name}::", log)
+                self.assertIn(f"{index.JOBS[job].name}: none here", summary)
+                self.assertEqual(github.calls, [])
+
+    def test_a_daily_schedule_waits_for_monday_and_calls_nothing(self):
+        github = self.github()
+        for day, waits in ((28, False), (29, True)):
+            date = datetime.date(2026, 12, day)
+            with self.subTest(date=date), mock.patch.object(index, "today", return_value=date):
+                _, summary = self.go(github, cron="41 12 * * *")
+                self.assertEqual("Documentation index: waits for Monday" in summary, waits)
+                self.assertEqual(github.calls == [], waits)
+
+    def test_only_a_daily_schedule_waits(self):
+        sunday = datetime.date(2026, 12, 27)
+        week = [sunday + datetime.timedelta(n) for n in range(7)]
+        for cron, worked in (
+            ("41 12 * * *", 1),
+            ("0 */6 * * *", 1),
+            ("41 12 * * 3", 7),
+            ("41 12 * * 1-5", 7),
+            ("41 12 1 * *", 7),
+            ("", 7),
+        ):
+            with self.subTest(cron=cron):
+                self.assertEqual(sum(not index.waits(cron, day) for day in week), worked)
+
+    def test_each_job_offers_its_own_part_on_a_branch_and_issue_of_its_own(self):
+        files = {
+            "docs/README.md": EMPTY,
+            "docs/A.md": page("One"),
+            "docs/B.md": page("Two"),
+        }
+        github = self.github(files)
+        for job in index.JOBS:
+            self.go(github, job=job)
+        self.assertEqual(
+            sorted(i["title"] for i in github.issues), sorted(j.issue for j in index.JOBS.values())
+        )
+        for job, paths in (("documentation-index", "docs/README.md"),):
+            with self.subTest(job):
+                about = index.JOBS[job]
+                sha = github.head(about.branch)
+                self.assertEqual(github.git("diff", "--name-only", github.base, sha), paths)
+                issue = next(i for i in github.issues if i["title"] == about.issue)
+                _, where, query = self.link(issue)
+                self.assertTrue(where.endswith(f"Development...{about.branch}"))
+                self.assertIn(f"Pass on `{sha}`: {about.name}, ", query["body"])
+                self.assertIn(about.bullet, query["body"])
+                for emoji in about.emoji:
+                    self.assertLessEqual(len(about.subject.format(emoji)), 65)
+                self.go(github, job=job)
+                self.assertEqual(github.head(about.branch), sha)
 
     def test_a_refused_call_fails_the_run_and_names_the_call(self):
         for call in (("POST", "/git/refs"), ("POST", "/issues"), ("GET", "/git/ref/heads")):
@@ -577,17 +633,27 @@ class Offers(Docs):
 
 @needs_yq
 class Workflow(unittest.TestCase):
+    STEPS = {"documentation-index": "Write the index"}
+
     def test_the_step_hands_the_script_what_it_reads(self):
-        _, env = fake_gh.step("documentation-index.yml", "documentation-index", "Write the index")
         read = set(re.findall(r'environ\["(\w+)"\]', SCRIPT.read_text("utf-8")))
-        self.assertEqual(set(env), (read - {"GITHUB_STEP_SUMMARY"}) | {"GH_TOKEN"})
+        self.assertEqual(set(self.STEPS), set(index.JOBS))
+        for job, name in self.STEPS.items():
+            with self.subTest(job):
+                _, env = fake_gh.step("documentation-upkeep.yml", job, name)
+                self.assertEqual(set(env), (read - {"GITHUB_STEP_SUMMARY"}) | {"GH_TOKEN"})
+                self.assertEqual(env["JOB"], job)
 
     def test_a_failed_checkout_gives_the_job_its_one_heading(self):
-        name = "Say why the script did not run"
-        script, _ = fake_gh.step("documentation-index.yml", "documentation-index", name)
-        result = fake_gh.run(script, {})
-        self.assertEqual(result.code, 0, result.log)
-        self.assertTrue(result.summary.startswith("### ❌ Documentation index: could not finish\n"))
+        for job, about in index.JOBS.items():
+            with self.subTest(job):
+                name = "Say why the script did not run"
+                script, _ = fake_gh.step("documentation-upkeep.yml", job, name)
+                result = fake_gh.run(script, {})
+                self.assertEqual(result.code, 0, result.log)
+                self.assertTrue(
+                    result.summary.startswith(f"### ❌ {about.name}: could not finish\n")
+                )
 
 
 if __name__ == "__main__":

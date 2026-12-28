@@ -1,9 +1,11 @@
-name: Documentation Index
+name: Documentation Upkeep
 
-# Writes the documentation index again from the pages under docs/, wherever a README there holds
-# the block for it. When the index is out of date, the fresh one waits on a branch, and one issue
-# holds a link that opens its pull request, filled in. A person opens it, so its checks run at once.
-# The caller runs it once a week. docs/operations/Documentation-Index.md sets out how it works.
+# Keeps what follows from the pages in step with them. Documentation index writes the index in each
+# README under docs/ that holds the block for it. An index that is out of date waits on a branch of
+# its own, and one issue holds a link that opens its pull request, filled in. A person opens it, so
+# its checks run at once. On a daily schedule it does its work on Mondays, in UTC, and passes at once
+# on other days, so a page that changes often asks for one pull request a week.
+# docs/operations/Documentation-Upkeep.md sets out how it works.
 
 on:
   workflow_call: {}
@@ -49,17 +51,20 @@ jobs:
         with:
           repository: ${{ job.workflow_repository }}
           ref: ${{ job.workflow_sha }}
-          path: .documentation-index
+          path: .documentation-upkeep
           sparse-checkout: .github/scripts
           persist-credentials: false
 
       - name: Write the index
         env:
+          JOB: documentation-index
+          # The caller's cron line, or empty in a run no schedule started.
+          SCHEDULE: ${{ github.event.schedule }}
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
           SERVER_URL: ${{ github.server_url }}
           BASE_SHA: ${{ steps.pages.outputs.commit }}
-        run: python3 -I .documentation-index/.github/scripts/documentation-index.py
+        run: python3 -I .documentation-upkeep/.github/scripts/documentation-upkeep.py
 
       - name: Say why the script did not run
         if: ${{ !cancelled() && (steps.pages.outcome == 'failure' || steps.source.outcome == 'failure' || steps.checkout.outcome == 'failure') }}

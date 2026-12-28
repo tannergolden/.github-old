@@ -1,31 +1,38 @@
-"""Write the documentation index from the pages themselves, and offer the result for review.
+"""Keep the documentation index in step with the pages, and offer each change for review.
 
-Each README.md under docs/ may hold a block between these two lines:
+The Documentation Upkeep workflow runs this once for each of its jobs, on a checkout of the default
+branch:
 
-    <!-- documentation index: written from the pages, so change a page and not this block -->
-    <!-- end of generated block -->
+- Documentation index writes the block that a README.md under docs/ holds between these two lines:
 
-The block lists the pages beside that README, then each folder below it that holds a page: the
-folder's own README gives the section its emoji and its opening line. A page's row comes from its
-file name and its description. A README without the block is left as it is.
+      <!-- documentation index: written from the pages, so change a page and not this block -->
+      <!-- end of generated block -->
 
-The Documentation Index workflow runs this on a checkout of the default branch. It writes nothing
-there: when a block is out of date, it puts the fresh one on a branch of its own, in one commit,
-and keeps one issue with a link that opens the pull request, filled in. A person opens it, so its
-checks run as they do for anyone's.
+  It lists the pages beside that README, then each folder below it that holds a page: the folder's
+  own README gives the section its name, its emoji and its opening line. A page's row comes from its
+  file name and its description. A README without the block is left as it is.
 
-With no REPOSITORY in the environment, as on a computer, it writes the blocks in the folder it
-runs in, and calls no API.
+On a daily schedule each does its work on Mondays, in UTC, and in any other run at once.
+
+A job writes nothing to the default branch. When its part is out of date, it puts the fresh one on
+a branch of its own, in one commit, and keeps one issue with a link that opens the pull request,
+filled in. A person opens it, so its checks run as they do for anyone's.
+
+With no REPOSITORY in the environment, as on a computer, it does the work of every job in the folder
+it runs in, and calls no API.
 """
 
+import datetime
 import json
 import os
 import pathlib
 import re
 import subprocess
 import sys
+import textwrap
 import unicodedata
 import urllib.parse
+from collections.abc import Callable
 from typing import NamedTuple
 
 START = "<!-- documentation index: written from the pages, so change a page and not this block -->"
@@ -112,7 +119,8 @@ def table(rows):
 
 def address(path, base):
     """The address of PATH in a link on a page in the folder BASE."""
-    return urllib.parse.quote(path.relative_to(base).as_posix(), safe="/&+,;=@!$'*~")
+    relative = pathlib.PurePath(os.path.relpath(path, base)).as_posix()
+    return urllib.parse.quote(relative, safe="/&+,;=@!$'*~")
 
 
 def link(page, base):
@@ -165,11 +173,11 @@ def block(base):
     return "\n\n".join([START, *(parts or ["None yet."]), END]), silent
 
 
-class Index(NamedTuple):
-    """What a pass over docs/ found."""
+class Found(NamedTuple):
+    """What a job found."""
 
-    held: list  # each README with a block
-    fresh: dict  # the whole text of each README whose block is out of date
+    held: list  # each file its part is in
+    fresh: dict  # the whole text of each file where that part is out of date
     silent: list  # each page with nothing that says what it covers
 
 
@@ -193,16 +201,48 @@ def written(root):
         text = text.replace("\n", "\r\n") if "\r\n" in raw else text
         if text != raw:
             fresh[path] = text
-    return Index(held, fresh, sorted(set(silent)))
+    return Found(held, fresh, sorted(set(silent)))
 
 
-# The branch, the issue's title and the account the workflow's token acts as.
-BRANCH = "docs/documentation-index"
-TITLE = "The documentation index is out of date"
+class Job(NamedTuple):
+    """What one job keeps, and the words it offers a change with."""
+
+    name: str  # as its check shows it
+    find: Callable  # what reads the pages
+    branch: str
+    issue: str  # the title of the one issue it keeps
+    subject: str  # the commit's title, after its emoji
+    emoji: str  # one for each title: the first that no recent commit's title holds
+    none: str  # why there is nothing for it here
+    fine: str  # what its files match, once they do
+    stale: str  # what happened, for the issue, the commit and the pull request
+    bullet: str  # what the commit does, before the names of the files
+    left: str
+    passed: str  # what was checked
+    doubt: str  # what was not
+    risk: str
+
+
+JOBS = {
+    "documentation-index": Job(
+        name="Documentation index",
+        find=written,
+        branch="docs/documentation-index",
+        issue="The documentation index is out of date",
+        subject="docs(index): {} bring the documentation index up to date",
+        emoji="📇📑🔖📚📖📋📜📃📄📒📓",
+        none="No README under docs/ holds the lines the index goes between.",
+        fine="The index matches the pages",
+        stale="Pages under `docs/` changed, and the documentation index does not show it yet.",
+        bullet="`docs(index)`: writes the index again in",
+        left="the pages themselves. To change a row, change the page it comes from.",
+        passed="the index matches the pages",
+        doubt="whether each description still says what its page covers.",
+        risk="A wrong or empty row is the sign of a problem, and comes from its page.",
+    ),
+}
 BOT = "github-actions[bot]"
 BOT_EMAIL = "41898282+github-actions[bot]@users.noreply.github.com"
-# One for each update's title: the first that no recent commit's title holds.
-EMOJI = "📇📑🔖📚📖📋📜📃📄📒📓📔📕📗📘📙"
 
 
 class CallFailed(Exception):
@@ -230,8 +270,8 @@ def listed(paths):
     return "\n".join(lines)
 
 
-def summary(icon, outcome, lead, index=None):
-    lines = [f"### {icon} Documentation index: {outcome}", "", lead]
+def summary(job, icon, outcome, lead, index=None):
+    lines = [f"### {icon} {job.name}: {outcome}", "", lead]
     for heading, paths in (
         ("Written again", list(index.fresh) if index else []),
         ("Pages with no description", index.silent if index else []),
@@ -264,26 +304,23 @@ def api(path, method="GET", body=None, missing=None, pages=False):
     return [item for page in answer for item in page] if pages else answer
 
 
-def description(paths, sha, base, number):
+def description(job, paths, sha, base, number):
     """The pull request's description, in the template's sections."""
     names = ", ".join(code(p) for p in paths[:10])
     names += f" and {len(paths) - 10} more" if len(paths) > 10 else ""
     footers = [f"Closes: #{number}"] if number else []
-    linked = f"The open issue #{number} says the index is out of date." if number else "None."
+    linked = f"The open issue #{number} says so too." if number else "None."
     return "\n".join(
         [
             "## 📝 Summary",
             "",
-            "Pages under `docs/` changed, and the index still listed them as they were. The "
-            "Documentation Index workflow read every page again and wrote the index from their "
-            "names and descriptions. One commit:",
+            f"{job.stale} The Documentation Upkeep workflow read every page again. One commit:",
             "",
-            f"- `docs(index)`: writes the generated block again in {names}. Everything outside "
-            "the block stays as it was. Start here.",
+            f"- {job.bullet} {names}. Everything else stays as it was. Start here.",
             "",
-            "Left out: the pages themselves. To change a row, change the page it comes from.",
+            f"Left out: {job.left}",
             "",
-            "The Documentation Index workflow wrote this change and this description.",
+            "The Documentation Upkeep workflow wrote this change and this description.",
             "",
             "## 🔗 Linked Work",
             "",
@@ -291,16 +328,16 @@ def description(paths, sha, base, number):
             "",
             "## ✅ Validation",
             "",
-            f"- Pass on `{sha}`: Documentation Index, the block matches the pages at `{base[:12]}`",
+            f"- Pass on `{sha}`: {job.name}, {job.passed} at `{base[:12]}`",
             "",
-            "Not verified: whether each description still says what its page covers.",
+            f"Not verified: {job.doubt}",
             "",
             "## 💥 Risk & Rollback",
             "",
-            "- Reaches readers of the index as soon as it merges.",
-            "- A wrong or empty row is the sign of a problem, and comes from its page.",
+            "- Reaches readers of these pages as soon as it merges.",
+            f"- {job.risk}",
             "- No step after it merges.",
-            "- A revert undoes it, until the workflow's next run writes the index again.",
+            "- A revert undoes it, until the workflow's next run writes it again.",
             "",
             "## 🧾 Footers",
             "",
@@ -311,9 +348,10 @@ def description(paths, sha, base, number):
 
 
 class Offer:
-    """The branch and the issue that offer a fresh index for review."""
+    """The branch and the issue that offer what JOB wrote for review."""
 
-    def __init__(self, environ):
+    def __init__(self, job, environ):
+        self.job = job
         self.repo = environ["REPOSITORY"]
         self.server = environ["SERVER_URL"]
         self.base = environ["BASE_SHA"]
@@ -327,29 +365,32 @@ class Offer:
 
     def pull(self):
         """The number of the open pull request from the branch, or None."""
-        head = urllib.parse.quote(f"{self.repo.split('/')[0]}:{BRANCH}", safe="")
+        head = urllib.parse.quote(f"{self.repo.split('/')[0]}:{self.job.branch}", safe="")
         found = api(f"{self.path}/pulls?state=open&head={head}&per_page=100")
         return found[0]["number"] if found else None
 
     def tip(self):
         """The commit the branch points to, or None when there is no branch."""
-        ref = api(f"{self.path}/git/ref/heads/{BRANCH}", missing={})
+        ref = api(f"{self.path}/git/ref/heads/{self.job.branch}", missing={})
         return api(f"{self.path}/git/commits/{ref['object']['sha']}") if ref else None
 
     def issue(self):
         """The issue this workflow keeps, open or closed: the newest of the bot's with its title."""
         creator = urllib.parse.quote(BOT, safe="")
         found = api(f"{self.path}/issues?state=all&creator={creator}&per_page=100", pages=True)
-        mine = (i for i in found if i["title"] == TITLE and "pull_request" not in i)
+        mine = (i for i in found if i["title"] == self.job.issue and "pull_request" not in i)
         return max(mine, key=lambda i: i["number"], default=None)
 
     def title(self):
         recent = api(f"{self.path}/commits?sha={self.base}&per_page=100")
         titles = [c["commit"]["message"].split("\n")[0] for c in recent]
         # With every one in use, the one no title has held for the longest.
-        age = {e: next((n for n, t in enumerate(titles) if e in t), len(titles)) for e in EMOJI}
-        emoji = max(EMOJI, key=lambda e: age[e])
-        return f"docs(index): {emoji} bring the documentation index up to date"
+        age = {
+            e: next((n for n, t in enumerate(titles) if e in t), len(titles))
+            for e in self.job.emoji
+        }
+        emoji = max(self.job.emoji, key=lambda e: age[e])
+        return self.job.subject.format(emoji)
 
     def branch(self, fresh, tip):
         """Puts FRESH on the branch, in one commit on the base, and returns the commit's ID and
@@ -364,7 +405,7 @@ class Offer:
             return tip["sha"], tip["message"].split("\n")[0]
         title = self.title()
         message = (
-            f"{title}\n\nPages under docs/ changed, so the index is written from them again.\n\n"
+            f"{title}\n\n{textwrap.fill(self.job.stale.replace('`', ''), 80)}\n\n"
             f"Signed-off-by: {BOT} <{BOT_EMAIL}>"
         )
         # With no author named, GitHub signs the commit as the bot, so it shows as Verified.
@@ -375,25 +416,29 @@ class Offer:
         )["sha"]
         if tip:
             body = {"sha": sha, "force": True}
-            api(f"{self.path}/git/refs/heads/{BRANCH}", "PATCH", body)
+            api(f"{self.path}/git/refs/heads/{self.job.branch}", "PATCH", body)
         else:
-            api(f"{self.path}/git/refs", "POST", {"ref": f"refs/heads/{BRANCH}", "sha": sha})
+            api(
+                f"{self.path}/git/refs",
+                "POST",
+                {"ref": f"refs/heads/{self.job.branch}", "sha": sha},
+            )
         return sha, title
 
     def compare(self, fresh, sha, title, number):
         """The address that opens the pull request, filled in."""
-        body = description(list(fresh), sha, self.base, number)
+        body = description(self.job, list(fresh), sha, self.base, number)
         query = urllib.parse.urlencode(
             {"quick_pull": "1", "title": title, "body": body}, quote_via=urllib.parse.quote
         )
         base = urllib.parse.quote(self.default, safe="/")
-        return f"{self.server}/{self.repo}/compare/{base}...{BRANCH}?{query}"
+        return f"{self.server}/{self.repo}/compare/{base}...{self.job.branch}?{query}"
 
     def said(self, index, url):
         """The issue's text."""
         parts = [
-            "Pages under `docs/` changed, and the documentation index does not show it yet. The "
-            f"Documentation Index workflow wrote it again on the branch `{BRANCH}`.",
+            f"{self.job.stale} The Documentation Upkeep workflow wrote it again on the branch "
+            f"`{self.job.branch}`.",
             f"**[Open the pull request]({url})**, then select **Create pull request**. Its title "
             "and description are filled in, its checks start at once, and its merge closes this "
             "issue.",
@@ -414,31 +459,37 @@ class Offer:
             api(path, "PATCH", {"state": "closed", "state_reason": "completed"})
         tip = self.tip()
         if tip and is_ours(tip) and not self.pull():
-            api(f"{self.path}/git/refs/heads/{BRANCH}", "DELETE", missing={})
+            api(f"{self.path}/git/refs/heads/{self.job.branch}", "DELETE", missing={})
         count = len(index.held)
-        what = f"{count} README{'' if count == 1 else 's'}"
+        what = f"{count} file{'' if count == 1 else 's'}"
         closed = " Its issue is closed." if issue and issue["state"] == "open" else ""
-        print("The index is up to date.")
-        summary("✅", "up to date", f"The index in {what} matches the pages.{closed}", index)
+        print(f"{self.job.fine}.")
+        summary(self.job, "✅", "up to date", f"{self.job.fine}, in {what}.{closed}", index)
 
     def make(self, index):
         number = self.pull()
         if number:
             print(f"#{number} is open already, so this run changes nothing.")
             lead = (
-                f"{self.numbered('pull', number)} brings the index up to date. It is open, so this "
+                f"{self.numbered('pull', number)} brings this up to date. It is open, so this "
                 "run leaves it as it is. The run after it merges writes any later change."
             )
-            summary("⏸️", "waiting for its pull request", lead, index)
+            summary(self.job, "⏸️", "waiting for its pull request", lead, index)
             return
         tip = self.tip()
         if tip and not is_ours(tip):
             message = (
-                f"The branch {BRANCH} ends in a commit this workflow did not make, so it stays as "
-                "it is. Merge or delete it, and the next run goes on."
+                f"The branch {self.job.branch} ends in a commit this workflow did not make, so it "
+                "stays as it is. Merge or delete it, and the next run goes on."
             )
-            print(f"::warning title=Documentation index::{escaped(message)}")
-            summary("⚠️", "branch in use", message.replace(BRANCH, code(BRANCH)), index)
+            print(f"::warning title={self.job.name}::{escaped(message)}")
+            summary(
+                self.job,
+                "⚠️",
+                "branch in use",
+                message.replace(self.job.branch, code(self.job.branch)),
+                index,
+            )
             return
         sha, title = self.branch(index.fresh, tip)
         if not self.has_issues:
@@ -447,19 +498,27 @@ class Offer:
                 "This repository has issues turned off, so only the run summary holds the link "
                 "that opens the pull request."
             )
-            print(f"::warning title=Documentation index::{message}")
-            summary("⚠️", "out of date", f"{message}\n\n**[Open the pull request]({url})**", index)
+            print(f"::warning title={self.job.name}::{message}")
+            summary(
+                self.job,
+                "⚠️",
+                "out of date",
+                f"{message}\n\n**[Open the pull request]({url})**",
+                index,
+            )
             return
         issue = self.issue()
         if not issue:
             # The link names the issue, so the issue comes first and its text right after.
-            issue = api(f"{self.path}/issues", "POST", {"title": TITLE, "body": "Being written."})
+            issue = api(
+                f"{self.path}/issues", "POST", {"title": self.job.issue, "body": "Being written."}
+            )
         number = issue["number"]
         body = self.said(index, self.compare(index.fresh, sha, title, number))
         api(f"{self.path}/issues/{number}", "PATCH", {"state": "open", "body": body})
         print(f"#{number} holds the link that opens the pull request.")
         lead = f"{self.numbered('issues', number)} holds the link that opens the pull request."
-        summary("📬", "out of date", lead, index)
+        summary(self.job, "📬", "out of date", lead, index)
 
 
 def is_ours(commit):
@@ -467,30 +526,59 @@ def is_ours(commit):
     return commit["author"]["email"] == BOT_EMAIL
 
 
+def today():
+    return datetime.datetime.now(datetime.UTC).date()
+
+
+def waits(cron, day):
+    """Whether a run that CRON started on DAY leaves the work for Monday. Once a week is enough, and
+    asks for fewer pull requests. A cron that names its days runs seldom, so each of its runs does
+    the work, as does a run no cron started."""
+    fields = cron.split()
+    return len(fields) == 5 and fields[2] == fields[4] == "*" and day.weekday() != 0
+
+
+def write_here(root):
+    """Does the work of every job in the folder ROOT, one after the other."""
+    for job in JOBS.values():
+        found = job.find(root)
+        for path, text in found.fresh.items():
+            (root / path).write_bytes(text.encode("utf-8"))
+            print(f"written: {path}")
+        print(f"{job.name}: {len(found.held)} looked after, {len(found.fresh)} out of date")
+
+
 def main():
     root = pathlib.Path(".")
-    in_actions = bool(os.environ.get("REPOSITORY"))
+    if not os.environ.get("REPOSITORY"):
+        try:
+            write_here(root)
+        except (OSError, ValueError) as error:
+            sys.exit(f"It stopped: {error}")
+        return
+    job = JOBS[os.environ["JOB"]]
+    if waits(os.environ["SCHEDULE"], today()):
+        print(f"::notice title={job.name}::On a daily schedule it does its work on Mondays.")
+        lead = (
+            "On a daily schedule it does its work on Mondays, in UTC, so this run changed nothing."
+        )
+        summary(job, "➖", "waits for Monday", lead)
+        return
     try:
-        index = written(root)
+        index = job.find(root)
         for page in index.silent:
             message = f"{page} has no description, so its row says nothing."
-            print(f"::warning title=Documentation index::{escaped(message)}")
-        if not in_actions:
-            for path, text in index.fresh.items():
-                (root / path).write_bytes(text.encode("utf-8"))
-                print(f"written: {path}")
-            print(f"{len(index.held)} with an index, {len(index.fresh)} out of date")
-        elif not index.held:
-            lead = "No README under docs/ holds the lines the index goes between."
-            print(f"::notice title=Documentation index::{lead}")
-            summary("➖", "none here", lead.replace("docs/", "`docs/`"))
+            print(f"::warning title={job.name}::{escaped(message)}")
+        if not index.held:
+            print(f"::notice title={job.name}::{job.none}")
+            summary(job, "➖", "none here", re.sub(r"docs/\S*", lambda m: code(m[0]), job.none))
         elif index.fresh:
-            Offer(os.environ).make(index)
+            Offer(job, os.environ).make(index)
         else:
-            Offer(os.environ).settle(index)
+            Offer(job, os.environ).settle(index)
     except (CallFailed, OSError, ValueError) as error:
-        print(f"::error title=Documentation index::{escaped(str(error))}")
-        summary("❌", "could not finish", f"It stopped: {code(error)}")
+        print(f"::error title={job.name}::{escaped(str(error))}")
+        summary(job, "❌", "could not finish", f"It stopped: {code(error)}")
         sys.exit(1)
 
 
