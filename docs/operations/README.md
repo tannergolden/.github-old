@@ -27,8 +27,7 @@ _What runs, when, and what to do about it._
 - **What a person runs by hand**, with the steps, what each one changes, and how to undo it.
 - **What to do when either fails**, message by message.
 
-How a change is checked and released goes in `distribution/`, and what a reader looks up in
-`references/`.
+How a change is checked and released goes in `distribution/`.
 
 ---
 
@@ -46,6 +45,14 @@ How a change is checked and released goes in `distribution/`, and what a reader 
 | [Repository Settings Workflow](Repository-Settings-Workflow.md) | How the Settings workflow brings every repository the account owns in line with the settings standards                                                                            |
 
 <!-- end of generated block -->
+
+---
+
+## 🔗 See Also
+
+- [Distribution](../distribution/README.md): how a change is checked and released.
+- [References](../references/README.md): what each setting, label and file does.
+- [Documentation](../README.md): every page about how this repository works.
 
 ---
 
