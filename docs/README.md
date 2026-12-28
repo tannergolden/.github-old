@@ -1,8 +1,8 @@
 <!--
 title: '📚 DOCUMENTATION'
-description: 'Every page about what this repository provides, grouped by the part of the work it covers, with where to start for a task. Read it to find the page you need.'
+description: 'Every page about how this repository works, grouped by the part of the work it covers, with where to start for a task. Read it to find the page you need.'
 type: index
-keywords: [table of contents, documentation map, where to start, universal workflows, repository settings, releases]
+keywords: [table of contents, documentation map, where to start]
 -->
 
 <!-- markdownlint-disable MD041 -->
@@ -13,7 +13,7 @@ keywords: [table of contents, documentation map, where to start, universal workf
 
 <a name="top"></a>
 
-**Every page about what this repository provides, and what each one covers.**
+**Every page about how this repository works, and what each one covers.**
 
 _How each part works here, and which standard says why._
 
@@ -23,9 +23,12 @@ _How each part works here, and which standard says why._
 
 ## 💡 How To Read These
 
-These pages say how this repository's workflows, scripts and files work. The
+These pages say how this repository works. The
 [standards](https://github.com/tannergolden/standards/blob/HEAD/docs/README.md) set the rules they
 carry out, and each page links to the standard behind it rather than repeating it.
+
+The index below has a section for each folder, written from what each page says of itself. To change
+a row, change the page it comes from.
 
 ---
 
@@ -43,67 +46,75 @@ carry out, and each page links to the standard behind it rather than repeating i
 
 ---
 
-## 🌿 Distribution
+<!-- documentation index: written from the pages, so change a page and not this block -->
 
-How a change to this repository is checked, released and taken up.
+## 🚚 Distribution
 
-| Document                                                                       | Covers                                                                                                                                                               |
-| :----------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Calling The Workflows](distribution/Calling-The-Workflows.md)                 | Adding the callers and the files beside them, pinning each call to a release, granting each calling job, the checks they report, Dependabot, and checking the result |
-| [Changing A Universal Workflow](distribution/Changing-A-Universal-Workflow.md) | Where a workflow and its tests live, running the checks locally, adding a job or input, the interface check, and docs                                                |
-| [Versioning & Rollout](distribution/Versioning-&-Rollout.md)                   | What a release holds, the breaking-change check, cutting a release, and moving a repository to it or back                                                            |
-| [Baseline Checks](distribution/Baseline-Checks.md)                             | Secret scan, Workflow lint and Repository hygiene: what each reads and fails on, and how to fix a failure                                                            |
-| [Content Checks](distribution/Content-Checks.md)                               | Prose lint, License check and Merge conflict: what each reads and fails on, and how to fix a failure                                                                 |
-| [Pull Request Checks](distribution/Pull-Request-Checks.md)                     | Sign-off, Conventional commits and Branch flow: the rules each applies, and how to fix a failure                                                                     |
-| [Dependency Review](distribution/Dependency-Review.md)                         | What fails the review, how a promotion and a private repository differ, and how to fix a failure                                                                     |
-| [Pull Request Triage](distribution/Pull-Request-Triage.md)                     | Size label, Type and semver labels and Release preview: what each sets or notes, and how to fix what it reports                                                      |
-| [Release](distribution/Release.md)                                             | The rules a version tag must pass, the release it drafts and how its notes are grouped, and each refusal                                                             |
-| [CI Failure](distribution/CI-Failure.md)                                       | The issue that tracks a failing long-lived branch: when it opens, grows and closes, and how to fix a failure                                                         |
+How what this repository holds is checked, released and taken up.
+
+More in [its README](distribution/README.md).
+
+| Document                                                                       | Covers                                                                                                                                                                                                                             |
+| :----------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Baseline Checks](distribution/Baseline-Checks.md)                             | How the Baseline Checks workflow scans for credentials, lints the workflows and checks the hygiene of a repository                                                                                                                 |
+| [Calling The Workflows](distribution/Calling-The-Workflows.md)                 | How another repository on the account calls the universal workflows                                                                                                                                                                |
+| [Changing A Universal Workflow](distribution/Changing-A-Universal-Workflow.md) | How to change a universal workflow in this repository                                                                                                                                                                              |
+| [CI Failure](distribution/CI-Failure.md)                                       | How the CI Failure workflow tracks a workflow failing on a long-lived branch in one issue                                                                                                                                          |
+| [Content Checks](distribution/Content-Checks.md)                               | How the Content Checks workflow runs Prose lint, License check and Merge conflict on each pull request and push                                                                                                                    |
+| [Dependency Review](distribution/Dependency-Review.md)                         | What the Dependency Review workflow checks on a pull request, what fails it, when it runs and what its run summary shows                                                                                                           |
+| [Pull Request Checks](distribution/Pull-Request-Checks.md)                     | How the Pull Request Checks workflow judges each pull request                                                                                                                                                                      |
+| [Pull Request Triage](distribution/Pull-Request-Triage.md)                     | How the Pull Request Triage workflow sizes and labels each pull request and notes the version each promotion or hotfix leads to                                                                                                    |
+| [Release](distribution/Release.md)                                             | What the Release workflow checks on a pushed version tag, the GitHub release it drafts and how its notes are grouped, its outputs, and what its run summary shows                                                                  |
+| [Versioning & Rollout](distribution/Versioning-&-Rollout.md)                   | What a release of this repository holds and what reaches every repository without one, how the breaking-change check catches a change that could break a caller, how a release is cut, and how each repository moves to it or back |
 
 ---
 
 ## 🔧 Operations
 
-How every repository on the account is kept in line.
+What keeps running between changes, and how to look after it.
 
-| Document                                                                   | Covers                                                                                                               |
-| :------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------- |
-| [Repository Settings Workflow](operations/Repository-Settings-Workflow.md) | Its token, starting a run, what a run reads and changes, reading its summary, and failures                           |
-| [Discussion Posts](operations/Discussion-Posts.md)                         | The release post, the question pointer, the monthly summary, when posts close, and each warning                      |
-| [Daily Upkeep](operations/Daily-Upkeep.md)                                 | Handing answered items back to triage, closing stale ones, laying out bot pull requests, and failures                |
-| [Branch Cleanup](operations/Branch-Cleanup.md)                             | Which branches of closed pull requests it deletes or keeps, when it warns or fails, and its summary                  |
-| [Documentation Index](operations/Documentation-Index.md)                   | The lines the index goes between, where each row comes from, the issue that links its pull request, and each warning |
-| [Issue Status](operations/Issue-Status.md)                                 | What moves an issue's status label, the holds a person sets, the daily catch-up, and each failure                    |
+More in [its README](operations/README.md).
+
+| Document                                                                   | Covers                                                                                                                                                                            |
+| :------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Branch Cleanup](operations/Branch-Cleanup.md)                             | How the Branch Cleanup workflow deletes the branch of a pull request closed without merging                                                                                       |
+| [Daily Upkeep](operations/Daily-Upkeep.md)                                 | How the Daily Upkeep workflow hands answered items back to triage, warns about and closes items left waiting on their authors, and lays out each bot pull request in the template |
+| [Discussion Posts](operations/Discussion-Posts.md)                         | How the Discussion Posts workflow announces each release, points a question asked as an issue to Q&A, sums up the month and closes the posts that are done                        |
+| [Documentation Index](operations/Documentation-Index.md)                   | How the Documentation Index workflow writes the index of a repository from its pages                                                                                              |
+| [Issue Status](operations/Issue-Status.md)                                 | How the Issue Status workflow keeps each issue's status label true as the pull requests that close it move                                                                        |
+| [Repository Settings Workflow](operations/Repository-Settings-Workflow.md) | How the Settings workflow brings every repository the account owns in line with the settings standards                                                                            |
 
 ---
 
 ## 📖 References
 
-What to look up: tables of what each file holds, what reads it, and where it is set out.
+What each part holds, what reads it, and why it is there.
 
-| Document                                                           | Covers                                                                                                                |
-| :----------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------- |
-| [Callers](references/Callers.md)                                   | Each caller's events, the workflows it calls, and what each calling job grants and passes                             |
-| [Community Health Files](references/Community-Health-Files.md)     | Each default file served to the account's repositories, how GitHub picks it, and how a repository replaces it         |
-| [Issue & Discussion Forms](references/Issue-&-Discussion-Forms.md) | Each issue, discussion and vulnerability report form: its fields, what it sets, and what a repository needs for it    |
-| [Labels](references/Labels.md)                                     | Each shared label, with the form, workflow or script that sets, removes or reads it, and how every repository gets it |
-| [Scripts](references/Scripts.md)                                   | Each script in `.github/scripts`: what runs it and on what event, what it reads and writes, its tests, and local runs |
+More in [its README](references/README.md).
+
+| Document                                                           | Covers                                                                                                                                                              |
+| :----------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [Callers](references/Callers.md)                                   | Each of this repository's callers                                                                                                                                   |
+| [Community Health Files](references/Community-Health-Files.md)     | Each default file this repository serves to the account's repositories                                                                                              |
+| [Issue & Discussion Forms](references/Issue-&-Discussion-Forms.md) | Each issue form, discussion category form and the vulnerability report form this repository serves                                                                  |
+| [Labels](references/Labels.md)                                     | Each shared label, with the form, workflow or script that sets, removes or reads it, on what event, and how the settings workflow keeps the set in every repository |
+| [Scripts](references/Scripts.md)                                   | Each script in .github/scripts                                                                                                                                      |
 
 ---
 
 ## 🔬 Research
 
-What was looked into, and what was found.
+What was looked into, what was found, and when it was last checked.
 
-| Document                       | Covers                                                                |
-| :----------------------------- | :-------------------------------------------------------------------- |
-| [Research](research/README.md) | The reports on what was looked into, and how to write and recheck one |
+More in [its README](research/README.md).
+
+<!-- end of generated block -->
 
 ---
 
 ## 🔗 See Also
 
-- [Repository Defaults](../README.md): what this repository gives every repository on the account.
+- [README](../README.md): what this repository is for, and how to start.
 - [Standards](https://github.com/tannergolden/standards/blob/HEAD/docs/README.md): every rule these
   pages carry out.
 
