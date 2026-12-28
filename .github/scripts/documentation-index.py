@@ -33,6 +33,8 @@ END = "<!-- end of generated block -->"
 BLOCK = re.compile(re.escape(START) + r"\n.*?" + re.escape(END), re.S)
 # Where a description turns from what a page covers to its details.
 DETAIL = re.compile(r"(?<=\w): |\. |\.$")
+# A page's title: an emoji, then its name in capitals.
+NAMED = re.compile(r"([^\w\s]+)\s+(.+)")
 
 
 def field(text, name):
@@ -60,6 +62,16 @@ def lead(text):
 def words(name):
     """A file or folder name as a reader sees it."""
     return re.sub(r"\S+", lambda w: w[0][:1].upper() + w[0][1:], re.sub(r"[-_]+", " ", name))
+
+
+def called(folder):
+    """What a folder is called: the title of its README without the emoji, or its own name."""
+    readme = folder / "README.md"
+    text = readme.read_text(encoding="utf-8") if readme.is_file() else ""
+    title = NAMED.match(field(text, "title"))
+    if not title:
+        return words(folder.name)
+    return words(title[2].lower() if title[2].isupper() else title[2])
 
 
 def cell(text):
@@ -138,8 +150,9 @@ def block(base):
         if not pages(folder) and not readme.is_file():
             continue
         text = readme.read_text(encoding="utf-8") if readme.is_file() else ""
-        emoji = re.match(r"([^\w\s]+)\s", field(text, "title"))
-        name = " / ".join(words(part) for part in folder.relative_to(base).parts)
+        emoji = NAMED.match(field(text, "title"))
+        inside = [folder, *folder.parents][: len(folder.relative_to(base).parts)]
+        name = " / ".join(called(each) for each in reversed(inside))
         parts.append(f"## {emoji[1] if emoji else '📁'} {name}")
         if lead(text):
             parts.append(lead(text))

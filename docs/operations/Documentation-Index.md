@@ -66,7 +66,7 @@ inside the block.
 | A page's name             | Its file name, with a space for each `-` and `_`                                                   |
 | What it covers            | Its `description:`, up to the first colon or full stop. Without one, the bold line under its title |
 | `Draft:` or `Deprecated:` | Its `status:`, when that is `draft`, `deprecated` or `archived`                                    |
-| A section's heading       | The folder's name, after the emoji in the `title:` of the folder's `README.md`, or 📁 without one  |
+| A section's heading       | The emoji and the words in the `title:` of the folder's `README.md`, or 📁 and the folder's name   |
 | A section's opening line  | The bold line under the title of the folder's `README.md`, and a link to it                        |
 | The order                 | The alphabet, for the pages of a folder and for the folders                                        |
 
