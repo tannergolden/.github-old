@@ -65,14 +65,14 @@ an index of that folder alone. A README without them is left as it is.
 To change the index, change the page a row comes from. The next run writes over a change made
 inside the block.
 
-| In the index              | Comes from                                                                                         |
-| :------------------------ | :------------------------------------------------------------------------------------------------- |
-| A page's name             | Its file name, with a space for each `-` and `_`                                                   |
-| What it covers            | Its `description:`, up to the first colon or full stop. Without one, the bold line under its title |
-| `Draft:` or `Deprecated:` | Its `status:`, when that is `draft`, `deprecated` or `archived`                                    |
-| A section's heading       | The emoji and the words in the `title:` of the folder's `README.md`, or 📁 and the folder's name   |
-| A section's opening line  | The bold line under the title of the folder's `README.md`, and a link to it                        |
-| The order                 | The alphabet, for the pages of a folder and for the folders                                        |
+| In the index                       | Comes from                                                                                                                             |
+| :--------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------- |
+| A page's name                      | Its file name, with a space for each `-` and `_`                                                                                       |
+| What it covers                     | Its `description:`, up to the first colon or full stop. Without one, the bold line under its title                                     |
+| `Draft:`, `Accepted:` and the like | Its `status:`: `draft`, `deprecated` or `archived`, and on a decision `Proposed`, `Accepted`, `Rejected`, `Superseded` or `Deprecated` |
+| A section's heading                | The emoji and the words in the `title:` of the folder's `README.md`, or 📁 and the folder's name                                       |
+| A section's opening line           | The bold line under the title of the folder's `README.md`, and a link to it                                                            |
+| The order                          | The alphabet, for the pages of a folder and for the folders                                                                            |
 
 Only Markdown files count, and a link to a file elsewhere is not read. A folder with neither a page
 nor a `README.md` gets no section.
@@ -113,10 +113,14 @@ The picked links go between two lines the job writes itself:
 <!-- end of generated block -->
 ```
 
-Leave the section to the job, so its links stay current. One that must always show goes above that
-block: it stays, comes first and counts toward the four. No page links to one whose `status:` is
-`draft`, `deprecated` or `archived`, and a fill-in document, of `type: template`, is neither changed
-nor linked. The job reads only this repository, so a link to another belongs in the text.
+Leave the section to the job, so its links stay current.
+
+- **One that must always show** goes above that block. It stays, comes first and counts toward the
+  four.
+- **No page links to one that does not hold**, by its `status:`: a draft, a page that is deprecated
+  or archived, or a decision that is proposed, rejected or superseded.
+- **A fill-in document**, of `type: template`, is neither changed nor linked.
+- **A link to another repository** belongs in the text, since the job reads only this one.
 
 ---
 

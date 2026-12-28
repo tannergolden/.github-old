@@ -98,6 +98,12 @@ class Block(Docs):
         self.assertIn("What it says, with a link ", found.fresh["docs/README.md"])
         self.assertEqual(found.silent, ["docs/B.md"])
 
+    def test_each_decision_shows_where_it_stands(self):
+        for status in ("Proposed", "Accepted", "Rejected", "Superseded", "Deprecated"):
+            with self.subTest(status):
+                block = self.block({"docs/ADR-0001-X.md": page("Use X", status=status)})
+                self.assertIn(f"{status}: Use X", block)
+
     def test_a_status_shows_before_what_a_page_covers(self):
         block = self.block({"docs/A.md": page("How it works", status="deprecated")})
         self.assertIn("Deprecated: How it works", block)
@@ -410,7 +416,18 @@ class SeeAlso(Docs):
         self.assertEqual(self.picks(text["docs/deep/README.md"]), ["Ships"])
         self.assertEqual(self.picks(text["docs/Draft.md"]), ["Ships"])
 
-    def test_the_picked_links_go_once_nothing_is_close(self):
+    def test_only_a_decision_in_force_is_linked(self):
+        for status in ("Proposed", "Accepted", "Rejected", "Superseded", "Deprecated"):
+            with self.subTest(status):
+                files = {
+                    "docs/Ships.md": self.about("harbour"),
+                    "docs/Choice.md": self.about("harbour", status=status),
+                    **self.crowd(),
+                }
+                picked = self.picks(self.pages(files)["docs/Ships.md"])
+                self.assertEqual(picked, ["Choice"] if status == "Accepted" else [])
+
+    def test_the_block_goes_once_nothing_is_picked(self):
         also = f"\n---\n\n## 🔗 See Also\n\n- [X](https://example.com): why.\n\n{index.PICKED}\n\n"
         also += f"- [Boats](Boats.md): Gone.\n\n{index.END}\n"
         text = self.pages({"docs/Ships.md": self.about("harbour", also), **self.crowd()})

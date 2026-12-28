@@ -91,6 +91,11 @@ def called(folder):
     return words(title[2].lower() if title[2].isupper() else title[2])
 
 
+# What a page's status can say: that it does not hold, or, for a decision, that it does.
+UNSETTLED = ("draft", "deprecated", "archived", "proposed", "rejected", "superseded")
+IN_FORCE = "accepted"
+
+
 def cell(text):
     """Text as one table cell: on one line, with nothing that ends the cell or opens a tag."""
     text = " ".join(text.split())
@@ -101,7 +106,7 @@ def covers(text):
     """What a page covers: its description up to the first detail, and any status."""
     said = DETAIL.split(field(text, "description"), maxsplit=1)[0] or lead(text).rstrip(".")
     status = field(text, "status").lower()
-    if status in ("draft", "deprecated", "archived"):
+    if status in (*UNSETTLED, IN_FORCE):
         said = f"{status.capitalize()}: {said}" if said else status.capitalize()
     return cell(said)
 
@@ -297,7 +302,7 @@ def read_page(page, text):
                 weights[word[:-1] if len(word) > 4 and word.endswith("s") else word] += weight
     own = list(targets(hand, defined, page))
     count = sum(bool(plain and re.match(r"[-*+] ", x)) for x, plain in outline(hand))
-    offered = field(text, "status").lower() not in ("draft", "deprecated", "archived")
+    offered = field(text, "status").lower() not in UNSETTLED
     return Page(text, weights, targets(body, defined, page), own, count, offered)
 
 
