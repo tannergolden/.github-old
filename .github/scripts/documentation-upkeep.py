@@ -1,4 +1,5 @@
-"""Keep the documentation index in step with the pages, and offer each change for review.
+"""Keep the parts of the documentation that follow from the pages in step with them, and offer each
+change for review.
 
 The Documentation Upkeep workflow runs this once for each of its jobs, on a checkout of the default
 branch:
@@ -12,6 +13,13 @@ branch:
   own README gives the section its name, its emoji and its opening line. A page's row comes from its
   file name and its description. A README without the block is left as it is.
 
+- Related links fills the See Also section of each page under docs/, where docs/README.md holds the
+  block above: with a line to the repository's README and the index above it, and with the pages
+  closest to it. The links a person wrote there stay, and a block below them holds the rest:
+
+      <!-- see also: picked from the pages, so write a link of your own above this block -->
+      <!-- end of generated block -->
+
 On a daily schedule each does its work on Mondays, in UTC, and in any other run at once.
 
 A job writes nothing to the default branch. When its part is out of date, it puts the fresh one on
@@ -22,8 +30,10 @@ With no REPOSITORY in the environment, as on a computer, it does the work of eve
 it runs in, and calls no API.
 """
 
+import collections
 import datetime
 import json
+import math
 import os
 import pathlib
 import re
@@ -173,6 +183,285 @@ def block(base):
     return "\n\n".join([START, *(parts or ["None yet."]), END]), silent
 
 
+# The line that starts the links picked for a page. The block ends as the index does.
+PICKED = "<!-- see also: picked from the pages, so write a link of your own above this block -->"
+# What a reader is told of them, the same on every page.
+TOLD = (
+    "_Related pages in this repository, picked automatically. Up to four show at a time, and they\n"
+    "change each week._"
+)
+# How many links a See Also section shows. The ones a person wrote count, and always stay.
+LINKS = 4
+# How many characters of a link and what it covers fit on one line of a page on GitHub, on a
+# computer's screen.
+WIDE = 100
+# How close a page must be to be picked: about where one of the two links the other, or they share
+# many of the words few pages hold. Every page past it takes its turn.
+CLOSE = 0.45
+COMMON = set(
+    "a all an and any are as at be been before by can do does for from get gets has have how if in "
+    "into is it its may more must no not of on one only or other page read same see so than that "
+    "the their them then there these they this to use used what when where which who why will "
+    "with without you your".split()
+)
+
+
+def outline(text):
+    """Each line of TEXT with whether it is Markdown to read: not code and not a comment."""
+    fence, comment = "", False
+    for line in text.split("\n"):
+        mark = re.match(r"\s*(`{3,}|~{3,})", line)
+        plain = not fence and not comment and not mark
+        if mark and not comment:
+            if not fence:
+                fence = mark[1]
+            elif mark[1].startswith(fence) and line.strip() == mark[1]:
+                fence = ""
+        elif not fence and (comment or re.match(r" {0,3}<!--", line)):
+            comment, plain = "-->" not in line, False
+        yield line, plain
+
+
+def section(text):
+    """Where the See Also section of a page starts and ends, by line, or None."""
+    lines, start = list(outline(text)), None
+    for n, (line, plain) in enumerate(lines):
+        if plain and re.match(r"## (\S+ )?See Also\s*$", line):
+            start = n
+    if start is None:
+        return None
+    ends = (n for n in range(start + 1, len(lines)) if lines[n][1] and ends_section(lines[n][0]))
+    return start, next(ends, len(lines))
+
+
+def ends_section(line):
+    return bool(re.match(r"(#{1,2} |-{3,}\s*$|<div)", line))
+
+
+def without_picks(lines):
+    """LINES without the block of picked links."""
+    if PICKED not in lines:
+        return lines
+    start = lines.index(PICKED)
+    if END not in lines[start:]:
+        raise ValueError(f"a See Also block starts, but has no '{END}' after it")
+    after = lines[lines.index(END, start) + 1 :]
+    while after and not after[0].strip():
+        after = after[1:]
+    before = lines[:start]
+    while before and not before[-1].strip():
+        before = before[:-1]
+    return [*before, "", *after]
+
+
+def targets(text, defined, page):
+    """The files the links in TEXT lead to, as often as each is linked."""
+    text = "\n".join(line for line, plain in outline(text) if plain)
+    found = re.findall(r"\]\(<?([^)\s>]+)>?\)", text)
+    found += [defined[name] for name in re.findall(r"\]\[([^\]]+)\]", text) if name in defined]
+    count = collections.Counter()
+    for url in found:
+        path = urllib.parse.unquote(url.split("#")[0])
+        if path and "://" not in path:
+            count[pathlib.Path(os.path.normpath(page.parent / path))] += 1
+    return count
+
+
+class Page(NamedTuple):
+    """What a page under docs/ gives to the choice of its See Also links."""
+
+    text: str  # the page, with each line ending in LF
+    words: dict  # each word of its name, keywords, description and headings, by weight
+    links: dict  # the files its body links, by how often
+    own: list  # the files a person linked under See Also
+    written: int  # how many links a person wrote there, to anywhere
+    offered: bool  # whether other pages may link it
+
+
+def read_page(page, text):
+    lines, place = text.split("\n"), section(text)
+    defined = dict(re.findall(r"^\[([^\]]+)\]:\s*<?([^\s>]+)", text, re.M))
+    start, end = place or (len(lines), len(lines))
+    hand = "\n".join(without_picks(lines[start:end])) if place else ""
+    body = "\n".join(lines[:start] + lines[end:])
+    weights = collections.Counter()
+    headings = " ".join(x[3:] for x, plain in outline(body) if plain and x.startswith("## "))
+    for said, weight in (
+        (words(page.stem), 4),
+        (field(text, "keywords"), 3),
+        (field(text, "description"), 2),
+        (headings, 1),
+    ):
+        for word in re.findall(r"[^\W_]{2,}", said.lower()):
+            if word not in COMMON:
+                weights[word[:-1] if len(word) > 4 and word.endswith("s") else word] += weight
+    own = list(targets(hand, defined, page))
+    count = sum(bool(plain and re.match(r"[-*+] ", x)) for x, plain in outline(hand))
+    offered = field(text, "status").lower() not in ("draft", "deprecated", "archived")
+    return Page(text, weights, targets(body, defined, page), own, count, offered)
+
+
+def closest(found):
+    """For each page of FOUND, the others from the closest, with how close each is.
+
+    Links in either direction count most, less so to a page that most others link, and one a person
+    wrote under the other's See Also counts too. After them come the words two pages share, and a
+    word few pages hold counts for more."""
+    holds = collections.Counter(word for page in found.values() for word in page.words)
+    linked = collections.Counter(path for page in found.values() for path in page.links)
+    vectors, order = {}, {}
+    for path, page in found.items():
+        vector = {
+            word: (1 + math.log(weight)) * math.log(len(found) / holds[word])
+            for word, weight in page.words.items()
+        }
+        size = math.sqrt(sum(x * x for x in vector.values())) or 1
+        vectors[path] = {word: x / size for word, x in vector.items()}
+    for path, page in found.items():
+        scores = []
+        for other, its in found.items():
+            # An index is never picked: the line above the picks links the one that matters.
+            if other == path or not its.offered or other.name.lower() == "readme.md":
+                continue
+            back = its.links[path] + (path in its.own)
+            links = math.log1p(page.links[other]) + 0.7 * math.log1p(back)
+            links /= math.sqrt(1 + 0.15 * linked[other])
+            shared = sum(x * vectors[other].get(word, 0) for word, x in vectors[path].items())
+            scores.append((round(links + 1.5 * shared, 6), other))
+        order[path] = sorted(scores, key=lambda s: (-s[0], s[1].as_posix().lower()))
+    return order
+
+
+def chosen(page, near, week):
+    """The pages to pick in WEEK, the closest first: as many as fit beside the links a person wrote.
+    They are dealt out in turn from the closest ones, so each week shows some of the nearest and
+    some of the farther, and each page has its week before one comes round again."""
+    room = max(0, LINKS - page.written)
+    near = [path for score, path in near if score >= CLOSE and path not in page.own]
+    if not room:
+        return []
+    turns = math.ceil(len(near) / room) or 1
+    dealt = near[week % turns :: turns]
+    # The last turn can come out short, so the closest of the rest fill it.
+    dealt += [path for path in near if path not in dealt][: room - len(dealt)]
+    return [path for path in near if path in dealt]
+
+
+def short(said, room):
+    """SAID as a sentence, or as many of its whole words as fit in ROOM, and three dots."""
+    if len(said) < room:
+        return f"{said}."
+    kept = said[: room - 2].rsplit(" ", 1)[0]
+    if kept.count("`") % 2:  # never half of some code
+        kept = kept[: kept.rindex("`")]
+    return kept.rstrip(" ,;:-(") + "..."
+
+
+def item(path, said, base):
+    """One link of the list, short enough for one line on GitHub. In the file it is wrapped at 100
+    columns, where no line can start another list."""
+    said = short(said, WIDE - len(f"{words(path.stem)}: ")) if said else ""
+    tokens = f"- {link(path, base)}{': ' + said if said else ''}"
+    lead_in = f"- {link(path, base)}"
+    lines, line = [], lead_in + (":" if said else "")
+    for word in tokens[len(line) :].split():
+        starts_block = re.match(r"([-+*]|\d+[.)]|#+|>.*)$", word)
+        if len(line) + 1 + len(word) > 100 and not starts_block:
+            lines.append(line)
+            line = f"  {word}"
+        else:
+            line = f"{line} {word}"
+    return "\n".join([*lines, line])
+
+
+def ways_up(page, root):
+    """The line that always links the repository's README and the nearest index above PAGE."""
+    above = page.parent if page.name != "README.md" else page.parent.parent
+    while above != root and not (above / "README.md").is_file():
+        above = above.parent
+    ways = []
+    if (root / "README.md").is_file():
+        ways.append(f"[Repository home]({address(root / 'README.md', page.parent)})")
+    if above != root:
+        ways.append(f"[{cell(called(above))} index]({address(above / 'README.md', page.parent)})")
+    return [" · ".join(ways), ""] if ways else []
+
+
+def with_picks(text, up, picks):
+    """TEXT with UP, the line to the pages above, and PICKS, each a line of the list, in its See
+    Also section."""
+    lines, place = text.split("\n"), section(text)
+    if place:
+        start, end = place
+        inside = without_picks(lines[start:end])
+        after = lines[end:]
+    elif up or picks:
+        plain = [x for x, _ in outline(text)]
+        # Before the footer: the last rule with a centered block under it.
+        rules = (
+            n
+            for n in range(len(plain) - 1, 0, -1)
+            if plain[n] == "---" and "\n".join(plain[n + 1 :]).lstrip().startswith("<div")
+        )
+        start = next(rules, None)
+        inside = ["## 🔗 See Also", ""]
+        if start is None:
+            lines = [*text.rstrip("\n").split("\n"), "", "---", ""]
+            start, after = len(lines), [""]
+        else:
+            lines[start:start] = ["---", ""]
+            start, after = start + 2, lines[start + 2 :]
+    else:
+        return text
+    if not any(x.strip() for x in after):
+        # The section ends the page, so one line break does.
+        while not inside[-1].strip():
+            inside = inside[:-1]
+        inside, after = [*inside, ""], []
+    if not up and not picks:
+        return "\n".join([*lines[:start], *inside, *after])
+    # Below the links a person wrote, and above the addresses those links name.
+    named = (n for n, x in enumerate(inside) if re.match(r"\[[^\]]+\]:\s", x))
+    cut = next(named, len(inside))
+    before, below = inside[:cut], inside[cut:]
+    while before and not before[-1].strip():
+        before = before[:-1]
+    below = below if any(x.strip() for x in below) else []
+    told, shown = ([TOLD, ""], [*picks, ""]) if picks else ([], [])
+    block = ["", PICKED, "", *told, *up, *shown, END, ""]
+    return "\n".join([*lines[:start], *before, *block, *below, *after])
+
+
+def related(root):
+    """What the See Also section of each page should be. It writes nothing."""
+    front, found, raw = root / "docs" / "README.md", {}, {}
+    if not front.is_file() or START not in front.read_text(encoding="utf-8"):
+        return Found([], {}, [])
+    for page in sorted((root / "docs").rglob("*.md")):
+        if page.is_symlink():
+            continue
+        raw[page] = page.read_bytes().decode("utf-8")
+        text = raw[page].replace("\r\n", "\n")
+        # Whoever fills in a template would carry its links along.
+        if field(text, "type") != "template":
+            try:
+                found[page] = read_page(page, text)
+            except ValueError as error:
+                raise ValueError(f"{page.relative_to(root).as_posix()}: {error}") from None
+    fresh, week = {}, (today().toordinal() - 1) // 7  # one that starts on a Monday
+    for page, near in closest(found).items():
+        picks = chosen(found[page], near, week)
+        picks = [item(p, covers(found[p].text), page.parent) for p in picks]
+        try:
+            text = with_picks(found[page].text, ways_up(page, root), picks)
+        except ValueError as error:
+            raise ValueError(f"{page.relative_to(root).as_posix()}: {error}") from None
+        text = text.replace("\n", "\r\n") if "\r\n" in raw[page] else text
+        if text != raw[page]:
+            fresh[page.relative_to(root).as_posix()] = text
+    return Found([p.relative_to(root).as_posix() for p in found], fresh, [])
+
+
 class Found(NamedTuple):
     """What a job found."""
 
@@ -239,6 +528,22 @@ JOBS = {
         passed="the index matches the pages",
         doubt="whether each description still says what its page covers.",
         risk="A wrong or empty row is the sign of a problem, and comes from its page.",
+    ),
+    "related-links": Job(
+        name="Related links",
+        find=related,
+        branch="docs/related-links",
+        issue="Some See Also links are out of date",
+        subject="docs(see-also): {} bring the related links up to date",
+        emoji="🔗🧷🧲🪢🧵🪡🕸🧩🗺🚏🪃",
+        none="docs/README.md does not hold the lines the index goes between, so no page is linked.",
+        fine="The See Also links match the pages",
+        stale="Pages under `docs/` changed, and other pages are now the closest to some of them.",
+        bullet="`docs(see-also)`: picks the related links again in",
+        left="every link a person wrote. To choose one, write it above the picked ones.",
+        passed="the links picked are the closest pages",
+        doubt="whether each link helps the page's reader.",
+        risk="A link that does not help is the sign of a problem. One you write takes its place.",
     ),
 }
 BOT = "github-actions[bot]"

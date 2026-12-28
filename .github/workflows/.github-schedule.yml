@@ -3,8 +3,8 @@ name: ⏰ Schedule
 # The daily sweeps: scans the whole history for secrets, checks the workflows and root files again,
 # hands an item back to triage once its author answers, closes what is left waiting, and catches up
 # the labels and statuses that a run with a read-only token left alone. On Mondays it brings the
-# documentation's index up to date, and in the first week of a month it posts the summary of the
-# month before to Discussions.
+# documentation's index and related links up to date, and in the first week of a month it posts the
+# summary of the month before to Discussions.
 # It runs at 12:41 pm UTC, the first time each day when midnight has passed in every time zone, so a
 # month is over everywhere before its summary posts. Run it by hand, from the Actions tab, after a
 # run that failed or that GitHub dropped.
@@ -79,7 +79,7 @@ jobs:
   documentation-upkeep:
     name: documentation-upkeep
     permissions:
-      contents: write # put the fresh index on a branch of its own
-      issues: write # keep the issue that links the pull request to open
-      pull-requests: read # find the pull request already open from that branch
+      contents: write # put each fresh part on a branch of its own
+      issues: write # keep the issues that link the pull requests to open
+      pull-requests: read # find a pull request already open from such a branch
     uses: ./.github/workflows/documentation-upkeep.yml
