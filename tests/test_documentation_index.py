@@ -122,6 +122,18 @@ class Block(Docs):
         self.assertNotIn("Images", block)
         self.assertEqual(block.count("\n---\n"), 2)
 
+    def test_a_section_is_called_what_its_folder_s_readme_is_titled(self):
+        block = self.block(
+            {
+                "docs/adrs/README.md": page(title="⚖️ DECISION RECORDS"),
+                "docs/adrs/old-ones/README.md": page(title="📦 Past API choices"),
+                "docs/guides/README.md": page(title="GUIDES FOR ALL"),
+            }
+        )
+        self.assertIn("## ⚖️ Decision Records\n", block)
+        self.assertIn("## 📦 Decision Records / Past API Choices\n", block)
+        self.assertIn("## 📁 Guides\n", block)
+
     def test_pages_sort_by_name_whatever_their_case_and_no_readme_is_a_row(self):
         block = self.block({f"docs/{n}.md": page(n) for n in ("b", "A", "C-d")})
         self.assertEqual(re.findall(r"\]\((.+?)\)", block), ["A.md", "b.md", "C-d.md"])
