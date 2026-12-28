@@ -367,9 +367,10 @@ How triage moves an issue from `status: needs triage` on is set out in
 ## 🔗 See Also
 
 <!-- see also: picked from the pages, so write a link of your own above this block -->
+<!-- picked for 2026, quarter 4: turn 0 -->
 
 _Related pages in this repository, picked automatically. Up to four show at a time, and they
-change each week._
+change every three months._
 
 [Repository home](../../README.md) · [References index](README.md)
 
@@ -377,10 +378,10 @@ change each week._
   the account's repositories.
 - [Discussion Posts](../operations/Discussion-Posts.md): How the Discussion Posts workflow announces
   each release, points a question...
-- [Issue Status](../operations/Issue-Status.md): How the Issue Status workflow keeps each issue's
-  status label true as the pull...
-- [Pull Request Triage](../distribution/Pull-Request-Triage.md): How the Pull Request Triage
-  workflow sizes and labels each pull request and...
+- [Labels](Labels.md): Each shared label, with the form, workflow or script that sets, removes or
+  reads it, on...
+- [Daily Upkeep](../operations/Daily-Upkeep.md): How the Daily Upkeep workflow hands answered items
+  back to triage, warns about and...
 
 <!-- end of generated block -->
 

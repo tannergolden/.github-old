@@ -7,7 +7,7 @@ name: ⏰ Schedule
 # posts the summary of the month before to Discussions.
 # It runs at 12:41 pm UTC, the first time each day when midnight has passed in every time zone, so a
 # month is over everywhere before its summary posts. Run it by hand, from the Actions tab, after a
-# run that failed or that GitHub dropped.
+# run that failed or that GitHub dropped, or to give each page its next related links.
 # It calls the reusable workflows beside it by local path, which GitHub resolves to the same commit,
 # so a change is checked by the versions it changes.
 

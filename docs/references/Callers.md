@@ -119,7 +119,9 @@ It runs on:
 ## ⏰ Schedule
 
 Runs the daily sweeps, and runs them again when a person starts it by hand after a missed or failed
-run. One run goes at a time: the next waits for it, and none is cancelled midway.
+run. One run goes at a time: the next waits for it, and none is cancelled midway. A run by hand also
+gives each page its next related links, as
+[When The Links Change](../operations/Documentation-Upkeep.md#-when-the-links-change) sets out.
 
 The sweeps run on a schedule because a run started by a comment would act on the commenter's input.
 The odd minute avoids the top of the hour, when GitHub delays scheduled runs most.
@@ -243,20 +245,21 @@ It runs on:
 ## 🔗 See Also
 
 <!-- see also: picked from the pages, so write a link of your own above this block -->
+<!-- picked for 2026, quarter 4: turn 0 -->
 
 _Related pages in this repository, picked automatically. Up to four show at a time, and they
-change each week._
+change every three months._
 
 [Repository home](../../README.md) · [References index](README.md)
 
-- [Baseline Checks](../distribution/Baseline-Checks.md): How the Baseline Checks workflow scans for
-  credentials, lints the workflows and...
-- [Branch Cleanup](../operations/Branch-Cleanup.md): How the Branch Cleanup workflow deletes the
-  branch of a pull request closed...
-- [Daily Upkeep](../operations/Daily-Upkeep.md): How the Daily Upkeep workflow hands answered items
-  back to triage, warns about and...
-- [Labels](Labels.md): Each shared label, with the form, workflow or script that sets, removes or
-  reads it, on...
+- [Issue Status](../operations/Issue-Status.md): How the Issue Status workflow keeps each issue's
+  status label true as the pull...
+- [Pull Request Triage](../distribution/Pull-Request-Triage.md): How the Pull Request Triage
+  workflow sizes and labels each pull request and...
+- [Dependency Review](../distribution/Dependency-Review.md): What the Dependency Review workflow
+  checks on a pull request, what fails it...
+- [Documentation Upkeep](../operations/Documentation-Upkeep.md): How the Documentation Upkeep
+  workflow keeps the index, the related links...
 
 <!-- end of generated block -->
 

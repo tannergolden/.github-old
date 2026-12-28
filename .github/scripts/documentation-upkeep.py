@@ -15,7 +15,8 @@ branch:
 
 - Related links fills the See Also section of each page under docs/, where docs/README.md holds the
   block above: with a line to the repository's README and the index above it, and with the pages
-  closest to it. The links a person wrote there stay, and a block below them holds the rest:
+  closest to it. Those change with each quarter of the year, or in a run a person starts. The links
+  a person wrote there stay, and a block below them holds the rest:
 
       <!-- see also: picked from the pages, so write a link of your own above this block -->
       <!-- end of generated block -->
@@ -200,8 +201,11 @@ PICKED = "<!-- see also: picked from the pages, so write a link of your own abov
 # What a reader is told of them, the same on every page.
 TOLD = (
     "_Related pages in this repository, picked automatically. Up to four show at a time, and they\n"
-    "change each week._"
+    "change every three months._"
 )
+# The line that says when a page's links were picked, and which of its turns they are.
+TURN = "<!-- picked for {}, quarter {}: turn {} -->"
+TURNED = re.compile(r"<!-- picked for (\d+), quarter (\d): turn (\d+) -->")
 # How many links a See Also section shows. The ones a person wrote count, and always stay.
 LINKS = 4
 # How many characters of a link and what it covers fit on one line of a page on GitHub, on a
@@ -286,6 +290,8 @@ class Page(NamedTuple):
     words: dict  # each word of its name, keywords, description and headings, by weight
     links: dict  # the files its body links, by how often
     own: list  # the files a person linked under See Also
+    shown: list  # the files the block links
+    turn: tuple  # the year, the quarter and the turn they were picked for, or nothing
     written: int  # how many links a person wrote there, to anywhere
     offered: bool  # whether other pages may link it
 
@@ -294,7 +300,12 @@ def read_page(page, text):
     lines, place = text.split("\n"), section(text)
     defined = dict(re.findall(r"^\[([^\]]+)\]:\s*<?([^\s>]+)", text, re.M))
     start, end = place or (len(lines), len(lines))
-    hand = "\n".join(without_picks(lines[start:end])) if place else ""
+    inside = lines[start:end]
+    hand = "\n".join(without_picks(inside)) if place else ""
+    block = inside[inside.index(PICKED) :] if PICKED in inside else [END]
+    block = block[: block.index(END)]
+    turn = next((tuple(map(int, m.groups())) for m in map(TURNED.fullmatch, block) if m), ())
+    shown = list(targets("\n".join(block), {}, page))
     body = "\n".join(lines[:start] + lines[end:])
     weights = collections.Counter()
     headings = " ".join(x[3:] for x, plain in outline(body) if plain and x.startswith("## "))
@@ -310,7 +321,7 @@ def read_page(page, text):
     own = list(targets(hand, defined, page))
     count = sum(bool(plain and re.match(r"[-*+] ", x)) for x, plain in outline(hand))
     offered = field(text, "status").lower() not in UNSETTLED
-    return Page(text, weights, targets(body, defined, page), own, count, offered)
+    return Page(text, weights, targets(body, defined, page), own, shown, turn, count, offered)
 
 
 def closest(found):
@@ -344,19 +355,32 @@ def closest(found):
     return order
 
 
-def chosen(page, near, week):
-    """The pages to pick in WEEK, the closest first: as many as fit beside the links a person wrote.
-    They are dealt out in turn from the closest ones, so each week shows some of the nearest and
-    some of the farther, and each page has its week before one comes round again."""
+def chosen(page, near, day, by_hand):
+    """The pages to pick, as many as fit beside the links a person wrote, and the turn they are.
+
+    The close pages are dealt out in turn, so each turn shows some of the nearest and some of the
+    farther, and each page has its turn before one comes round again. The next turn starts with a
+    quarter of the year, or in a run BY_HAND. Until then the ones shown stay, and others only fill
+    an empty place."""
     room = max(0, LINKS - page.written)
-    near = [path for score, path in near if score >= CLOSE and path not in page.own]
+    there = [path for _, path in near if path not in page.own]
+    near = [path for score, path in near if score >= CLOSE and path in there]
     if not room:
-        return []
+        return [], ()
     turns = math.ceil(len(near) / room) or 1
-    dealt = near[week % turns :: turns]
-    # The last turn can come out short, so the closest of the rest fill it.
-    dealt += [path for path in near if path not in dealt][: room - len(dealt)]
-    return [path for path in near if path in dealt]
+    quarter = (day.year, (day.month + 2) // 3)
+    shown = [path for path in page.shown if path in there]
+    kept, turn = [], page.turn or (*quarter, 0)
+    if page.turn and page.turn[:2] == quarter and not by_hand:
+        kept = shown[:room]
+    elif page.turn:
+        turn = (*quarter, turn[2] + 1)
+    picks = kept or near[turn[2] % turns :: turns]
+    # A turn can come out short, so the closest of the rest fill it.
+    picks = picks + [path for path in near if path not in picks][: room - len(picks)]
+    if page.turn and set(picks) == set(shown):
+        return shown, page.turn  # nothing else to show, so the page stays as it is
+    return picks if kept else sorted(picks, key=near.index), turn
 
 
 def short(said, room):
@@ -409,9 +433,9 @@ def ways_up(page, root):
     return [" · ".join(ways), ""] if ways else []
 
 
-def with_picks(text, up, picks):
+def with_picks(text, up, picks, turn):
     """TEXT with UP, the line to the pages above, and PICKS, each a line of the list, in its See
-    Also section."""
+    Also section, as the links of TURN."""
     lines, place = text.split("\n"), section(text)
     if place:
         start, end = place
@@ -443,7 +467,8 @@ def with_picks(text, up, picks):
         before = before[:-1]
     below = below if any(x.strip() for x in below) else []
     told, shown = ([TOLD, ""], [*picks, ""]) if picks else ([], [])
-    block = ["", PICKED, "", *told, *up, *shown, END, ""]
+    when = [TURN.format(*turn)] if picks else []
+    block = ["", PICKED, *when, "", *told, *up, *shown, END, ""]
     return "\n".join([*lines[:start], *before, *block, *below, *after])
 
 
@@ -463,12 +488,13 @@ def related(root):
                 found[page] = read_page(page, text)
             except ValueError as error:
                 raise ValueError(f"{page.relative_to(root).as_posix()}: {error}") from None
-    fresh, week = {}, (today().toordinal() - 1) // 7  # one that starts on a Monday
+    # The event that started the run, which is none on a computer.
+    fresh, by_hand = {}, os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch"
     for page, near in closest(found).items():
-        picks = chosen(found[page], near, week)
+        picks, turn = chosen(found[page], near, today(), by_hand)
         picks = [item(p, covers(found[p].text), page.parent) for p in picks]
         try:
-            text = with_picks(found[page].text, ways_up(page, root), picks)
+            text = with_picks(found[page].text, ways_up(page, root), picks, turn)
         except ValueError as error:
             raise ValueError(f"{page.relative_to(root).as_posix()}: {error}") from None
         text = text.replace("\n", "\r\n") if "\r\n" in raw[page] else text
@@ -701,10 +727,10 @@ JOBS = {
         emoji="🔗🧷🧲🪢🧵🪡🕸🧩🗺🚏🪃",
         none="docs/README.md does not hold the lines the index goes between, so no page is linked.",
         fine="The See Also links match the pages",
-        stale="Pages under `docs/` changed, and other pages are now the closest to some of them.",
+        stale="Some See Also links under `docs/` are due to change, or no longer match the pages.",
         bullet="`docs(see-also)`: picks the related links again in",
         left="every link a person wrote. To choose one, write it above the picked ones.",
-        passed="the links picked are the closest pages",
+        passed="each link picked leads to a page close to its own",
         doubt="whether each link helps the page's reader.",
         risk="A link that does not help is the sign of a problem. One you write takes its place.",
     ),

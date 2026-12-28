@@ -408,9 +408,10 @@ or description by editing the pull request, and its checks run again.
 ## 🔗 See Also
 
 <!-- see also: picked from the pages, so write a link of your own above this block -->
+<!-- picked for 2026, quarter 4: turn 0 -->
 
 _Related pages in this repository, picked automatically. Up to four show at a time, and they
-change each week._
+change every three months._
 
 [Repository home](../../README.md) · [Distribution index](README.md)
 
@@ -420,7 +421,8 @@ change each week._
   labels each pull request and...
 - [Changing A Universal Workflow](Changing-A-Universal-Workflow.md): How to change a universal
   workflow in this repository.
-- [Callers](../references/Callers.md): Each of this repository's callers.
+- [Calling The Workflows](Calling-The-Workflows.md): How another repository on the account calls the
+  universal workflows.
 
 <!-- end of generated block -->
 

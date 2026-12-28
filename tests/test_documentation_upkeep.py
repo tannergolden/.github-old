@@ -440,6 +440,15 @@ class SeeAlso(Docs):
         return {path: (self.root / path).read_bytes().decode("utf-8") for path in files}
 
     UP = "[Docs index](README.md)"
+    FIRST = "<!-- picked for 2026, quarter 4: turn 0 -->"
+
+    def setUp(self):
+        super().setUp()
+        day = mock.patch.object(index, "today", lambda: datetime.date(2026, 12, 28))
+        event = mock.patch.dict(os.environ, {"GITHUB_EVENT_NAME": "schedule"})
+        for each in (day, event):
+            each.start()
+            self.addCleanup(each.stop)
 
     def picks(self, text):
         block = text.split(index.PICKED)[1].split(index.END)[0] if index.PICKED in text else ""
@@ -460,7 +469,8 @@ class SeeAlso(Docs):
             }
         )["docs/Ships.md"]
         self.assertIn(
-            f"\n---\n\n## 🔗 See Also\n\n{index.PICKED}\n\n{index.TOLD}\n\n{self.UP}\n\n"
+            f"\n---\n\n## 🔗 See Also\n\n{index.PICKED}\n{self.FIRST}\n\n{index.TOLD}\n\n"
+            f"{self.UP}\n\n"
             f"- [Boats](deep/Boats.md): About harbour.\n\n{index.END}\n" + self.FOOT,
             text,
         )
@@ -517,7 +527,9 @@ class SeeAlso(Docs):
         found = text["docs/deep/README.md"]
         self.assertEqual(sorted(self.picks(found)), ["Boats", "Ships"])
         up = self.UP.replace("(", "(../")
-        self.assertIn(f": why.\n\n{index.PICKED}\n\n{index.TOLD}\n\n{up}\n\n- [", found)
+        self.assertIn(
+            f": why.\n\n{index.PICKED}\n{self.FIRST}\n\n{index.TOLD}\n\n{up}\n\n- [", found
+        )
         self.assertEqual(self.picks(text["docs/Boats.md"]), ["Ships"])
 
     def test_a_page_with_no_footer_gets_the_section_at_its_end(self):
@@ -558,10 +570,12 @@ class SeeAlso(Docs):
         boats = {"docs/Boats.md": self.about("harbour")}
         before = self.pages({"docs/Ships.md": self.about("harbour"), **boats, **self.crowd()})
         text = before["docs/Ships.md"]
-        self.assertIn(f"{index.PICKED}\n\n{index.TOLD}\n\n{self.UP}\n\n- [Boats]", text)
+        self.assertIn(
+            f"{index.PICKED}\n{self.FIRST}\n\n{index.TOLD}\n\n{self.UP}\n\n- [Boats]", text
+        )
         self.write({"docs/Boats.md": self.about("stripes")})
-        text = index.related(self.root).fresh["docs/Ships.md"]
-        self.assertNotIn(index.TOLD, text)
+        self.assertEqual(self.on("2027-01-04"), [])
+        self.assertNotIn(index.TOLD, self.text("docs/Ships.md"))
 
     def test_a_page_a_person_linked_is_not_picked_as_well(self):
         also = "\n---\n\n## 🔗 See Also\n\n- [Boats][b]: why.\n\n[b]: Boats.md#there\n"
@@ -588,36 +602,90 @@ class SeeAlso(Docs):
         self.assertEqual(self.picks(text["docs/Ships.md"]), ["Boats", "Zebra"][::-1])
         self.assertEqual(self.picks(text["docs/Zebra.md"]), ["Ships"], "a link counts both ways")
 
-    def test_every_close_page_takes_its_turn_a_week_at_a_time(self):
-        monday = datetime.date(2026, 12, 28)
-        for near, own, shown in (
-            (18, 0, 18),
-            (12, 1, 12),
-            (7, 0, 7),
-            (5, 0, 5),
-            (4, 0, 4),
-            (3, 0, 3),
+    def on(self, day, event="schedule"):
+        """What the page Ships links after a run that EVENT started on DAY."""
+        with (
+            mock.patch.object(index, "today", lambda: datetime.date.fromisoformat(day)),
+            mock.patch.dict(os.environ, {"GITHUB_EVENT_NAME": event}),
         ):
+            self.write(index.related(self.root).fresh)
+        return self.picks((self.root / "docs/Ships.md").read_text("utf-8"))
+
+    def fleet(self, near, also=""):
+        """Ships, NEAR pages close to it, and a crowd that is not."""
+        self.setUp()
+        self.write({"docs/README.md": EMPTY, "docs/Ships.md": self.about("harbour", also)})
+        self.write(self.crowd(60))
+        self.write({f"docs/M{n:02}.md": self.about("harbour") for n in range(near)})
+
+    def test_every_close_page_takes_its_turn_three_months_at_a_time(self):
+        quarters = [
+            (f"{year}-{month:02}-01", f"{year}-{month + 2:02}-{last}")
+            for year in (2027, 2028)
+            for month, last in ((1, 31), (4, 30), (7, 30), (10, 31))
+        ]
+        for near, own in ((18, 0), (12, 1), (7, 0), (5, 0), (4, 0), (3, 0)):
             with self.subTest(near=near, own=own):
-                self.setUp()
                 hand = "- [Site](https://example.com): why.\n" * own
-                also = f"\n---\n\n## 🔗 See Also\n\n{hand}" if own else ""
-                files = {"docs/Ships.md": self.about("harbour", also), **self.crowd(60)}
-                files |= {f"docs/M{n:02}.md": self.about("harbour") for n in range(near)}
+                self.fleet(near, f"\n---\n\n## 🔗 See Also\n\n{hand}" if own else "")
                 room, seen, turns = 4 - own, [], -(-near // (4 - own))
-                for week in range(turns + 1):
-                    for day in (0, 6):
-                        when = monday + datetime.timedelta(7 * week + day)
-                        with mock.patch.object(index, "today", lambda when=when: when):
-                            files = self.pages(files)
-                        picks = self.picks(files["docs/Ships.md"])
-                        self.assertEqual(picks, sorted(picks), "the closest first")
-                        self.assertEqual(len(picks), min(near, room))
-                        seen.append(picks)
-                    self.assertEqual(seen[-1], seen[-2], "one week keeps its links")
-                once = {pick for picks in seen[: 2 * turns] for pick in picks}
-                self.assertEqual(once, {f"M{n:02}" for n in range(shown)})
-                self.assertEqual(seen[2 * turns], seen[0], "then the first ones come round")
+                for first, last in quarters[: turns + 1]:
+                    seen.append(self.on(first))
+                    self.assertEqual(self.on(last), seen[-1], "a quarter keeps its links")
+                    self.assertEqual(seen[-1], sorted(seen[-1]), "the closest first")
+                    self.assertEqual(len(seen[-1]), min(near, room))
+                self.assertEqual({p for s in seen[:turns] for p in s}, set(self.close(near)))
+                self.assertEqual(seen[turns], seen[0], "then the first ones come round")
+
+    def close(self, near):
+        return [f"M{n:02}" for n in range(near)]
+
+    def test_a_run_by_hand_moves_the_links_on_at_once(self):
+        self.fleet(12)
+        first = self.on("2027-01-04")
+        second = self.on("2027-01-05", "workflow_dispatch")
+        self.assertFalse(set(first) & set(second))
+        self.assertEqual(self.on("2027-03-29"), second, "a scheduled run leaves them")
+        third = self.on("2027-04-05")
+        self.assertEqual({*first, *second, *third}, set(self.close(12)))
+
+    def test_a_run_by_hand_with_no_more_to_show_changes_nothing(self):
+        self.fleet(4)
+        self.on("2027-01-04")
+        before = {p: p.read_bytes() for p in self.root.rglob("*.md")}
+        self.on("2027-01-05", "workflow_dispatch")
+        self.on("2027-04-05")
+        self.assertEqual({p: p.read_bytes() for p in self.root.rglob("*.md")}, before)
+
+    def test_between_turns_only_a_link_that_no_longer_holds_is_replaced(self):
+        self.fleet(9)
+        shown = self.on("2027-01-04")
+        self.write({f"docs/A{n}.md": self.about("harbour") for n in range(5)})
+        self.assertEqual(self.on("2027-01-11"), shown, "a page added since waits its turn")
+        (self.root / f"docs/{shown[0]}.md").unlink()
+        self.write({f"docs/{shown[1]}.md": self.about("harbour", status="draft")})
+        after = self.on("2027-01-18")
+        self.assertEqual(after[:2], shown[2:])
+        self.assertEqual(len(after), 4)
+        self.write({f"docs/{shown[2]}.md": self.about("harbour").replace("About", "On")})
+        self.assertEqual(self.on("2027-01-25"), after)
+        self.assertIn(f"- [{shown[2]}]({shown[2]}.md): On harbour.", self.text("docs/Ships.md"))
+
+    def text(self, path):
+        return (self.root / path).read_text("utf-8")
+
+    def test_between_turns_a_page_added_fills_an_empty_place(self):
+        self.fleet(2)
+        self.assertEqual(self.on("2027-01-04"), ["M00", "M01"])
+        self.write({"docs/A.md": self.about("harbour")})
+        self.assertEqual(self.on("2027-01-11"), ["M00", "M01", "A"])
+
+    def test_a_page_no_longer_close_goes_with_the_next_turn(self):
+        self.fleet(2)
+        self.on("2027-01-04")
+        self.write({"docs/M00.md": self.about("stripes")})
+        self.assertEqual(self.on("2027-01-11"), ["M00", "M01"])
+        self.assertEqual(self.on("2027-04-05"), ["M01"])
 
     def test_what_is_in_code_or_a_comment_is_not_read(self):
         body = "\n```markdown\n## 🔗 See Also\n\n[x](Engines.md)\n```\n"
@@ -837,7 +905,7 @@ class Offers(Docs):
         self.write(files)
         return GitHub(folder.name, files, **about)
 
-    def go(self, github, code=0, job="documentation-index", cron=""):
+    def go(self, github, code=0, job="documentation-index", cron="", event="schedule"):
         """One run of the script on the checkout, against GITHUB. Gives its log and summary."""
         github.calls.clear()
         summary = self.root / "summary.md"
@@ -845,6 +913,7 @@ class Offers(Docs):
         env = {
             "JOB": job,
             "SCHEDULE": cron,
+            "GITHUB_EVENT_NAME": event,
             "REPOSITORY": REPO,
             "SERVER_URL": SERVER,
             "BASE_SHA": github.base,
@@ -1117,6 +1186,26 @@ class Offers(Docs):
                     self.assertLessEqual(len(about.subject.format(emoji)), 65)
                 self.go(github, job=job)
                 self.assertEqual(github.head(about.branch), sha)
+
+    def test_links_moved_on_by_hand_wait_for_a_person_until_a_scheduled_run(self):
+        near = page("One", keywords="[harbour, tides, anchors, sails, ropes]")
+        files = {"docs/README.md": EMPTY, **{f"docs/M{n}.md": near for n in range(9)}}
+        others = [f"{a}{b}{a}{b}" for a in "abcdef" for b in "klmnop"]
+        files |= {f"docs/{w}.md": page(w, keywords=f"[{w}]") for w in others}
+        self.write(files)
+        self.write(index.related(self.root).fresh)
+        files = {path: (self.root / path).read_text("utf-8") for path in files}
+        github, job = self.github(files), index.JOBS["related-links"]
+        self.go(github, job="related-links")
+        self.assertIsNone(github.head(job.branch), "nothing is due")
+        for _ in range(2):
+            self.go(github, job="related-links", event="workflow_dispatch")
+            sha = github.head(job.branch)
+            self.assertIn(": turn 1 -->", github.show(sha, "docs/M0.md"))
+        self.assertEqual([i["state"] for i in github.issues], ["open"])
+        self.go(github, job="related-links")
+        self.assertIsNone(github.head(job.branch))
+        self.assertEqual([i["state"] for i in github.issues], ["closed"])
 
     def test_a_refused_call_fails_the_run_and_names_the_call(self):
         for call in (("POST", "/git/refs"), ("POST", "/issues"), ("GET", "/git/ref/heads")):
