@@ -23,9 +23,8 @@ _How each part works here, and which standard says why._
 
 ## 💡 How To Read These
 
-These pages say how this repository works. The
-[standards](https://github.com/tannergolden/standards/blob/HEAD/docs/README.md) set the rules they
-carry out, and each page links to the standard behind it rather than repeating it.
+These pages say how this repository works, and link to the
+[standards](https://github.com/tannergolden/standards/blob/HEAD/docs/README.md) behind them instead of repeating them.
 
 The index below has a section for each folder, written from what each page says of itself. To change
 a row, change the page it comes from.
@@ -48,6 +47,14 @@ a row, change the page it comes from.
 
 <!-- documentation index: written from the pages, so change a page and not this block -->
 
+## ⚖️ Decision Records
+
+The decisions that shaped this repository, and why each was made.
+
+More in [its README](adrs/README.md).
+
+---
+
 ## 🚚 Distribution
 
 How what this repository holds is checked, released and taken up.
@@ -66,6 +73,14 @@ More in [its README](distribution/README.md).
 | [Pull Request Triage](distribution/Pull-Request-Triage.md)                     | How the Pull Request Triage workflow sizes and labels each pull request and notes the version each promotion or hotfix leads to                                                                                                    |
 | [Release](distribution/Release.md)                                             | What the Release workflow checks on a pushed version tag, the GitHub release it drafts and how its notes are grouped, its outputs, and what its run summary shows                                                                  |
 | [Versioning & Rollout](distribution/Versioning-&-Rollout.md)                   | What a release of this repository holds and what reaches every repository without one, how the breaking-change check catches a change that could break a caller, how a release is cut, and how each repository moves to it or back |
+
+---
+
+## 🌱 Introduction
+
+What to know before working on this repository.
+
+More in [its README](introduction/README.md).
 
 ---
 
@@ -107,6 +122,14 @@ More in [its README](references/README.md).
 What was looked into, what was found, and when it was last checked.
 
 More in [its README](research/README.md).
+
+---
+
+## 📐 Technical
+
+How this repository is built, and how its parts fit together.
+
+More in [its README](technical/README.md).
 
 <!-- end of generated block -->
 

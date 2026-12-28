@@ -27,8 +27,7 @@ _From a change to everyone who uses it._
 - **How it is released**, and how the version is chosen.
 - **How others take it up**: setting it up, calling it, and moving to a later release.
 
-What keeps running between changes goes in `operations/`, and what a reader looks up in
-`references/`.
+What keeps running between changes goes in `operations/`.
 
 ---
 
@@ -50,6 +49,14 @@ What keeps running between changes goes in `operations/`, and what a reader look
 | [Versioning & Rollout](Versioning-&-Rollout.md)                   | What a release of this repository holds and what reaches every repository without one, how the breaking-change check catches a change that could break a caller, how a release is cut, and how each repository moves to it or back |
 
 <!-- end of generated block -->
+
+---
+
+## 🔗 See Also
+
+- [Operations](../operations/README.md): what keeps running between changes.
+- [Technical](../technical/README.md): how what is released is built.
+- [Documentation](../README.md): every page about how this repository works.
 
 ---
 
