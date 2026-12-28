@@ -1,8 +1,8 @@
 <!--
 title: '📇 DOCUMENTATION UPKEEP'
-description: 'How the Documentation Upkeep workflow keeps the index, the related links and the License section of the README in step with the pages: the lines each goes between, where each part comes from, when the related links change, how to run it by hand, the issue that links the pull request, and each warning. Read it before you add the index to a README, call the workflow or change it, or when an index or a link is wrong.'
+description: 'How the Documentation Upkeep workflow keeps the index, the related links, the License section of the README and the status notices in step with the pages: the lines each goes between, where each part comes from, when the related links change, how to run it by hand, the issue that links the pull request, and each warning. Read it before you add the index to a README, call the workflow or change it, or when an index, a link or a notice is wrong.'
 type: reference
-keywords: [documentation upkeep, documentation index, related links, see also, license section, rights, docs readme, generated index, weekly, folder readme, pull request link]
+keywords: [documentation upkeep, documentation index, related links, see also, license section, rights, docs readme, generated index, weekly, folder readme, status, draft, deprecated, archived, verified, pull request link]
 -->
 
 <!-- markdownlint-disable MD041 -->
@@ -13,7 +13,7 @@ keywords: [documentation upkeep, documentation index, related links, see also, l
 
 <a name="top"></a>
 
-**Keeps the index, the links and the License section up to date, once a week.**
+**Keeps the index, the links, the license and the notices up to date, once a week.**
 
 _You open each pull request with one link._
 
@@ -25,13 +25,14 @@ _You open each pull request with one link._
 
 Documentation Upkeep, [`documentation-upkeep.yml`](../../.github/workflows/documentation-upkeep.yml),
 reads every page under `docs/` on the default branch and brings up to date what follows from them.
-It holds three jobs, and each runs
+It holds four jobs, and each runs
 [`documentation-upkeep.py`](../../.github/scripts/documentation-upkeep.py) for its own part:
 
 - **Documentation index** writes the index of `docs/` from what each page says of itself.
 - **Related links** fills the See Also section of each page with the pages closest to it, and
   changes them every three months.
 - **License section** says in the root `README.md` what the repository's license allows.
+- **Status notices** warns under a page's title when the page is a draft, old or no longer holds.
 
 None writes to a long-lived branch or opens a pull request of its own. A pull request a workflow
 opens needs a setting that also lets workflows approve pull requests, which
@@ -207,6 +208,34 @@ The footers are not the job's to keep: the line beside the credit stays as a per
 
 ---
 
+## 🚥 Showing Where A Page Stands
+
+A page's `status:` sits in its metadata, which GitHub does not show. Status notices puts what it
+means under the title of each page of `docs/`, where a reader sees it first:
+
+| The metadata says                                                         | The notice says                                                       |
+| :------------------------------------------------------------------------ | :-------------------------------------------------------------------- |
+| `status: draft`                                                           | The page is a draft, and does not apply yet                           |
+| `status: deprecated`                                                      | The page is no longer to be followed                                  |
+| `status: archived`                                                        | The page is kept as history, and may be out of date                   |
+| `status: 'Proposed'` or `'Rejected'`, on a decision record                | The decision is not in force                                          |
+| `verified:` with a day over three months ago, on a page of `type: record` | When the claims were last checked, and to check them before using one |
+
+- **To drop a notice, change its cause**: the status, or the day in `verified:` once you have checked
+  the claims again.
+- **A decision that was superseded or deprecated gets none.** Its author says why in the record
+  itself, as [Changing A Decision][decision] asks.
+- **A fill-in document**, of `type: template`, gets none, since its metadata is for the copy.
+
+The notice goes between two lines the job writes itself:
+
+```markdown
+<!-- status notice: written from the metadata above, so change that and not this block -->
+<!-- end of generated block -->
+```
+
+---
+
 ## 🔧 The Jobs
 
 Each job checks out the default branch and compares its part with what the pages say. What it does
@@ -234,6 +263,7 @@ To offer a change, a job works through these steps:
 | Documentation index | `docs/documentation-index` | The documentation index is out of date      |
 | Related links       | `docs/related-links`       | Some See Also links are out of date         |
 | License section     | `docs/license-section`     | The README's License section is out of date |
+| Status notices      | `docs/status-notices`      | Some status notices are out of date         |
 
 Each commit's title takes an emoji that none of the last hundred commits' titles holds, while one is
 left. A page with neither a `description:` nor a bold line gets an empty row and a warning.
@@ -268,6 +298,7 @@ the API with the run's own token.
 | Documentation index | `documentation-index` | `contents: write`: put the fresh index on a branch of its own<br />`issues: write`: keep the issue that links the pull request to open<br />`pull-requests: read`: find the pull request already open from that branch   |
 | Related links       | `related-links`       | `contents: write`: put the fresh links on a branch of its own<br />`issues: write`: keep the issue that links the pull request to open<br />`pull-requests: read`: find the pull request already open from that branch   |
 | License section     | `license-section`     | `contents: write`: put the fresh section on a branch of its own<br />`issues: write`: keep the issue that links the pull request to open<br />`pull-requests: read`: find the pull request already open from that branch |
+| Status notices      | `status-notices`      | `contents: write`: put the fresh notices on a branch of its own<br />`issues: write`: keep the issue that links the pull request to open<br />`pull-requests: read`: find the pull request already open from that branch |
 
 <!-- end of generated block -->
 
@@ -285,7 +316,7 @@ jobs:
   documentation-upkeep:
     name: documentation-upkeep
     permissions:
-      contents: write # put the fresh index on a branch of its own; put the fresh links on a branch of its own; put the fresh section on a branch of its own
+      contents: write # put the fresh index on a branch of its own; put the fresh links on a branch of its own; put the fresh section on a branch of its own; put the fresh notices on a branch of its own
       issues: write # keep the issue that links the pull request to open
       pull-requests: read # find the pull request already open from that branch
     uses: tannergolden/.github/.github/workflows/documentation-upkeep.yml@<version>
@@ -306,6 +337,8 @@ jobs:
 | `<page>: a See Also block starts, but …`                                     | The block's last line is gone. The job fails                                       | Put the line back                                                                        |
 | `A person keeps the License section of README.md, or there is no README.md.` | The section has no block, so the job leaves it alone                               | Nothing, or put the block in place of its text                                           |
 | `README.md has the line that starts the license, but no '<line>' after it`   | The block's last line is gone. The job fails                                       | Put the line back                                                                        |
+| `<page>: a status notice starts, but …`                                      | The notice's last line is gone. The job fails                                      | Put the line back                                                                        |
+| `<page>: it has no title for a status notice to go under`                    | The page has a status and no title. The job fails                                  | Give the page its title                                                                  |
 | `The branch <branch> ends in a commit this workflow did not make, …`         | A person committed to the job's branch                                             | Merge the branch through a pull request, or delete it                                    |
 | `This repository has issues turned off, …`                                   | The job has no issue to keep the link in                                           | Open the link from the run's summary, or turn issues on                                  |
 | `<method> <path>: <answer>`                                                  | A call to GitHub failed. The job fails, and the summary says `could not finish`    | Read GitHub's answer and fix its cause. The next run finishes what this one left         |
@@ -330,6 +363,7 @@ change every three months._
 <!-- end of generated block -->
 
 [settings]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Repository-Settings.md
+[decision]: https://github.com/tannergolden/standards/blob/HEAD/docs/technical/Design-&-Architecture-Decisions.md#changing-a-decision
 [pinning]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#pinning-a-release
 
 ---
