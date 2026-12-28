@@ -411,26 +411,25 @@ jobs:
 
 ## 🔗 See Also
 
-- [Releases & Versioning][releases]: cutting a release, and the discussion that publishing it
-  starts.
-- [Repository Settings][repository-settings]: Discussions on in every repository, and the forum
-  each runs.
-- [Repository Labels][repository-labels]: the `question` label, and what to do with an issue that
-  carries it.
-- [Universal Workflows][universal]: how a repository calls and pins this workflow.
-- [Versioning & Rollout](../distribution/Versioning-&-Rollout.md): how this repository cuts the
-  releases its posts announce.
-- [Callers](../references/Callers.md): which of this repository's callers run it, and what each
-  grants.
-- [Documentation](../README.md): every page about what this repository provides.
+<!-- see also: picked from the pages, so write a link of your own above this block -->
 
-[releases]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Releases-&-Versioning.md
+_Related pages in this repository, picked automatically. Up to four show at a time, and they
+change each week._
+
+[Repository home](../../README.md) · [Operations index](README.md)
+
+- [Labels](../references/Labels.md): Each shared label, with the form, workflow or script that sets,
+  removes or reads it, on...
+- [Callers](../references/Callers.md): Each of this repository's callers.
+- [Release](../distribution/Release.md): What the Release workflow checks on a pushed version tag,
+  the GitHub release it drafts...
+- [Scripts](../references/Scripts.md): Each script in .github/scripts.
+
+<!-- end of generated block -->
+
 [cutting]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Releases-&-Versioning.md#-cutting-a-release
-[repository-settings]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Repository-Settings.md
 [features]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Repository-Settings.md#-features
-[repository-labels]: https://github.com/tannergolden/standards/blob/HEAD/docs/references/Repository-Labels.md
 [question]: https://github.com/tannergolden/standards/blob/HEAD/docs/references/Repository-Labels.md#github-defaults--community
-[universal]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md
 [grouping]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#grouping-shared-jobs-by-event
 [coping]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#coping-with-every-repository
 [pinning]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#pinning-a-release

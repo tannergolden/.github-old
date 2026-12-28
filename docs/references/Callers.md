@@ -138,7 +138,7 @@ It runs on:
 | `issue-status`         | [Issue Status](../operations/Issue-Status.md)                 | `contents: read`: read the history a release holds<br />`issues: write`: set each issue's status label<br />`pull-requests: read`: read the issues a pull request closes                                                                                                                                                                               | Nothing                                                                      |
 | `pull-request-triage`  | [Pull Request Triage](../distribution/Pull-Request-Triage.md) | `contents: read`: read .gitattributes, the version tags, the releases and their commits<br />`issues: read`: read the labels of the issues a pull request closes<br />`pull-requests: write`: set the size, type and semver labels, and the version note<br />`vulnerability-alerts: read`: find the Dependabot alerts a Dependabot pull request fixes | `shipped-paths`:<br />`.github/workflows/[!.]*.yml`<br />`.github/scripts/*` |
 | `discussion-posts`     | [Discussion Posts](../operations/Discussion-Posts.md)         | `contents: read`: read the forms and the releases<br />`discussions: write`: post the monthly summary, and close the automated posts that are done<br />`issues: write`: read the issues the monthly summary counts; the workflow's job asks for write<br />`pull-requests: read`: read the pull requests the monthly summary lists                    | Nothing                                                                      |
-| `documentation-upkeep` | [Documentation Upkeep](../operations/Documentation-Upkeep.md) | `contents: write`: put the fresh index on a branch of its own<br />`issues: write`: keep the issue that links the pull request to open<br />`pull-requests: read`: find the pull request already open from that branch                                                                                                                                 | Nothing                                                                      |
+| `documentation-upkeep` | [Documentation Upkeep](../operations/Documentation-Upkeep.md) | `contents: write`: put each fresh part on a branch of its own<br />`issues: write`: keep the issues that link the pull requests to open<br />`pull-requests: read`: find a pull request already open from such a branch                                                                                                                                | Nothing                                                                      |
 
 <!-- end of generated block -->
 
@@ -242,17 +242,26 @@ It runs on:
 
 ## 🔗 See Also
 
-- [Universal Workflows][universal]: which workflows every repository calls, and the rules a caller
-  meets.
-- [Branch Protection][required-checks]: which checks the rulesets require.
-- [Repository Settings Workflow](../operations/Repository-Settings-Workflow.md): how a run reads
-  each caller to name the checks a ruleset requires.
-- [Documentation](../README.md): every page about what this repository provides.
+<!-- see also: picked from the pages, so write a link of your own above this block -->
+
+_Related pages in this repository, picked automatically. Up to four show at a time, and they
+change each week._
+
+[Repository home](../../README.md) · [References index](README.md)
+
+- [Baseline Checks](../distribution/Baseline-Checks.md): How the Baseline Checks workflow scans for
+  credentials, lints the workflows and...
+- [Branch Cleanup](../operations/Branch-Cleanup.md): How the Branch Cleanup workflow deletes the
+  branch of a pull request closed...
+- [Daily Upkeep](../operations/Daily-Upkeep.md): How the Daily Upkeep workflow hands answered items
+  back to triage, warns about and...
+- [Labels](Labels.md): Each shared label, with the form, workflow or script that sets, removes or
+  reads it, on...
+
+<!-- end of generated block -->
 
 [calling]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#-calling-the-universal-workflows
 [pinning]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#pinning-a-release
-[universal]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md
-[required-checks]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Branch-Protection.md#-required-checks
 
 ---
 

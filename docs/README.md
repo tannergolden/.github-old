@@ -87,7 +87,7 @@ What keeps running between changes, and how to look after it. [Operations index]
 | [Branch Cleanup](operations/Branch-Cleanup.md)                             | How the Branch Cleanup workflow deletes the branch of a pull request closed without merging                                                                                       |
 | [Daily Upkeep](operations/Daily-Upkeep.md)                                 | How the Daily Upkeep workflow hands answered items back to triage, warns about and closes items left waiting on their authors, and lays out each bot pull request in the template |
 | [Discussion Posts](operations/Discussion-Posts.md)                         | How the Discussion Posts workflow announces each release, points a question asked as an issue to Q&A, sums up the month and closes the posts that are done                        |
-| [Documentation Upkeep](operations/Documentation-Upkeep.md)                 | How the Documentation Upkeep workflow keeps the index in step with the pages                                                                                                      |
+| [Documentation Upkeep](operations/Documentation-Upkeep.md)                 | How the Documentation Upkeep workflow keeps the index and the related links in step with the pages                                                                                |
 | [Issue Status](operations/Issue-Status.md)                                 | How the Issue Status workflow keeps each issue's status label true as the pull requests that close it move                                                                        |
 | [Repository Settings Workflow](operations/Repository-Settings-Workflow.md) | How the Settings workflow brings every repository the account owns in line with the settings standards                                                                            |
 
@@ -123,9 +123,23 @@ How this repository is built, and how its parts fit together. [Technical index](
 
 ## 🔗 See Also
 
-- [README](../README.md): what this repository is for, and how to start.
-- [Standards](https://github.com/tannergolden/standards/blob/HEAD/docs/README.md): every rule these
-  pages carry out.
+<!-- see also: picked from the pages, so write a link of your own above this block -->
+
+_Related pages in this repository, picked automatically. Up to four show at a time, and they
+change each week._
+
+[Repository home](../README.md)
+
+- [Calling The Workflows](distribution/Calling-The-Workflows.md): How another repository on the
+  account calls the universal workflows.
+- [Issue & Discussion Forms](references/Issue-&-Discussion-Forms.md): Each issue form, discussion
+  category form and the vulnerability report...
+- [Community Health Files](references/Community-Health-Files.md): Each default file this repository
+  serves to the account's repositories.
+- [Issue Status](operations/Issue-Status.md): How the Issue Status workflow keeps each issue's
+  status label true as the pull...
+
+<!-- end of generated block -->
 
 ---
 

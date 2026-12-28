@@ -43,9 +43,11 @@ None yet.
 
 ## 🔗 See Also
 
-- [Decision Records](../adrs/README.md): why each design was chosen.
-- [References](../references/README.md): what each file, label and setting does.
-- [Documentation](../README.md): every page about how this repository works.
+<!-- see also: picked from the pages, so write a link of your own above this block -->
+
+[Repository home](../../README.md) · [Documentation index](../README.md)
+
+<!-- end of generated block -->
 
 ---
 

@@ -410,11 +410,22 @@ This repository's run logs are public, so the summary and the log name a private
 
 ## 🔗 See Also
 
-- [Repository Settings][repository-settings]: every setting a run applies, and why.
-- [Branch Protection][branch-protection]: the rulesets, and what a run keeps and removes in each.
-- [Repository Labels][repository-labels]: the shared labels, and who applies each one.
-- [Security & Secrets][security]: how a token is held and how long it lives.
-- [Documentation](../README.md): every page about what this repository provides.
+<!-- see also: picked from the pages, so write a link of your own above this block -->
+
+_Related pages in this repository, picked automatically. Up to four show at a time, and they
+change each week._
+
+[Repository home](../../README.md) · [Operations index](README.md)
+
+- [Scripts](../references/Scripts.md): Each script in .github/scripts.
+- [Dependency Review](../distribution/Dependency-Review.md): What the Dependency Review workflow
+  checks on a pull request, what fails it...
+- [Labels](../references/Labels.md): Each shared label, with the form, workflow or script that sets,
+  removes or reads it, on...
+- [Issue & Discussion Forms](../references/Issue-&-Discussion-Forms.md): Each issue form, discussion
+  category form and the vulnerability report...
+
+<!-- end of generated block -->
 
 [repository-settings]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Repository-Settings.md
 [branch-protection]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Branch-Protection.md

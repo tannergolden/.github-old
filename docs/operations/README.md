@@ -40,7 +40,7 @@ How a change is checked and released goes in `distribution/`.
 | [Branch Cleanup](Branch-Cleanup.md)                             | How the Branch Cleanup workflow deletes the branch of a pull request closed without merging                                                                                       |
 | [Daily Upkeep](Daily-Upkeep.md)                                 | How the Daily Upkeep workflow hands answered items back to triage, warns about and closes items left waiting on their authors, and lays out each bot pull request in the template |
 | [Discussion Posts](Discussion-Posts.md)                         | How the Discussion Posts workflow announces each release, points a question asked as an issue to Q&A, sums up the month and closes the posts that are done                        |
-| [Documentation Upkeep](Documentation-Upkeep.md)                 | How the Documentation Upkeep workflow keeps the index in step with the pages                                                                                                      |
+| [Documentation Upkeep](Documentation-Upkeep.md)                 | How the Documentation Upkeep workflow keeps the index and the related links in step with the pages                                                                                |
 | [Issue Status](Issue-Status.md)                                 | How the Issue Status workflow keeps each issue's status label true as the pull requests that close it move                                                                        |
 | [Repository Settings Workflow](Repository-Settings-Workflow.md) | How the Settings workflow brings every repository the account owns in line with the settings standards                                                                            |
 
@@ -50,9 +50,23 @@ How a change is checked and released goes in `distribution/`.
 
 ## 🔗 See Also
 
-- [Distribution](../distribution/README.md): how a change is checked and released.
-- [References](../references/README.md): what each setting, label and file does.
-- [Documentation](../README.md): every page about how this repository works.
+<!-- see also: picked from the pages, so write a link of your own above this block -->
+
+_Related pages in this repository, picked automatically. Up to four show at a time, and they
+change each week._
+
+[Repository home](../../README.md) · [Documentation index](../README.md)
+
+- [Documentation Upkeep](Documentation-Upkeep.md): How the Documentation Upkeep workflow keeps the
+  index and the related links...
+- [Daily Upkeep](Daily-Upkeep.md): How the Daily Upkeep workflow hands answered items back to
+  triage, warns about and...
+- [Repository Settings Workflow](Repository-Settings-Workflow.md): How the Settings workflow brings
+  every repository the account owns...
+- [Branch Cleanup](Branch-Cleanup.md): How the Branch Cleanup workflow deletes the branch of a pull
+  request closed...
+
+<!-- end of generated block -->
 
 ---
 

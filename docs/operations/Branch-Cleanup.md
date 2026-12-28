@@ -202,30 +202,26 @@ jobs:
 
 ## 🔗 See Also
 
-- [Repository Hygiene][hygiene]: how branches, issues and pull requests are cleaned up.
-- [Branching Strategy & Workflow][branching]: the long-lived branches, topic branches, and stacking
-  one pull request on another.
-- [Repository Settings][settings]: the setting that deletes a branch once it merges.
-- [Branch Protection][protection]: the rulesets that block deleting a long-lived branch.
-- [Continuous Integration & Delivery][ci]: what a run for a pull request from a fork holds.
-- [Universal Workflows][universal]: how a repository calls and pins this workflow.
-- [Callers](../references/Callers.md): which of this repository's callers run it, and what each
-  grants.
-- [Documentation](../README.md): every page about what this repository provides.
+<!-- see also: picked from the pages, so write a link of your own above this block -->
 
-[hygiene]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Repository-Hygiene.md
+_Related pages in this repository, picked automatically. Up to four show at a time, and they
+change each week._
+
+[Repository home](../../README.md) · [Operations index](README.md)
+
+- [Callers](../references/Callers.md): Each of this repository's callers.
+- [Daily Upkeep](Daily-Upkeep.md): How the Daily Upkeep workflow hands answered items back to
+  triage, warns about and...
+
+<!-- end of generated block -->
+
 [keeping]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Repository-Hygiene.md#-keeping-branches-clean
-[branching]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Branching-Strategy-&-Workflow.md
 [long-lived]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Branching-Strategy-&-Workflow.md#-the-long-lived-branches
 [topic]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Branching-Strategy-&-Workflow.md#-topic-branches
 [stacking]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Branching-Strategy-&-Workflow.md#stacking-on-unmerged-work
-[settings]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Repository-Settings.md
 [merging]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Repository-Settings.md#-merging--commits
-[protection]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Branch-Protection.md
 [rulesets]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Branch-Protection.md#-the-rulesets
-[ci]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Continuous-Integration-&-Delivery.md
 [forks]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Continuous-Integration-&-Delivery.md#pull-requests-from-forks
-[universal]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md
 [grouping]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#grouping-shared-jobs-by-event
 [pinning]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#pinning-a-release
 

@@ -98,6 +98,12 @@ class Block(Docs):
         self.assertIn("What it says, with a link ", found.fresh["docs/README.md"])
         self.assertEqual(found.silent, ["docs/B.md"])
 
+    def test_each_decision_shows_where_it_stands(self):
+        for status in ("Proposed", "Accepted", "Rejected", "Superseded", "Deprecated"):
+            with self.subTest(status):
+                block = self.block({"docs/ADR-0001-X.md": page("Use X", status=status)})
+                self.assertIn(f"{status}: Use X", block)
+
     def test_a_status_shows_before_what_a_page_covers(self):
         block = self.block({"docs/A.md": page("How it works", status="deprecated")})
         self.assertIn("Deprecated: How it works", block)
@@ -184,6 +190,282 @@ class Block(Docs):
         (self.root / "secret").write_text(page("Secret"), "utf-8")
         (self.root / "docs" / "A.md").symlink_to(self.root / "secret")
         self.assertNotIn("Secret", self.block({}))
+
+
+class SeeAlso(Docs):
+    """The links the script picks for each page, and where it puts them."""
+
+    FOOT = '\n---\n\n<div align="center">\n\n**The end.**\n\n</div>\n'
+
+    def about(self, topic, also="", body="", **fields):
+        # Pages on one topic share a few words no other page holds, as real ones do.
+        shared = ", ".join(f"{topic}{end}" for end in ("", "ing", "ed", "ly", "ful", "less"))
+        return page(f"About {topic}", keywords=f"[{shared}]", **fields) + body + also + self.FOOT
+
+    def pages(self, files):
+        """The text of each page after a pass, which a second pass must leave as it is."""
+        self.write({"docs/README.md": EMPTY, **files})
+        self.write(index.related(self.root).fresh)
+        self.assertEqual(index.related(self.root).fresh, {}, "a second pass changes nothing")
+        return {path: (self.root / path).read_bytes().decode("utf-8") for path in files}
+
+    UP = "[Docs index](README.md)"
+
+    def picks(self, text):
+        block = text.split(index.PICKED)[1].split(index.END)[0] if index.PICKED in text else ""
+        return re.findall(r"^- \[(.+?)\]", block, re.M)
+
+    def crowd(self, many=0):
+        """Pages that share nothing with the rest: six, and MANY more."""
+        topics = ["apples", "bridges", "clouds", "dragons", "engines", "forests"]
+        topics += [f"{a}{a}{b}" for a in "abcdefghij" for b in "klmnopqrst"][:many]
+        return {f"docs/{t.title()}.md": self.about(t) for t in topics}
+
+    def test_a_page_without_the_section_gets_one_above_its_footer(self):
+        text = self.pages(
+            {
+                "docs/Ships.md": self.about("harbour"),
+                "docs/deep/Boats.md": self.about("harbour"),
+                **self.crowd(),
+            }
+        )["docs/Ships.md"]
+        self.assertIn(
+            f"\n---\n\n## 🔗 See Also\n\n{index.PICKED}\n\n{index.TOLD}\n\n{self.UP}\n\n"
+            f"- [Boats](deep/Boats.md): About harbour.\n\n{index.END}\n" + self.FOOT,
+            text,
+        )
+
+    def test_a_page_near_nothing_gets_only_the_way_up(self):
+        for path, text in self.pages(self.crowd()).items():
+            with self.subTest(path):
+                self.assertEqual(self.picks(text), [])
+                self.assertIn(f"See Also\n\n{index.PICKED}\n\n{self.UP}\n\n{index.END}\n", text)
+                self.assertNotIn(index.TOLD, text)
+
+    def test_each_page_links_the_nearest_index_above_it_and_the_repository(self):
+        guides = "<!--\ntitle: '🧭 USER GUIDES'\n-->\n\n# X\n"
+        files = {
+            "README.md": "# Mine\n",
+            "docs/README.md": f"<!--\ntitle: '📚 DOCUMENTATION'\n-->\n\n{EMPTY}",
+            "docs/guides/README.md": guides,
+            "docs/guides/Start.md": self.about("a"),
+            "docs/guides/deep/Far.md": self.about("b"),
+            "docs/Top.md": self.about("c"),
+        }
+        self.write(files)
+        self.write(index.related(self.root).fresh)
+        self.assertEqual(index.related(self.root).fresh, {})
+        docs, home = "[Documentation index]({}README.md)", "[Repository home]({}README.md)"
+        for path, ways in (
+            ("docs/README.md", home.format("../")),
+            ("docs/Top.md", f"{home.format('../')} · {docs.format('')}"),
+            ("docs/guides/README.md", f"{home.format('../../')} · {docs.format('../')}"),
+            (
+                "docs/guides/Start.md",
+                f"{home.format('../../')} · [User Guides index](README.md)",
+            ),
+            (
+                "docs/guides/deep/Far.md",
+                f"{home.format('../../../')} · [User Guides index](../README.md)",
+            ),
+        ):
+            with self.subTest(path):
+                text = (self.root / path).read_text("utf-8")
+                self.assertEqual(re.findall(r"^(.*\[Repository home\].*)$", text, re.M), [ways])
+        self.assertEqual((self.root / "README.md").read_text("utf-8"), "# Mine\n")
+
+    def test_an_index_gets_picks_beside_its_own_links_and_is_never_picked(self):
+        also = "\n---\n\n## 🔗 See Also\n\n- [X](https://example.com): why.\n"
+        text = self.pages(
+            {
+                "docs/deep/README.md": self.about("harbour", also),
+                "docs/deep/Ships.md": self.about("harbour"),
+                "docs/Boats.md": self.about("harbour"),
+                **self.crowd(),
+            }
+        )
+        found = text["docs/deep/README.md"]
+        self.assertEqual(sorted(self.picks(found)), ["Boats", "Ships"])
+        up = self.UP.replace("(", "(../")
+        self.assertIn(f": why.\n\n{index.PICKED}\n\n{index.TOLD}\n\n{up}\n\n- [", found)
+        self.assertEqual(self.picks(text["docs/Boats.md"]), ["Ships"])
+
+    def test_a_page_with_no_footer_gets_the_section_at_its_end(self):
+        files = {"docs/A.md": "# A\n\nSee [B](B.md).\n", "docs/B.md": self.about("bees")}
+        text = self.pages(files)["docs/A.md"]
+        self.assertTrue(text.startswith("# A\n\nSee [B](B.md).\n\n---\n\n## 🔗 See Also\n"))
+        self.assertTrue(text.endswith(f"\n{index.END}\n"))
+
+    def test_links_a_person_wrote_stay_first_and_count_toward_four(self):
+        near = {f"docs/Boat-{n}.md": self.about("harbour") for n in range(9)}
+        for own in (0, 1, 3, 4, 8):
+            with self.subTest(own=own):
+                hand = "".join(f"- [Site {n}](https://example.com/{n}): why.\n" for n in range(own))
+                also = f"\n---\n\n## 🔗 See Also\n\n{hand}" if own else ""
+                files = {"docs/Ships.md": self.about("harbour", also), **near, **self.crowd(60)}
+                text = self.pages(files)["docs/Ships.md"]
+                self.assertEqual(len(self.picks(text)), max(0, 4 - own))
+                self.assertIn(hand, text)
+                if own and index.PICKED in text:
+                    self.assertLess(text.index(hand), text.index(index.PICKED))
+
+    def test_a_long_description_is_cut_at_a_whole_word_to_fit_one_line(self):
+        for said, shown in (
+            ("Up to " + "word " * 16 + "end", "Up to " + "word " * 16 + "end."),
+            ("Up to " + "word " * 17 + "end", "Up to " + "word " * 17 + "end."),
+            ("Up to " + "word " * 17 + "ends", "Up to " + "word " * 17 + "ends."),
+            ("Up to " + "word " * 17 + "endsx", "Up to " + "word " * 16 + "word..."),
+            ("Up to " + "word " * 18 + "end", "Up to " + "word " * 16 + "word..."),
+            ("Runs " + "word " * 16 + "`a b c d e` too", "Runs " + "word " * 15 + "word..."),
+            ("Runs " + "word " * 16 + "word, and more words", "Runs " + "word " * 16 + "word..."),
+        ):
+            with self.subTest(said):
+                line = " ".join(index.item(Path("docs/Ab.md"), said, Path("docs")).split())
+                self.assertEqual(line, f"- [Ab](Ab.md): {shown}")
+                self.assertLessEqual(len(line.replace("- [Ab](Ab.md)", "Ab")), index.WIDE)
+
+    def test_a_line_above_the_links_says_what_they_are_and_goes_with_them(self):
+        boats = {"docs/Boats.md": self.about("harbour")}
+        before = self.pages({"docs/Ships.md": self.about("harbour"), **boats, **self.crowd()})
+        text = before["docs/Ships.md"]
+        self.assertIn(f"{index.PICKED}\n\n{index.TOLD}\n\n{self.UP}\n\n- [Boats]", text)
+        self.write({"docs/Boats.md": self.about("stripes")})
+        text = index.related(self.root).fresh["docs/Ships.md"]
+        self.assertNotIn(index.TOLD, text)
+
+    def test_a_page_a_person_linked_is_not_picked_as_well(self):
+        also = "\n---\n\n## 🔗 See Also\n\n- [Boats][b]: why.\n\n[b]: Boats.md#there\n"
+        files = {
+            "docs/Ships.md": self.about("harbour", also),
+            "docs/Boats.md": self.about("harbour"),
+            "docs/Docks.md": self.about("harbour"),
+            **self.crowd(),
+        }
+        text = self.pages(files)["docs/Ships.md"]
+        self.assertEqual(self.picks(text), ["Docks"])
+        self.assertLess(text.index(index.END), text.index("[b]: Boats.md"))
+
+    def test_the_closest_page_comes_first(self):
+        files = {
+            "docs/Ships.md": self.about(
+                "harbour", body="\n[a](Zebra.md) [b](Zebra.md#x) [c](Zebra.md)\n"
+            ),
+            "docs/Boats.md": page("", keywords="[harbour, harbouring, harboured, sails]"),
+            "docs/Zebra.md": self.about("stripes"),
+            **self.crowd(),
+        }
+        text = self.pages(files)
+        self.assertEqual(self.picks(text["docs/Ships.md"]), ["Boats", "Zebra"][::-1])
+        self.assertEqual(self.picks(text["docs/Zebra.md"]), ["Ships"], "a link counts both ways")
+
+    def test_every_close_page_takes_its_turn_a_week_at_a_time(self):
+        monday = datetime.date(2026, 12, 28)
+        for near, own, shown in (
+            (18, 0, 18),
+            (12, 1, 12),
+            (7, 0, 7),
+            (5, 0, 5),
+            (4, 0, 4),
+            (3, 0, 3),
+        ):
+            with self.subTest(near=near, own=own):
+                self.setUp()
+                hand = "- [Site](https://example.com): why.\n" * own
+                also = f"\n---\n\n## 🔗 See Also\n\n{hand}" if own else ""
+                files = {"docs/Ships.md": self.about("harbour", also), **self.crowd(60)}
+                files |= {f"docs/M{n:02}.md": self.about("harbour") for n in range(near)}
+                room, seen, turns = 4 - own, [], -(-near // (4 - own))
+                for week in range(turns + 1):
+                    for day in (0, 6):
+                        when = monday + datetime.timedelta(7 * week + day)
+                        with mock.patch.object(index, "today", lambda when=when: when):
+                            files = self.pages(files)
+                        picks = self.picks(files["docs/Ships.md"])
+                        self.assertEqual(picks, sorted(picks), "the closest first")
+                        self.assertEqual(len(picks), min(near, room))
+                        seen.append(picks)
+                    self.assertEqual(seen[-1], seen[-2], "one week keeps its links")
+                once = {pick for picks in seen[: 2 * turns] for pick in picks}
+                self.assertEqual(once, {f"M{n:02}" for n in range(shown)})
+                self.assertEqual(seen[2 * turns], seen[0], "then the first ones come round")
+
+    def test_what_is_in_code_or_a_comment_is_not_read(self):
+        body = "\n```markdown\n## 🔗 See Also\n\n[x](Engines.md)\n```\n"
+        body += "\n<!-- [y](Clouds.md)\n## See Also\n-->\n\nA `<!--` opens one.\n"
+        files = {
+            "docs/Ships.md": self.about("harbour", body=body),
+            "docs/Boats.md": self.about("harbour"),
+            **self.crowd(),
+        }
+        text = self.pages(files)["docs/Ships.md"]
+        self.assertEqual(self.picks(text), ["Boats"])
+        self.assertIn(f"{body}\n---\n\n## 🔗 See Also\n\n{index.PICKED}\n", text)
+
+    def test_drafts_old_pages_templates_and_readmes_are_not_linked(self):
+        files = {
+            "docs/Ships.md": self.about("harbour"),
+            "docs/Draft.md": self.about("harbour", status="draft"),
+            "docs/Old.md": self.about("harbour", status="deprecated"),
+            "docs/Form.md": self.about("harbour", type="template"),
+            "docs/deep/README.md": self.about("harbour"),
+            **self.crowd(),
+        }
+        text = self.pages(files)
+        self.assertEqual(text["docs/Form.md"], files["docs/Form.md"])
+        self.assertEqual(self.picks(text["docs/Ships.md"]), [])
+        self.assertEqual(self.picks(text["docs/deep/README.md"]), ["Ships"])
+        self.assertEqual(self.picks(text["docs/Draft.md"]), ["Ships"])
+
+    def test_only_a_decision_in_force_is_linked(self):
+        for status in ("Proposed", "Accepted", "Rejected", "Superseded", "Deprecated"):
+            with self.subTest(status):
+                files = {
+                    "docs/Ships.md": self.about("harbour"),
+                    "docs/Choice.md": self.about("harbour", status=status),
+                    **self.crowd(),
+                }
+                picked = self.picks(self.pages(files)["docs/Ships.md"])
+                self.assertEqual(picked, ["Choice"] if status == "Accepted" else [])
+
+    def test_the_block_goes_once_nothing_is_picked(self):
+        also = f"\n---\n\n## 🔗 See Also\n\n- [X](https://example.com): why.\n\n{index.PICKED}\n\n"
+        also += f"- [Boats](Boats.md): Gone.\n\n{index.END}\n"
+        text = self.pages({"docs/Ships.md": self.about("harbour", also), **self.crowd()})
+        block = f"\n{index.PICKED}\n\n{self.UP}\n\n{index.END}\n"
+        self.assertIn(f": why.\n{block}{self.FOOT}", text["docs/Ships.md"])
+
+    def test_no_wrapped_line_starts_a_list_of_its_own(self):
+        for mark in ("-", "+", "*", "12.", "#", ">"):
+            said = f"{'word ' * 9}and x {mark} y more"
+            for shift in range(24):
+                with self.subTest(mark=mark, shift=shift):
+                    path = Path("docs") / f"{'folder' * 5}{'x' * shift}" / "P.md"
+                    lines = index.item(path, said, Path("docs")).split("\n")
+                    self.assertTrue(all(len(x) <= 101 + len(mark) for x in lines))
+                    self.assertFalse([x for x in lines[1:] if x.split()[0] == mark])
+                    self.assertEqual(
+                        " ".join(x.strip() for x in lines).split(": ", 1)[1], said + "."
+                    )
+
+    def test_line_endings_stay(self):
+        files = {f"docs/{n}.md": self.about("harbour") for n in ("Ships", "Boats")}
+        files = {
+            path: text.replace("\n", "\r\n") for path, text in {**files, **self.crowd()}.items()
+        }
+        text = self.pages(files)["docs/Ships.md"]
+        self.assertIn("See Also", text)
+        self.assertEqual(text.count("\n"), text.count("\r\n"))
+
+    def test_without_the_index_no_page_changes(self):
+        near = {f"docs/{n}.md": self.about("harbour") for n in ("Ships", "Boats")}
+        self.write({**near, **self.crowd()})
+        self.assertEqual(index.related(self.root).fresh, {})
+
+    def test_a_block_with_no_end_stops_the_run_and_names_the_page(self):
+        also = f"\n## 🔗 See Also\n\n{index.PICKED}\n\n- [Boats](Boats.md)\n"
+        self.write({"docs/README.md": EMPTY, "docs/Ships.md": self.about("harbour", also)})
+        with self.assertRaisesRegex(ValueError, "docs/Ships.md: a See Also block starts"):
+            index.related(self.root)
 
 
 class GitHub:
@@ -577,8 +859,8 @@ class Offers(Docs):
     def test_each_job_offers_its_own_part_on_a_branch_and_issue_of_its_own(self):
         files = {
             "docs/README.md": EMPTY,
-            "docs/A.md": page("One"),
-            "docs/B.md": page("Two"),
+            "docs/A.md": page("One", keywords="[harbour, tides, anchors]") + "\nSee [B](B.md).\n",
+            "docs/B.md": page("Two", keywords="[harbour, tides, anchors]"),
         }
         github = self.github(files)
         for job in index.JOBS:
@@ -586,7 +868,10 @@ class Offers(Docs):
         self.assertEqual(
             sorted(i["title"] for i in github.issues), sorted(j.issue for j in index.JOBS.values())
         )
-        for job, paths in (("documentation-index", "docs/README.md"),):
+        for job, paths in (
+            ("documentation-index", "docs/README.md"),
+            ("related-links", "docs/A.md\ndocs/B.md"),
+        ):
             with self.subTest(job):
                 about = index.JOBS[job]
                 sha = github.head(about.branch)
@@ -633,7 +918,10 @@ class Offers(Docs):
 
 @needs_yq
 class Workflow(unittest.TestCase):
-    STEPS = {"documentation-index": "Write the index"}
+    STEPS = {
+        "documentation-index": "Write the index",
+        "related-links": "Pick the related links",
+    }
 
     def test_the_step_hands_the_script_what_it_reads(self):
         read = set(re.findall(r'environ\["(\w+)"\]', SCRIPT.read_text("utf-8")))

@@ -49,9 +49,22 @@ Steps to follow go in `distribution/` or `operations/`, and what was looked into
 
 ## 🔗 See Also
 
-- [Operations](../operations/README.md): the steps that use what is listed here.
-- [Technical](../technical/README.md): how the parts fit together.
-- [Documentation](../README.md): every page about how this repository works.
+<!-- see also: picked from the pages, so write a link of your own above this block -->
+
+_Related pages in this repository, picked automatically. Up to four show at a time, and they
+change each week._
+
+[Repository home](../../README.md) · [Documentation index](../README.md)
+
+- [Scripts](Scripts.md): Each script in .github/scripts.
+- [Issue & Discussion Forms](Issue-&-Discussion-Forms.md): Each issue form, discussion category form
+  and the vulnerability report...
+- [Labels](Labels.md): Each shared label, with the form, workflow or script that sets, removes or
+  reads it, on...
+- [Community Health Files](Community-Health-Files.md): Each default file this repository serves to
+  the account's repositories.
+
+<!-- end of generated block -->
 
 ---
 

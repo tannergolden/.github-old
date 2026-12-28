@@ -276,11 +276,22 @@ which reads at 3.43:1 on the first, under the 4.5:1 that text needs, and at 5.61
 
 ## 🔗 See Also
 
-- [Repository Labels][repository-labels]: what each label means, and who applies it.
-- [Repository Settings Workflow](../operations/Repository-Settings-Workflow.md): how a run creates
-  and corrects the labels in every repository.
-- [Callers](Callers.md): which caller starts each job on which event.
-- [Documentation](../README.md): every page about what this repository provides.
+<!-- see also: picked from the pages, so write a link of your own above this block -->
+
+_Related pages in this repository, picked automatically. Up to four show at a time, and they
+change each week._
+
+[Repository home](../../README.md) · [References index](README.md)
+
+- [Pull Request Triage](../distribution/Pull-Request-Triage.md): How the Pull Request Triage
+  workflow sizes and labels each pull request and...
+- [Daily Upkeep](../operations/Daily-Upkeep.md): How the Daily Upkeep workflow hands answered items
+  back to triage, warns about and...
+- [CI Failure](../distribution/CI-Failure.md): How the CI Failure workflow tracks a workflow failing
+  on a long-lived branch in one...
+- [Callers](Callers.md): Each of this repository's callers.
+
+<!-- end of generated block -->
 
 [size]: ../distribution/Pull-Request-Triage.md#size-label
 [type-semver]: ../distribution/Pull-Request-Triage.md#type-and-semver-labels

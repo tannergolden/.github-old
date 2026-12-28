@@ -54,9 +54,23 @@ What keeps running between changes goes in `operations/`.
 
 ## 🔗 See Also
 
-- [Operations](../operations/README.md): what keeps running between changes.
-- [Technical](../technical/README.md): how what is released is built.
-- [Documentation](../README.md): every page about how this repository works.
+<!-- see also: picked from the pages, so write a link of your own above this block -->
+
+_Related pages in this repository, picked automatically. Up to four show at a time, and they
+change each week._
+
+[Repository home](../../README.md) · [Documentation index](../README.md)
+
+- [Changing A Universal Workflow](Changing-A-Universal-Workflow.md): How to change a universal
+  workflow in this repository.
+- [Content Checks](Content-Checks.md): How the Content Checks workflow runs Prose lint, License
+  check and Merge conflict...
+- [Versioning & Rollout](Versioning-&-Rollout.md): What a release of this repository holds and what
+  reaches every repository...
+- [Pull Request Checks](Pull-Request-Checks.md): How the Pull Request Checks workflow judges each
+  pull request.
+
+<!-- end of generated block -->
 
 ---
 

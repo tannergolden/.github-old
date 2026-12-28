@@ -454,30 +454,31 @@ jobs:
 
 ## 🔗 See Also
 
-- [Pull Requests & Code Reviews][pull-requests]: how big a pull request may be, and when to split
-  one.
-- [Repository Labels][labels]: the size, type and semver labels, and who applies each.
-- [Releases & Versioning][releases]: version numbers, tags, hotfixes and cutting a release.
-- [Versioning & Rollout](Versioning-&-Rollout.md): how this repository chooses its version and cuts
-  a release.
-- [Universal Workflows][universal]: why these jobs share one file, and how a repository calls them.
-- [Repository Settings Workflow](../operations/Repository-Settings-Workflow.md): how the shared
-  labels reach every repository.
-- [Callers](../references/Callers.md): which of this repository's callers run it, and what each
-  grants.
-- [Documentation](../README.md): every page about what this repository provides.
+<!-- see also: picked from the pages, so write a link of your own above this block -->
+
+_Related pages in this repository, picked automatically. Up to four show at a time, and they
+change each week._
+
+[Repository home](../../README.md) · [Distribution index](README.md)
+
+- [Labels](../references/Labels.md): Each shared label, with the form, workflow or script that sets,
+  removes or reads it, on...
+- [Callers](../references/Callers.md): Each of this repository's callers.
+- [Calling The Workflows](Calling-The-Workflows.md): How another repository on the account calls the
+  universal workflows.
+- [Issue & Discussion Forms](../references/Issue-&-Discussion-Forms.md): Each issue form, discussion
+  category form and the vulnerability report...
+
+<!-- end of generated block -->
 
 [hotfixes]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Branching-Strategy-&-Workflow.md#-hotfixes
-[pull-requests]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Pull-Requests-&-Code-Reviews.md
 [sizing]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Pull-Requests-&-Code-Reviews.md#-sizing-a-pull-request
-[labels]: https://github.com/tannergolden/standards/blob/HEAD/docs/references/Repository-Labels.md
 [labels-pull-request]: https://github.com/tannergolden/standards/blob/HEAD/docs/references/Repository-Labels.md#labeling-a-pull-request
 [labels-size]: https://github.com/tannergolden/standards/blob/HEAD/docs/references/Repository-Labels.md#size
 [releases]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Releases-&-Versioning.md
 [version-numbers]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Releases-&-Versioning.md#-version-numbers
 [initial]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Releases-&-Versioning.md#initial-development
 [cutting]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Releases-&-Versioning.md#-cutting-a-release
-[universal]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md
 [grouping]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#grouping-shared-jobs-by-event
 [coping]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#coping-with-every-repository
 [rules]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#-the-universal-rules

@@ -270,14 +270,23 @@ In this repository, the rules work as follows:
 
 ## 🔗 See Also
 
-- [Releases & Versioning][releases]: version numbers, tags, release notes, and rolling back.
-- [Universal Workflows][universal]: how a repository pins this repository, and which changes break
-  a caller.
-- [Conventional Commits][conventional]: how a title and footer mark a breaking change.
-- [Dependency Management][dependabot]: how Dependabot keeps every pin current.
-- [Repository Settings Workflow](../operations/Repository-Settings-Workflow.md): how the shared
-  settings, labels and rulesets reach every repository.
-- [Documentation](../README.md): every page about what this repository provides.
+<!-- see also: picked from the pages, so write a link of your own above this block -->
+
+_Related pages in this repository, picked automatically. Up to four show at a time, and they
+change each week._
+
+[Repository home](../../README.md) · [Distribution index](README.md)
+
+- [Calling The Workflows](Calling-The-Workflows.md): How another repository on the account calls the
+  universal workflows.
+- [Release](Release.md): What the Release workflow checks on a pushed version tag, the GitHub
+  release it drafts...
+- [Community Health Files](../references/Community-Health-Files.md): Each default file this
+  repository serves to the account's repositories.
+- [Discussion Posts](../operations/Discussion-Posts.md): How the Discussion Posts workflow announces
+  each release, points a question...
+
+<!-- end of generated block -->
 
 [releases]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Releases-&-Versioning.md
 [version-numbers]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Releases-&-Versioning.md#-version-numbers
@@ -288,7 +297,6 @@ In this repository, the rules work as follows:
 [merging-back]: https://github.com/tannergolden/standards/blob/HEAD/docs/references/Git-Commands.md#merging-a-hotfix-back
 [reports]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Security-&-Secrets.md#-handling-vulnerability-reports
 [rolling-back]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Releases-&-Versioning.md#-rolling-back
-[universal]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md
 [pinning]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#pinning-a-release
 [changing]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#-changing-a-universal-workflow
 [renaming]: Changing-A-Universal-Workflow.md#renaming-a-required-job

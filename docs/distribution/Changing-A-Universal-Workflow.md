@@ -412,27 +412,30 @@ one.
 
 ## 🔗 See Also
 
-- [Universal Workflows][universal]: the rules a universal workflow follows, and how a repository
-  calls and pins one.
-- [Versioning & Rollout](Versioning-&-Rollout.md): the breaking-change check, cutting a release, and
-  how each repository moves to it.
-- [Pull Request Checks](Pull-Request-Checks.md): the rules a pull request's commits, title and
-  branch pass.
-- [Callers](../references/Callers.md): which caller runs each workflow, and what it grants.
-- [Conventional Commits][conventional]: how a title and footer mark a breaking change.
-- [Pull Requests & Code Reviews][pr-validation]: the Validation section and its list.
-- [Documentation](../README.md): every page about what this repository provides.
+<!-- see also: picked from the pages, so write a link of your own above this block -->
 
-[universal]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md
+_Related pages in this repository, picked automatically. Up to four show at a time, and they
+change each week._
+
+[Repository home](../../README.md) · [Distribution index](README.md)
+
+- [Versioning & Rollout](Versioning-&-Rollout.md): What a release of this repository holds and what
+  reaches every repository...
+- [Calling The Workflows](Calling-The-Workflows.md): How another repository on the account calls the
+  universal workflows.
+- [Callers](../references/Callers.md): Each of this repository's callers.
+- [Baseline Checks](Baseline-Checks.md): How the Baseline Checks workflow scans for credentials,
+  lints the workflows and...
+
+<!-- end of generated block -->
+
 [rules]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#-the-universal-rules
 [coping]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#coping-with-every-repository
 [may-change]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#what-a-repository-may-change
 [grouping]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#grouping-shared-jobs-by-event
 [changing]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#-changing-a-universal-workflow
-[conventional]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Conventional-Commits.md
 [breaking]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Conventional-Commits.md#-breaking-changes
 [version-updates]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Dependency-Management.md#version-updates
-[pr-validation]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Pull-Requests-&-Code-Reviews.md#validation
 [setting-rulesets]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Branch-Protection.md#-setting--changing-the-rulesets
 
 ---

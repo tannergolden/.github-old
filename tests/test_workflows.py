@@ -999,6 +999,7 @@ class ScriptSource(unittest.TestCase):
     JOBS = {
         ("discussion-posts.yml", "discussion-posts"): "Discussion posts",
         ("documentation-upkeep.yml", "documentation-index"): "Documentation index",
+        ("documentation-upkeep.yml", "related-links"): "Related links",
         ("pull-request-triage.yml", "release-preview"): "Release preview",
         ("release.yml", "release"): "Release",
     }
