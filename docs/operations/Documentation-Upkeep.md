@@ -1,6 +1,6 @@
 <!--
 title: '📇 DOCUMENTATION UPKEEP'
-description: 'How the Documentation Upkeep workflow keeps the index, the related links and the License section of the README in step with the pages: the lines each goes between, where each part comes from, the issue that links the pull request, and each warning. Read it before you add the index to a README, call the workflow or change it, or when an index or a link is wrong.'
+description: 'How the Documentation Upkeep workflow keeps the index, the related links and the License section of the README in step with the pages: the lines each goes between, where each part comes from, when the related links change, how to run it by hand, the issue that links the pull request, and each warning. Read it before you add the index to a README, call the workflow or change it, or when an index or a link is wrong.'
 type: reference
 keywords: [documentation upkeep, documentation index, related links, see also, license section, rights, docs readme, generated index, weekly, folder readme, pull request link]
 -->
@@ -29,7 +29,8 @@ It holds three jobs, and each runs
 [`documentation-upkeep.py`](../../.github/scripts/documentation-upkeep.py) for its own part:
 
 - **Documentation index** writes the index of `docs/` from what each page says of itself.
-- **Related links** fills the See Also section of each page with the pages closest to it.
+- **Related links** fills the See Also section of each page with the pages closest to it, and
+  changes them every three months.
 - **License section** says in the root `README.md` what the repository's license allows.
 
 None writes to a long-lived branch or opens a pull request of its own. A pull request a workflow
@@ -41,8 +42,8 @@ run at once.
 Of this repository's callers, only [⏰ Schedule](../../.github/workflows/.github-schedule.yml) calls
 it. On its daily run the jobs do their work on Mondays, in UTC, and pass at once on other days, as
 `waits for Monday`. So a page that changes often asks for one pull request a week, not one a day. A
-caller whose cron names its days gets the work done in each of its runs. Start the caller by hand,
-from the **Actions** tab, to have it sooner.
+caller whose cron names its days gets the work done in each of its runs. To have it sooner,
+[start the caller by hand](#-running-it-by-hand).
 
 ---
 
@@ -97,15 +98,13 @@ index lists the same pages, but is never picked itself:
   page.
 - **Each link fits on one line** on a computer's screen. A longer description is cut at a whole word
   and ends in three dots.
-- **Every page that is close enough takes its turn** in them, a week at a time, however many there
-  are, so a reader who comes back finds others. Each week mixes the closest with farther ones.
+- **Every page that is close enough takes its turn** in them, three months at a time, however many
+  there are, so a reader who comes back finds others. Each turn mixes the closest with farther ones.
 - **The closest page comes first.** Links between two pages count most, in either direction. Then
   come the words that both hold in their names, `keywords:`, descriptions and headings, where a rare
   word counts for more.
 - **Close enough** usually means that one links the other, or that they share many telling words.
   A page with too few of those gets fewer links, or none, rather than one that does not help.
-
-GitHub shows a page as it was committed, so the links change when the week's pull request merges.
 
 The picked links go between two lines the job writes itself:
 
@@ -122,6 +121,53 @@ Leave the section to the job, so its links stay current.
   or archived, or a decision that is proposed, rejected or superseded.
 - **A fill-in document**, of `type: template`, is neither changed nor linked.
 - **A link to another repository** belongs in the text, since the job reads only this one.
+
+---
+
+## 🔄 When The Links Change
+
+Under its first line, each block says in which quarter of the year its links were picked, and which
+of the page's turns they are. GitHub does not show the line:
+
+```markdown
+<!-- picked for 2027, quarter 1: turn 3 -->
+```
+
+The job reads that line to tell whether the links are due:
+
+| When                                                             | What happens to a page's links                                       |
+| :--------------------------------------------------------------- | :------------------------------------------------------------------- |
+| A quarter starts, in January, April, July or October             | The next turn shows, from the quarter's first Monday run             |
+| A person [starts the caller by hand](#-running-it-by-hand)       | The next turn shows at once. The quarter after it moves on as usual  |
+| Any other run in the same quarter                                | They stay. A page added since fills a place that was empty           |
+| A linked page is deleted, renamed or marked as one not to follow | The closest page not shown yet takes its place in the next run       |
+| A linked page's `description:` changes                           | The words beside the link follow in the next run, and the link stays |
+| No more pages are close enough than fit                          | They stay in every turn, until a page is added or changed            |
+
+A page with twelve related pages shows them all in three turns, while none of them changes, and then
+starts over. GitHub shows a page as it was committed, so readers see a turn once the job's pull
+request merges.
+
+---
+
+## 🚀 Running It By Hand
+
+Start it to change the related links before their quarter is over, to have an index or a License
+section now, or after a run that failed:
+
+1. **Start the caller.** Open the **Actions** tab, select **⏰ Schedule**, then **Run workflow** on
+   the default branch. The caller's other sweeps run too, and act only on what is due.
+2. **Open the pull request.** Each job that has a change leaves an issue, named in the table under
+   [The Jobs](#-the-jobs). Follow its link, then select **Create pull request**.
+3. **Merge it** once its checks pass and the pages read well. The issue closes with it.
+
+- **Open the pull request for the links before the next Monday.** The scheduled run finds no turn
+  due, so it takes back an offer nobody opened. Start the caller again to have it back.
+- **A second run before the merge changes nothing more.** Turns count from the default branch, so it
+  offers the same links, or leaves an open pull request as it is.
+- **On a computer**, the script writes the index and any links that are due straight to your files,
+  as [Running One Locally](../references/Scripts.md#-running-one-locally) shows.
+  It counts as a scheduled run, so it does not move the links on.
 
 ---
 
@@ -269,15 +315,17 @@ jobs:
 ## 🔗 See Also
 
 <!-- see also: picked from the pages, so write a link of your own above this block -->
+<!-- picked for 2026, quarter 4: turn 0 -->
 
 _Related pages in this repository, picked automatically. Up to four show at a time, and they
-change each week._
+change every three months._
 
 [Repository home](../../README.md) · [Operations index](README.md)
 
 - [Scripts](../references/Scripts.md): Each script in .github/scripts.
 - [Changing A Universal Workflow](../distribution/Changing-A-Universal-Workflow.md): How to change a
   universal workflow in this repository.
+- [Callers](../references/Callers.md): Each of this repository's callers.
 
 <!-- end of generated block -->
 

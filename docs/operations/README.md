@@ -51,9 +51,10 @@ How a change is checked and released goes in `distribution/`.
 ## 🔗 See Also
 
 <!-- see also: picked from the pages, so write a link of your own above this block -->
+<!-- picked for 2026, quarter 4: turn 0 -->
 
 _Related pages in this repository, picked automatically. Up to four show at a time, and they
-change each week._
+change every three months._
 
 [Repository home](../../README.md) · [Documentation index](../README.md)
 
@@ -63,8 +64,8 @@ change each week._
   triage, warns about and...
 - [Repository Settings Workflow](Repository-Settings-Workflow.md): How the Settings workflow brings
   every repository the account owns...
-- [Branch Cleanup](Branch-Cleanup.md): How the Branch Cleanup workflow deletes the branch of a pull
-  request closed...
+- [Issue Status](Issue-Status.md): How the Issue Status workflow keeps each issue's status label
+  true as the pull...
 
 <!-- end of generated block -->
 

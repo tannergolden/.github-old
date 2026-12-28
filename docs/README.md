@@ -124,20 +124,20 @@ How this repository is built, and how its parts fit together. [Technical index](
 ## 🔗 See Also
 
 <!-- see also: picked from the pages, so write a link of your own above this block -->
+<!-- picked for 2026, quarter 4: turn 0 -->
 
 _Related pages in this repository, picked automatically. Up to four show at a time, and they
-change each week._
+change every three months._
 
 [Repository home](../README.md)
 
-- [Calling The Workflows](distribution/Calling-The-Workflows.md): How another repository on the
-  account calls the universal workflows.
-- [Issue & Discussion Forms](references/Issue-&-Discussion-Forms.md): Each issue form, discussion
-  category form and the vulnerability report...
-- [Community Health Files](references/Community-Health-Files.md): Each default file this repository
-  serves to the account's repositories.
-- [Issue Status](operations/Issue-Status.md): How the Issue Status workflow keeps each issue's
-  status label true as the pull...
+- [Changing A Universal Workflow](distribution/Changing-A-Universal-Workflow.md): How to change a
+  universal workflow in this repository.
+- [Versioning & Rollout](distribution/Versioning-&-Rollout.md): What a release of this repository
+  holds and what reaches every repository...
+- [Scripts](references/Scripts.md): Each script in .github/scripts.
+- [Daily Upkeep](operations/Daily-Upkeep.md): How the Daily Upkeep workflow hands answered items
+  back to triage, warns about and...
 
 <!-- end of generated block -->
 

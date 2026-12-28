@@ -455,17 +455,17 @@ jobs:
 ## 🔗 See Also
 
 <!-- see also: picked from the pages, so write a link of your own above this block -->
+<!-- picked for 2026, quarter 4: turn 0 -->
 
 _Related pages in this repository, picked automatically. Up to four show at a time, and they
-change each week._
+change every three months._
 
 [Repository home](../../README.md) · [Distribution index](README.md)
 
 - [Labels](../references/Labels.md): Each shared label, with the form, workflow or script that sets,
   removes or reads it, on...
 - [Callers](../references/Callers.md): Each of this repository's callers.
-- [Calling The Workflows](Calling-The-Workflows.md): How another repository on the account calls the
-  universal workflows.
+- [Scripts](../references/Scripts.md): Each script in .github/scripts.
 - [Issue & Discussion Forms](../references/Issue-&-Discussion-Forms.md): Each issue form, discussion
   category form and the vulnerability report...
 

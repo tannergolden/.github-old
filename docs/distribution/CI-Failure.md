@@ -218,9 +218,10 @@ each as one skipped check, which no ruleset requires.
 ## 🔗 See Also
 
 <!-- see also: picked from the pages, so write a link of your own above this block -->
+<!-- picked for 2026, quarter 4: turn 0 -->
 
 _Related pages in this repository, picked automatically. Up to four show at a time, and they
-change each week._
+change every three months._
 
 [Repository home](../../README.md) · [Distribution index](README.md)
 
@@ -229,8 +230,8 @@ change each week._
   removes or reads it, on...
 - [Calling The Workflows](Calling-The-Workflows.md): How another repository on the account calls the
   universal workflows.
-- [Repository Settings Workflow](../operations/Repository-Settings-Workflow.md): How the Settings
-  workflow brings every repository the account owns...
+- [Baseline Checks](Baseline-Checks.md): How the Baseline Checks workflow scans for credentials,
+  lints the workflows and...
 
 <!-- end of generated block -->
 
