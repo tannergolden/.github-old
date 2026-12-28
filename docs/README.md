@@ -123,9 +123,23 @@ How this repository is built, and how its parts fit together. [Technical index](
 
 ## 🔗 See Also
 
-- [README](../README.md): what this repository is for, and how to start.
-- [Standards](https://github.com/tannergolden/standards/blob/HEAD/docs/README.md): every rule these
-  pages carry out.
+<!-- see also: picked from the pages, so write a link of your own above this block -->
+
+_Related pages in this repository, picked automatically. Up to four show at a time, and they
+change each week._
+
+[Repository home](../README.md)
+
+- [Calling The Workflows](distribution/Calling-The-Workflows.md): How another repository on the
+  account calls the universal workflows.
+- [Issue & Discussion Forms](references/Issue-&-Discussion-Forms.md): Each issue form, discussion
+  category form and the vulnerability report...
+- [Community Health Files](references/Community-Health-Files.md): Each default file this repository
+  serves to the account's repositories.
+- [Issue Status](operations/Issue-Status.md): How the Issue Status workflow keeps each issue's
+  status label true as the pull...
+
+<!-- end of generated block -->
 
 ---
 

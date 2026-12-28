@@ -407,20 +407,25 @@ In 🔀 Pull Request, add `if: github.event.pull_request.state == 'open'`, so it
 
 ## 🔗 See Also
 
-- [Security & Secrets][security]: scanning for secrets, and what to do when one leaks.
-- [Continuous Integration & Delivery][ci]: the required checks, and how a workflow is pinned and
-  secured.
-- [Repository Hygiene][hygiene]: the root files, what never gets committed, and line endings.
-- [Universal Workflows][universal]: the rules a universal workflow meets, and how a repository calls
-  and pins one.
-- [Callers](../references/Callers.md): which of this repository's callers run it, and what each
-  grants.
-- [Documentation](../README.md): every page about what this repository provides.
+<!-- see also: picked from the pages, so write a link of your own above this block -->
 
-[security]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Security-&-Secrets.md
+_Related pages in this repository, picked automatically. Up to four show at a time, and they
+change each week._
+
+[Repository home](../../README.md) · [Distribution index](README.md)
+
+- [Calling The Workflows](Calling-The-Workflows.md): How another repository on the account calls the
+  universal workflows.
+- [Callers](../references/Callers.md): Each of this repository's callers.
+- [Community Health Files](../references/Community-Health-Files.md): Each default file this
+  repository serves to the account's repositories.
+- [Changing A Universal Workflow](Changing-A-Universal-Workflow.md): How to change a universal
+  workflow in this repository.
+
+<!-- end of generated block -->
+
 [scanning]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Security-&-Secrets.md#scanning-for-secrets
 [leaks]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Security-&-Secrets.md#-when-a-secret-leaks
-[ci]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Continuous-Integration-&-Delivery.md
 [required-checks]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Continuous-Integration-&-Delivery.md#required-checks
 [tokens]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Continuous-Integration-&-Delivery.md#tokens--permissions
 [forks]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Continuous-Integration-&-Delivery.md#pull-requests-from-forks
@@ -434,7 +439,6 @@ In 🔀 Pull Request, add `if: github.event.pull_request.state == 'open'`, so it
 [never]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Repository-Hygiene.md#-what-never-gets-committed
 [large-files]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Repository-Hygiene.md#large-files
 [slips]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Repository-Hygiene.md#-when-something-slips-through
-[universal]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md
 [universal-rules]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#-the-universal-rules
 [grouping]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#grouping-shared-jobs-by-event
 [may-change]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#what-a-repository-may-change

@@ -333,24 +333,28 @@ In 🔀 Pull Request, add `if: github.event.pull_request.state == 'open'`, so it
 
 ## 🔗 See Also
 
-- [Document Styling & Formatting][styling]: the writing rules Prose lint checks, and the tools that
-  check a document.
-- [Repository Hygiene][hygiene]: the license file, or the README line, each repository holds.
-- [Repository Labels][labels]: the `status: conflict` label, and who applies it.
-- [Universal Workflows][universal]: why these jobs share one file, and how a repository calls them.
-- [Repository Settings Workflow](../operations/Repository-Settings-Workflow.md): how the shared
-  labels reach every repository.
-- [Callers](../references/Callers.md): which of this repository's callers run it, and what each
-  grants.
-- [Documentation](../README.md): every page about what this repository provides.
+<!-- see also: picked from the pages, so write a link of your own above this block -->
+
+_Related pages in this repository, picked automatically. Up to four show at a time, and they
+change each week._
+
+[Repository home](../../README.md) · [Distribution index](README.md)
+
+- [Labels](../references/Labels.md): Each shared label, with the form, workflow or script that sets,
+  removes or reads it, on...
+- [Callers](../references/Callers.md): Each of this repository's callers.
+- [Calling The Workflows](Calling-The-Workflows.md): How another repository on the account calls the
+  universal workflows.
+- [Changing A Universal Workflow](Changing-A-Universal-Workflow.md): How to change a universal
+  workflow in this repository.
+
+<!-- end of generated block -->
 
 [styling]: https://github.com/tannergolden/standards/blob/HEAD/docs/technical/Document-Styling-&-Formatting.md
 [plain-words]: https://github.com/tannergolden/standards/blob/HEAD/docs/technical/Document-Styling-&-Formatting.md#plain-words
 [inclusive-words]: https://github.com/tannergolden/standards/blob/HEAD/docs/technical/Document-Styling-&-Formatting.md#inclusive-words
-[hygiene]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Repository-Hygiene.md
 [license]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Repository-Hygiene.md#the-license
 [labels]: https://github.com/tannergolden/standards/blob/HEAD/docs/references/Repository-Labels.md
-[universal]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md
 [grouping]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#grouping-shared-jobs-by-event
 [rules]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#-the-universal-rules
 [may-change]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#what-a-repository-may-change

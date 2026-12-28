@@ -227,16 +227,20 @@ jobs:
 
 ## 🔗 See Also
 
-- [Document Styling & Formatting][styling]: the metadata each page opens with.
-- [Repository Settings][settings]: the setting that keeps workflows from opening pull requests.
-- [Universal Workflows][universal]: how a repository calls and pins this workflow.
-- [Callers](../references/Callers.md): which of this repository's callers run it, and what each
-  grants.
-- [Documentation](../README.md): every page about what this repository provides.
+<!-- see also: picked from the pages, so write a link of your own above this block -->
 
-[styling]: https://github.com/tannergolden/standards/blob/HEAD/docs/technical/Document-Styling-&-Formatting.md
+_Related pages in this repository, picked automatically. Up to four show at a time, and they
+change each week._
+
+[Repository home](../../README.md) · [Operations index](README.md)
+
+- [Scripts](../references/Scripts.md): Each script in .github/scripts.
+- [Changing A Universal Workflow](../distribution/Changing-A-Universal-Workflow.md): How to change a
+  universal workflow in this repository.
+
+<!-- end of generated block -->
+
 [settings]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Repository-Settings.md
-[universal]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md
 [pinning]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#pinning-a-release
 
 ---

@@ -217,26 +217,29 @@ each as one skipped check, which no ruleset requires.
 
 ## 🔗 See Also
 
-- [Continuous Integration & Delivery][ci]: why a failed check on a long-lived branch comes before
-  other work, and who fixes it.
-- [Repository Labels][labels]: the `ci: failure` label, and who applies it.
-- [Universal Workflows][universal]: what a caller holds, and how a workflow copes with issues turned
-  off or a missing label.
-- [Repository Settings Workflow](../operations/Repository-Settings-Workflow.md): how the shared
-  labels reach every repository.
-- [Callers](../references/Callers.md): which of this repository's callers run it, and what each
-  grants.
-- [Documentation](../README.md): every page about what this repository provides.
+<!-- see also: picked from the pages, so write a link of your own above this block -->
 
-[ci]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Continuous-Integration-&-Delivery.md
+_Related pages in this repository, picked automatically. Up to four show at a time, and they
+change each week._
+
+[Repository home](../../README.md) · [Distribution index](README.md)
+
+- [Callers](../references/Callers.md): Each of this repository's callers.
+- [Labels](../references/Labels.md): Each shared label, with the form, workflow or script that sets,
+  removes or reads it, on...
+- [Calling The Workflows](Calling-The-Workflows.md): How another repository on the account calls the
+  universal workflows.
+- [Repository Settings Workflow](../operations/Repository-Settings-Workflow.md): How the Settings
+  workflow brings every repository the account owns...
+
+<!-- end of generated block -->
+
 [when-fails]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Continuous-Integration-&-Delivery.md#when-a-check-fails
 [required-checks]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Continuous-Integration-&-Delivery.md#required-checks
 [flaky]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Testing-Strategy.md#-flaky-tests
-[labels]: https://github.com/tannergolden/standards/blob/HEAD/docs/references/Repository-Labels.md
 [ci-label]: https://github.com/tannergolden/standards/blob/HEAD/docs/references/Repository-Labels.md#continuous-integration
 [long-lived]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Branching-Strategy-&-Workflow.md#-the-long-lived-branches
 [features]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Repository-Settings.md#-features
-[universal]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md
 [rules]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#-the-universal-rules
 [coping]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#coping-with-every-repository
 [grouping]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#grouping-shared-jobs-by-event

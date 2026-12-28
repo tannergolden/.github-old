@@ -167,14 +167,24 @@ workflow does, with a fake `gh`.
 
 ## 🔗 See Also
 
-- [Universal Workflows][universal]: the rules a universal workflow and its steps meet, and how a
-  repository pins a release.
-- [Versioning & Rollout](../distribution/Versioning-&-Rollout.md): how a change to a script reaches
-  each repository with a release.
-- [Callers](Callers.md): which caller runs each workflow, on which event, with which grants.
-- [Documentation](../README.md): every page about what this repository provides.
+<!-- see also: picked from the pages, so write a link of your own above this block -->
 
-[universal]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md
+_Related pages in this repository, picked automatically. Up to four show at a time, and they
+change each week._
+
+[Repository home](../../README.md) · [References index](README.md)
+
+- [Repository Settings Workflow](../operations/Repository-Settings-Workflow.md): How the Settings
+  workflow brings every repository the account owns...
+- [Documentation Upkeep](../operations/Documentation-Upkeep.md): How the Documentation Upkeep
+  workflow keeps the index and the related links...
+- [Pull Request Triage](../distribution/Pull-Request-Triage.md): How the Pull Request Triage
+  workflow sizes and labels each pull request and...
+- [Versioning & Rollout](../distribution/Versioning-&-Rollout.md): What a release of this repository
+  holds and what reaches every repository...
+
+<!-- end of generated block -->
+
 [universal-rules]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#-the-universal-rules
 [pinning]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#pinning-a-release
 

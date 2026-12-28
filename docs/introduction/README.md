@@ -43,9 +43,11 @@ None yet.
 
 ## 🔗 See Also
 
-- [Technical](../technical/README.md): how the parts work.
-- [Decision Records](../adrs/README.md): why each was chosen.
-- [Documentation](../README.md): every page about how this repository works.
+<!-- see also: picked from the pages, so write a link of your own above this block -->
+
+[Repository home](../../README.md) · [Documentation index](../README.md)
+
+<!-- end of generated block -->
 
 ---
 

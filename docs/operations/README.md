@@ -50,9 +50,23 @@ How a change is checked and released goes in `distribution/`.
 
 ## 🔗 See Also
 
-- [Distribution](../distribution/README.md): how a change is checked and released.
-- [References](../references/README.md): what each setting, label and file does.
-- [Documentation](../README.md): every page about how this repository works.
+<!-- see also: picked from the pages, so write a link of your own above this block -->
+
+_Related pages in this repository, picked automatically. Up to four show at a time, and they
+change each week._
+
+[Repository home](../../README.md) · [Documentation index](../README.md)
+
+- [Documentation Upkeep](Documentation-Upkeep.md): How the Documentation Upkeep workflow keeps the
+  index and the related links...
+- [Daily Upkeep](Daily-Upkeep.md): How the Daily Upkeep workflow hands answered items back to
+  triage, warns about and...
+- [Repository Settings Workflow](Repository-Settings-Workflow.md): How the Settings workflow brings
+  every repository the account owns...
+- [Branch Cleanup](Branch-Cleanup.md): How the Branch Cleanup workflow deletes the branch of a pull
+  request closed...
+
+<!-- end of generated block -->
 
 ---
 

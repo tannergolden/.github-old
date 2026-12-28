@@ -186,14 +186,23 @@ repository, so each repository that wants one holds its own:
 
 ## 🔗 See Also
 
-- [Repository Hygiene][hygiene-health]: which files every repository holds, and which come from
-  here.
-- [Issue & Discussion Forms](Issue-&-Discussion-Forms.md): the fields of each form.
-- [Versioning & Rollout](../distribution/Versioning-&-Rollout.md): what reaches a repository when.
-- [Security & Secrets][taking-reports]: how vulnerability reports arrive and are handled.
-- [Pull Requests & Code Reviews][pr-body]: the parts every pull request description holds.
-- [Repository Labels][labels-who]: the labels the issue forms set.
-- [Documentation](../README.md): every page about what this repository provides.
+<!-- see also: picked from the pages, so write a link of your own above this block -->
+
+_Related pages in this repository, picked automatically. Up to four show at a time, and they
+change each week._
+
+[Repository home](../../README.md) · [References index](README.md)
+
+- [Issue & Discussion Forms](Issue-&-Discussion-Forms.md): Each issue form, discussion category form
+  and the vulnerability report...
+- [Versioning & Rollout](../distribution/Versioning-&-Rollout.md): What a release of this repository
+  holds and what reaches every repository...
+- [Release](../distribution/Release.md): What the Release workflow checks on a pushed version tag,
+  the GitHub release it drafts...
+- [Daily Upkeep](../operations/Daily-Upkeep.md): How the Daily Upkeep workflow hands answered items
+  back to triage, warns about and...
+
+<!-- end of generated block -->
 
 [hygiene-health]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Repository-Hygiene.md#community-health-files
 [hygiene-license]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Repository-Hygiene.md#the-license
@@ -201,8 +210,6 @@ repository, so each repository that wants one holds its own:
 [a11y-reports]: https://github.com/tannergolden/standards/blob/HEAD/docs/technical/Accessibility.md#-reports--fixes
 [labels-who]: https://github.com/tannergolden/standards/blob/HEAD/docs/references/Repository-Labels.md#-who-applies-which
 [labels-changing]: https://github.com/tannergolden/standards/blob/HEAD/docs/references/Repository-Labels.md#-adding--changing-labels
-[taking-reports]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Security-&-Secrets.md#taking-reports
-[pr-body]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Pull-Requests-&-Code-Reviews.md#-the-title--body
 [dependabot]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Dependency-Management.md#version-updates
 
 ---

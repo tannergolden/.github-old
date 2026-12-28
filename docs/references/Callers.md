@@ -242,17 +242,26 @@ It runs on:
 
 ## 🔗 See Also
 
-- [Universal Workflows][universal]: which workflows every repository calls, and the rules a caller
-  meets.
-- [Branch Protection][required-checks]: which checks the rulesets require.
-- [Repository Settings Workflow](../operations/Repository-Settings-Workflow.md): how a run reads
-  each caller to name the checks a ruleset requires.
-- [Documentation](../README.md): every page about what this repository provides.
+<!-- see also: picked from the pages, so write a link of your own above this block -->
+
+_Related pages in this repository, picked automatically. Up to four show at a time, and they
+change each week._
+
+[Repository home](../../README.md) · [References index](README.md)
+
+- [Baseline Checks](../distribution/Baseline-Checks.md): How the Baseline Checks workflow scans for
+  credentials, lints the workflows and...
+- [Branch Cleanup](../operations/Branch-Cleanup.md): How the Branch Cleanup workflow deletes the
+  branch of a pull request closed...
+- [Daily Upkeep](../operations/Daily-Upkeep.md): How the Daily Upkeep workflow hands answered items
+  back to triage, warns about and...
+- [Labels](Labels.md): Each shared label, with the form, workflow or script that sets, removes or
+  reads it, on...
+
+<!-- end of generated block -->
 
 [calling]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#-calling-the-universal-workflows
 [pinning]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#pinning-a-release
-[universal]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md
-[required-checks]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Branch-Protection.md#-required-checks
 
 ---
 

@@ -401,16 +401,22 @@ release. After that, first move any pin already on it.
 
 ## 🔗 See Also
 
-- [Releases & Versioning][releases]: version numbers, tags, release notes, and cutting a release.
-- [Conventional Commits][conventional]: the titles a commit with no pull request is counted by.
-- [Branching Strategy & Workflow][branching]: the branches a tag sits on, and how a hotfix merges
-  back.
-- [Universal Workflows][universal]: how a repository calls and pins this workflow.
-- [Versioning & Rollout](Versioning-&-Rollout.md): how this repository cuts its own release, and how
-  a repository moves to one.
-- [Callers](../references/Callers.md): which of this repository's callers run it, and what each
-  grants.
-- [Documentation](../README.md): every page about what this repository provides.
+<!-- see also: picked from the pages, so write a link of your own above this block -->
+
+_Related pages in this repository, picked automatically. Up to four show at a time, and they
+change each week._
+
+[Repository home](../../README.md) · [Distribution index](README.md)
+
+- [Labels](../references/Labels.md): Each shared label, with the form, workflow or script that sets,
+  removes or reads it, on...
+- [Versioning & Rollout](Versioning-&-Rollout.md): What a release of this repository holds and what
+  reaches every repository...
+- [Pull Request Triage](Pull-Request-Triage.md): How the Pull Request Triage workflow sizes and
+  labels each pull request and...
+- [Scripts](../references/Scripts.md): Each script in .github/scripts.
+
+<!-- end of generated block -->
 
 [releases]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Releases-&-Versioning.md
 [initial]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Releases-&-Versioning.md#initial-development
@@ -420,11 +426,9 @@ release. After that, first move any pin already on it.
 [conventional]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Conventional-Commits.md
 [breaking]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Conventional-Commits.md#-breaking-changes
 [signed]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Conventional-Commits.md#-signed-commits
-[branching]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Branching-Strategy-&-Workflow.md
 [branch-hotfixes]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Branching-Strategy-&-Workflow.md#-hotfixes
 [release-tags]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Branch-Protection.md#the-release-tags-ruleset
 [squashed]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Branching-Strategy-&-Workflow.md#when-a-promotion-is-squashed
-[universal]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md
 [grouping]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#grouping-shared-jobs-by-event
 [pinning]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#pinning-a-release
 [tokens]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Continuous-Integration-&-Delivery.md#tokens--permissions

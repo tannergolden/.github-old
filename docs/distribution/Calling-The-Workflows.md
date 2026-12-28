@@ -401,21 +401,26 @@ settings workflow.
 
 ## 🔗 See Also
 
-- [Universal Workflows][universal]: which workflows every repository calls, and the rules a caller
-  meets.
-- [Callers](../references/Callers.md): each of this repository's callers, what it calls, and what
-  each calling job grants and passes.
-- [Versioning & Rollout](Versioning-&-Rollout.md): what a release holds, how one is cut, and how a
-  repository moves its pins to one or back.
-- [Branch Protection][branch-protection]: the rulesets that require the checks callers report.
-- [Dependency Management][dm-actions]: how Dependabot keeps every pin current.
-- [Repository Settings Workflow](../operations/Repository-Settings-Workflow.md): how a run names
-  the checks each ruleset requires.
-- [Documentation](../README.md): every page about what this repository provides.
+<!-- see also: picked from the pages, so write a link of your own above this block -->
+
+_Related pages in this repository, picked automatically. Up to four show at a time, and they
+change each week._
+
+[Repository home](../../README.md) · [Distribution index](README.md)
+
+- [Baseline Checks](Baseline-Checks.md): How the Baseline Checks workflow scans for credentials,
+  lints the workflows and...
+- [Content Checks](Content-Checks.md): How the Content Checks workflow runs Prose lint, License
+  check and Merge conflict...
+- [Daily Upkeep](../operations/Daily-Upkeep.md): How the Daily Upkeep workflow hands answered items
+  back to triage, warns about and...
+- [Documentation Upkeep](../operations/Documentation-Upkeep.md): How the Documentation Upkeep
+  workflow keeps the index and the related links...
+
+<!-- end of generated block -->
 
 [settings-checks]: ../operations/Repository-Settings-Workflow.md#required-checks
 [outside-actions]: ../operations/Repository-Settings-Workflow.md#read-from-the-repository
-[universal]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md
 [universal-rules]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#-the-universal-rules
 [calling]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#-calling-the-universal-workflows
 [grouping]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#grouping-shared-jobs-by-event
@@ -427,7 +432,6 @@ settings workflow.
 [ci-tracking]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Continuous-Integration-&-Delivery.md#required-checks
 [actions-pins]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Continuous-Integration-&-Delivery.md#actions-from-other-repositories
 [tokens]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Continuous-Integration-&-Delivery.md#tokens--permissions
-[branch-protection]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Branch-Protection.md
 [required-checks]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Branch-Protection.md#-required-checks
 [dm-actions]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Dependency-Management.md#github-actions
 [version-updates]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Dependency-Management.md#version-updates
