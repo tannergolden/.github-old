@@ -1,0 +1,73 @@
+name: Documentation Index
+
+# Writes the documentation index again from the pages under docs/, wherever a README there holds
+# the block for it. When the index is out of date, the fresh one waits on a branch, and one issue
+# holds a link that opens its pull request, filled in. A person opens it, so its checks run at once.
+# The caller runs it once a week. docs/operations/Documentation-Index.md sets out how it works.
+
+on:
+  workflow_call: {}
+
+permissions: {}
+
+jobs:
+  documentation-index:
+    name: Documentation index
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write # put the fresh index on a branch of its own
+      issues: write # keep the issue that links the pull request to open
+      pull-requests: read # find the pull request already open from that branch
+    steps:
+      - name: Check out the default branch
+        id: pages
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Empty on a schedule, which runs on the default branch already.
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+
+      - name: Find the commit this workflow runs from
+        id: source
+        env:
+          SCRIPT_REPOSITORY: ${{ job.workflow_repository }}
+          SCRIPT_SHA: ${{ job.workflow_sha }}
+        run: |
+          set -euo pipefail
+          # GitHub names the repository and commit this file came from. With no repository, the
+          # checkout below would take the caller's own code, and with no commit its default branch,
+          # so the job stops here instead.
+          if [ -z "$SCRIPT_REPOSITORY" ] || ! [[ "$SCRIPT_SHA" =~ ^([0-9a-f]{40}|[0-9a-f]{64})$ ]]; then
+            echo "::error title=Documentation index::GitHub did not name the repository and commit this workflow runs from."
+            exit 1
+          fi
+
+      - name: Check out the script beside this workflow
+        id: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: .documentation-index
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+
+      - name: Write the index
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          SERVER_URL: ${{ github.server_url }}
+          BASE_SHA: ${{ steps.pages.outputs.commit }}
+        run: python3 -I .documentation-index/.github/scripts/documentation-index.py
+
+      - name: Say why the script did not run
+        if: ${{ !cancelled() && (steps.pages.outcome == 'failure' || steps.source.outcome == 'failure' || steps.checkout.outcome == 'failure') }}
+        run: |
+          set -euo pipefail
+          # The script writes the job's summary, and it never ran, so this is the job's one heading.
+          {
+            echo "### ❌ Documentation index: could not finish"
+            echo
+            echo "A step before the script failed, so nothing was read or changed. That step's log says why."
+          } >> "$GITHUB_STEP_SUMMARY"
