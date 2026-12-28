@@ -192,6 +192,236 @@ class Block(Docs):
         self.assertNotIn("Secret", self.block({}))
 
 
+class LicenseSection(Docs):
+    """What the root README says of the license."""
+
+    MIT = "MIT License\n\nCopyright (c) 2026 Ada\n"
+    # As GitHub's API describes each: its labels for what a license allows, asks and leaves out.
+    KNOWN = {
+        "mit": (
+            "MIT License",
+            ["commercial-use", "modifications", "distribution", "private-use"],
+            ["include-copyright"],
+            ["liability", "warranty"],
+        ),
+        "gpl-3.0": (
+            "GNU General Public License v3.0",
+            ["commercial-use", "modifications", "distribution", "patent-use", "private-use"],
+            ["include-copyright", "document-changes", "disclose-source", "same-license"],
+            ["liability", "warranty"],
+        ),
+        "cc-by-4.0": (
+            "Creative Commons Attribution 4.0 International",
+            ["commercial-use", "modifications", "distribution", "private-use"],
+            ["include-copyright", "document-changes"],
+            ["liability", "trademark-use", "patent-use", "warranty"],
+        ),
+        "unlicense": (
+            "The Unlicense",
+            ["private-use", "commercial-use", "modifications", "distribution"],
+            [],
+            ["liability", "warranty"],
+        ),
+    }
+
+    def setUp(self):
+        super().setUp()
+        self.found, self.private, self.calls = None, False, []
+        env = {"REPOSITORY": REPO, "SERVER_URL": SERVER, "BASE_SHA": "a" * 64}
+        for patch in (mock.patch.dict(os.environ, env), mock.patch.object(index, "api", self.api)):
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def api(self, path, missing=None):
+        """GitHub's answer: FOUND is the name of the license file and the key GitHub gives it."""
+        self.calls.append(path)
+        if path == f"repos/{REPO}":
+            return {"private": self.private}
+        if path == f"repos/{REPO}/license?ref={'a' * 64}":
+            if not self.found:
+                return missing
+            return {"path": self.found[0], "license": {"key": self.found[1]}}
+        name, may, must, no = self.KNOWN[path.removeprefix("licenses/")]
+        return {"name": name, "permissions": may, "conditions": must, "limitations": no}
+
+    def readme(self, text):
+        """The README TEXT after a pass, which a second pass must leave as it is."""
+        self.write({"README.md": text})
+        self.write(index.licensed(self.root).fresh)
+        self.assertEqual(index.licensed(self.root).fresh, {}, "a second pass changes nothing")
+        return (self.root / "README.md").read_bytes().decode("utf-8")
+
+    def says(self, name=None, key=None, text="Ask first.\n"):
+        """What the section says with a license file NAME that GitHub calls KEY."""
+        for old in self.root.glob("*"):
+            old.unlink()
+        if name:
+            self.write({name: text})
+        self.found = (name, key) if key else None
+        return index.license_at(self.root, REPO, SERVER, "a" * 64)
+
+    def rows(self, said):
+        """The rows of the table in the License section, by the bold words that open each."""
+        return dict(re.findall(r"^\| \*\*(.+?)\*\* +\| (.+?) +\|$", said, re.M))
+
+    def test_the_section_opens_with_the_license_by_the_name_github_gives_it(self):
+        for name, key, opening in (
+            ("LICENSE", "mit", "Distributed under the [MIT License](/LICENSE)."),
+            ("LICENCE.md", "mit", "Distributed under the [MIT License](/LICENCE.md)."),
+            (
+                "COPYING",
+                "gpl-3.0",
+                "Distributed under the [GNU General Public License v3.0](/COPYING).",
+            ),
+            ("UNLICENSE", "unlicense", "Distributed under the [Unlicense](/UNLICENSE)."),
+            (
+                "LICENSE",
+                "cc-by-4.0",
+                "Distributed under the "
+                "[Creative Commons Attribution 4.0 International license](/LICENSE).",
+            ),
+            ("LICENSE", "other", "This repository has its own license. Read [LICENSE](/LICENSE)"),
+            ("LICENSE", None, "This repository has its own license. Read [LICENSE](/LICENSE)"),
+            ("Licensing.md", None, "No license is granted: all rights reserved."),
+            (None, None, "No license is granted: all rights reserved."),
+        ):
+            with self.subTest(name=name, key=key):
+                self.assertTrue(self.says(name, key).startswith(opening))
+
+    def test_a_standard_license_is_put_in_words(self):
+        said = self.says("LICENSE", "mit", self.MIT)
+        self.assertTrue(
+            said.startswith(
+                "Copyright © 2026 Ada. Distributed under the [MIT License](/LICENSE).\n\n| For you"
+            )
+        )
+        self.assertTrue(said.endswith(f"|\n\n{index.SUMMARY}"))
+        without = "Any warranty. The author is not liable for what happens when you use it"
+        self.assertEqual(
+            self.rows(said),
+            {
+                "You may": "Use it commercially or privately, change it and share it",
+                "You must": "Keep the copyright and license notice in every copy",
+                "Not included": without,
+            },
+        )
+        rows = self.rows(self.says("LICENSE", "gpl-3.0"))
+        self.assertEqual(
+            rows["You may"],
+            "Use it commercially or privately, change it, share it and use its contributors' "
+            "patents",
+        )
+        self.assertEqual(
+            rows["You must"],
+            "Keep the copyright and license notice in every copy, say what you changed, publish "
+            "the source of what you share, and keep the same license on it",
+        )
+        rows = self.rows(self.says("LICENSE", "cc-by-4.0"))
+        self.assertEqual(
+            rows["Not included"],
+            "Any warranty, any right to its trademarks or any right to its patents. The author is "
+            "not liable for what happens when you use it",
+        )
+        self.assertNotIn("You must", self.rows(self.says("UNLICENSE", "unlicense")))
+
+    def test_a_label_github_adds_later_shows_in_its_own_words(self):
+        known = {
+            "new": ("New License", ["private-use", "resale-use"], ["pay-first"], ["liability"])
+        }
+        with mock.patch.dict(self.KNOWN, known):
+            rows = self.rows(self.says("LICENSE", "new"))
+        self.assertEqual(rows["You may"], "Use it privately and resale use")
+        self.assertEqual(rows["You must"], "Pay first")
+        self.assertEqual(
+            rows["Not included"], "The author is not liable for what happens when you use it"
+        )
+
+    def test_the_copyright_line_is_the_owner_s_or_none(self):
+        for key, text, line in (
+            ("mit", self.MIT, "Copyright © 2026 Ada. "),
+            ("mit", "MIT License\n\nCopyright (c) [year] [fullname]\n", ""),
+            ("mit", "MIT License\n", ""),
+            ("gpl-3.0", " Copyright (C) 2007 Free Software Foundation, Inc. <x>\n", ""),
+        ):
+            with self.subTest(text):
+                said = self.says("LICENSE", key, text)
+                self.assertTrue(said.startswith(f"{line}Distributed under the "))
+
+    def test_a_license_of_the_repository_s_own_is_only_linked(self):
+        for key in ("other", None):
+            said = self.says("LICENSE", key, self.MIT + "\nExcept the games.\n")
+            self.assertEqual(
+                said,
+                "This repository has its own license. Read [LICENSE](/LICENSE) before you use any "
+                "of it.",
+            )
+
+    def test_two_license_files_are_both_linked(self):
+        self.write({"LICENSE": self.MIT, "LICENSE-GAMES": "Ask first.\n"})
+        self.found = ("LICENSE", "mit")
+        said = index.license_at(self.root, REPO, SERVER, "a" * 64)
+        links = "[LICENSE](/LICENSE) and [LICENSE-GAMES](/LICENSE-GAMES)"
+        self.assertIn(f"Read {links} before", " ".join(said.split()))
+
+    def test_without_a_license_only_a_public_repository_can_be_viewed_and_forked(self):
+        for self.private in (False, True):
+            with self.subTest(private=self.private):
+                said = self.says()
+                self.assertTrue(said.startswith("No license is granted: all rights reserved.\n\n|"))
+                self.assertEqual("You may" in self.rows(said), not self.private)
+                self.assertIn("[@owner](https://github.com/owner)", self.rows(said)["To ask"])
+
+    def test_the_readme_gets_the_section_above_see_also_or_its_footer(self):
+        foot = '<div align="center">\n\n**The end.**\n\n</div>\n'
+        part = f"---\n\n## 📜 License\n\n{index.LICENSED}\n\nNo license is granted"
+        for text, before, after in (
+            (f"# A\n\n---\n\n{foot}", "# A\n\n", '---\n\n<div align="center">'),
+            (
+                f"# A\n\n---\n\n## 🔗 See Also\n\n- [X](x.md)\n\n---\n\n{foot}",
+                "# A\n\n",
+                "---\n\n## 🔗 See Also\n\n- [X](x.md)\n\n---\n\n<div",
+            ),
+            ("# A\n\nText.\n", "# A\n\nText.\n\n", None),
+        ):
+            with self.subTest(text):
+                got = self.readme(text)
+                self.assertTrue(got.startswith(before + part), got)
+                rest = got.split(index.END)[1]
+                self.assertTrue(rest.startswith("\n\n" + after) if after else rest == "\n", got)
+
+    def test_a_license_section_a_person_wrote_stays_and_the_block_follows_the_license(self):
+        own = "# A\n\n## ⚖️ Licence\n\nAsk me.\n"
+        self.assertEqual(self.readme(own), own)
+        self.assertEqual(index.licensed(self.root).held, [])
+        text = f"# A\n\n## 📜 License\n\n{index.LICENSED}\n{index.END}\n\nMore.\n"
+        for name, key, said in (
+            (None, None, "No license is granted"),
+            ("LICENSE", "mit", "Copyright © 2026 Ada."),
+            ("LICENSE", "other", "This repository has its own license."),
+            (None, None, "No license is granted"),
+        ):
+            with self.subTest(said):
+                (self.root / "LICENSE").unlink(missing_ok=True)
+                if name:
+                    self.write({name: self.MIT})
+                self.found = (name, key) if key else None
+                text = self.readme(text)
+                self.assertIn(f"## 📜 License\n\n{index.LICENSED}\n\n{said}", text)
+                self.assertTrue(text.endswith(f"\n\n{index.END}\n\nMore.\n"))
+                self.assertEqual(text.count(index.LICENSED), 1)
+
+    def test_a_block_with_no_end_stops_the_job(self):
+        with self.assertRaisesRegex(ValueError, "the line that starts the license"):
+            self.readme(f"# A\n\n{index.LICENSED}\n\nMore.\n")
+
+    def test_line_endings_stay_and_without_a_readme_nothing_is_asked(self):
+        self.assertEqual(index.licensed(self.root), index.Found([], {}, []))
+        self.assertEqual(self.calls, [])
+        text = self.readme("# A\r\n\r\nText.\r\n")
+        self.assertIn(index.LICENSED, text)
+        self.assertEqual(text.count("\n"), text.count("\r\n"))
+
+
 class SeeAlso(Docs):
     """The links the script picks for each page, and where it puts them."""
 
@@ -529,7 +759,7 @@ class GitHub:
         path, _, query = path.removeprefix(f"repos/{REPO}").partition("?")
         query = dict(urllib.parse.parse_qsl(query))
         if (method, path) == ("GET", ""):
-            return self.about
+            return {"private": False, **self.about}
         if (method, path) == ("GET", "/pulls"):
             return [p for p in self.pulls if query["head"] == f"owner:{p['branch']}"]
         if (method, path) == ("GET", "/issues"):
@@ -858,6 +1088,7 @@ class Offers(Docs):
 
     def test_each_job_offers_its_own_part_on_a_branch_and_issue_of_its_own(self):
         files = {
+            "README.md": "# Mine\n",
             "docs/README.md": EMPTY,
             "docs/A.md": page("One", keywords="[harbour, tides, anchors]") + "\nSee [B](B.md).\n",
             "docs/B.md": page("Two", keywords="[harbour, tides, anchors]"),
@@ -870,7 +1101,8 @@ class Offers(Docs):
         )
         for job, paths in (
             ("documentation-index", "docs/README.md"),
-            ("related-links", "docs/A.md\ndocs/B.md"),
+            ("related-links", "docs/A.md\ndocs/B.md\ndocs/README.md"),
+            ("license-section", "README.md"),
         ):
             with self.subTest(job):
                 about = index.JOBS[job]
@@ -912,6 +1144,7 @@ class Offers(Docs):
             )
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("written: docs/README.md", r.stdout)
+        self.assertIn("License section: only GitHub names a license", r.stdout)
         self.assertEqual(index.written(self.root).fresh, {})
         self.assertEqual(github.calls, [])
 
@@ -921,6 +1154,7 @@ class Workflow(unittest.TestCase):
     STEPS = {
         "documentation-index": "Write the index",
         "related-links": "Pick the related links",
+        "license-section": "Write the License section",
     }
 
     def test_the_step_hands_the_script_what_it_reads(self):
