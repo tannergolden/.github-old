@@ -860,6 +860,23 @@ class Repositories:
 
     def wrong(self, address):
         """Why ADDRESS, the part after the owner, leads nowhere, or an empty string."""
+        why = self.lost(address)
+        name, kind, ref, rest = [*address.split("/", 3), "", "", ""][:4]
+        repo = f"repos/{self.owner}/{name}"
+        # A page can be on the default branch and wait there for the promotion that brings it on.
+        if not why or kind not in ("blob", "tree") or not rest or not self.ask(repo):
+            return why
+        first = self.ask(repo).get("default_branch") or ""
+        there = f"{name}/{kind}/{urllib.parse.quote(first, safe='')}/{rest}"
+        if not first or there == address or self.lost(there):
+            return why
+        if not self.ask(f"{repo}/branches/{ref}"):  # a tag or a commit never gets it
+            return why
+        waits = code(urllib.parse.unquote(ref))
+        return f"it is on {code(first)}, and waits for the promotion that brings it to {waits}"
+
+    def lost(self, address):
+        """Why ADDRESS leads nowhere where it stands, or an empty string."""
         address, _, anchor = address.partition("#")
         name, kind, ref, path = [*address.partition("?")[0].split("/", 3), "", "", ""][:4]
         repo = f"repos/{self.owner}/{name.removesuffix('.git')}"
@@ -1033,7 +1050,8 @@ JOBS = {
         issue="📚 Broken links to other repositories need a new target",
         none="No page links to a repository of this one's owner.",
         fine="Every link to another repository leads somewhere",
-        stale="What these links lead to was moved, renamed or removed.",
+        stale="What each link leads to was moved, renamed or removed, or is not on that branch "
+        "yet. The table says which.",
         why="Each run follows every link from a page here to a repository of the same owner, down "
         "to the heading. A page there can change without a run here, so a link breaks unseen.",
         cost="A reader who follows one meets a page that is not there, or lands at the top of a "
@@ -1515,6 +1533,8 @@ class Offer:
                 "- **The heading is gone:** open the page, and link the heading that says it now. "
                 "The table names the closest one.\n"
                 "- **The branch, tag or repository is gone:** link the one that took its place.\n"
+                "- **It waits for a promotion:** leave the link. It leads there once that "
+                "promotion merges, and this list drops it.\n"
                 "- **Nothing took its place:** take the link out, and any words that lean on it.",
                 MORE: "- **This issue closes by itself** at the next run that finds every link "
                 "leads somewhere.\n- **Until then, each run writes the table again**, so it holds "

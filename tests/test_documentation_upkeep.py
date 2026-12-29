@@ -1554,7 +1554,9 @@ class RepositoryLinks(Runs):
 
         def answer(method, path, body):
             if path == start:
-                return {"private": False}
+                return {"private": False, "default_branch": "Development"}
+            if path.startswith(f"{start}/branches/"):
+                return {"name": "Release"} if path.endswith("/Release") else None
             if not path.startswith(f"{start}/"):
                 return (
                     None
@@ -1566,7 +1568,10 @@ class RepositoryLinks(Runs):
                 text = other.git("cat-file", "blob", name).encode("utf-8")
                 return {"content": base64.b64encode(text).decode("ascii")}
             self.assertEqual(what, "trees")
-            if name.partition("?")[0] not in ("HEAD", "v1.0.0"):
+            ref = name.partition("?")[0]
+            if ref in ("Release", "v0.9.0"):
+                return {"tree": [{"path": "docs", "sha": ""}], "truncated": False}
+            if ref not in ("HEAD", "v1.0.0", "Development"):
                 return None
             names = ("-r", "-t", "--format=%(path)%x00%(objectname)", other.base)
             rows = [line.split("\0") for line in other.git("ls-tree", *names).split("\n")]
@@ -1616,6 +1621,12 @@ class RepositoryLinks(Runs):
                 "The page is there, but not that heading; the closest is `#same-1`",
             ),
             ("rules/blob/HEAD/docs/A-&-B.md#zzz", "The page is there, but not that heading"),
+            (
+                "rules/blob/Release/docs/A-&-B.md#same",
+                "It is on `Development`, and waits for the promotion that brings it to `Release`",
+            ),
+            ("rules/blob/Release/docs/A-&-B.md#zzz", "Nothing is at that path"),
+            ("rules/blob/v0.9.0/docs/A-&-B.md", "Nothing is at that path"),
         ):
             with self.subTest(link):
                 github, log, summary = self.follow(f"One.\n\n[a]: {self.HERE}/{link}\n")
