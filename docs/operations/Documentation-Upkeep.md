@@ -283,8 +283,9 @@ To offer a change, a job works through these steps:
 3. **It puts its change on the branch**, in one commit on top of the default branch, made and signed
    off by `github-actions[bot]`. A branch that already holds the same commit stays.
 4. **It opens or reopens its issue.** There is only ever one, found by its title and by the bot that
-   opened it. It reads as a [Documentation Report][workflow-issues], labeled `type: documentation`:
-   it lists each file with the lines it gains and loses, says what brought that about and what it
+   opened it. It reads as a [Documentation Report][workflow-issues], with its labels and its type, and a
+   person who owns the repository is assigned it. Its [fields][types-fields] are optional. It
+   lists each file with the lines it gains and loses, says what brought that about and what it
    costs a reader, and shows the lines themselves, up to 20,000 characters of them. The fix is a
    link that opens the pull request with the title and the description filled in, and the merge
    closes the issue.
@@ -361,21 +362,22 @@ jobs:
 
 ## 🧯 Troubleshooting
 
-| The run says                                                                 | Because                                                                            | Do this                                                                                  |
-| :--------------------------------------------------------------------------- | :--------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------- |
-| `No README under docs/ holds the lines the index goes between.`              | No `README.md` under `docs/` holds the block                                       | Add the two lines, as [Adding The Index](#-adding-the-index) shows, or remove the caller |
-| `<page> has no description, so its row says nothing.`                        | The page has neither a `description:` nor a bold line                              | Give the page a `description:`                                                           |
-| `<readme> has the line that starts the index, but not '<line>' after it`     | The block's last line is gone, so the job cannot tell where it ends. The job fails | Put the line back                                                                        |
-| `docs/README.md does not hold the lines the index goes between, …`           | Related links works only where the index is kept                                   | Add the two lines to `docs/README.md`                                                    |
-| `<page>: a See Also block starts, but …`                                     | The block's last line is gone. The job fails                                       | Put the line back                                                                        |
-| `A person keeps the License section of README.md, or there is no README.md.` | The section has no block, so the job leaves it alone                               | Nothing, or put the block in place of its text                                           |
-| `README.md has the line that starts the license, but no '<line>' after it`   | The block's last line is gone. The job fails                                       | Put the line back                                                                        |
-| `<page>: a status notice starts, but …`                                      | The notice's last line is gone. The job fails                                      | Put the line back                                                                        |
-| `<page>: it has no title for a status notice to go under`                    | The page has a status and no title. The job fails                                  | Give the page its title                                                                  |
-| `<number> links to other repositories lead nowhere.`                         | A page they lead to was moved, renamed or removed                                  | Mend each link the issue lists                                                           |
-| `The branch <branch> ends in a commit this workflow did not make, …`         | A person committed to the job's branch                                             | Merge the branch through a pull request, or delete it                                    |
-| `This repository has issues turned off, …`                                   | The job has no issue to keep the link in                                           | Open the link from the run's summary, or turn issues on                                  |
-| `<method> <path>: <answer>`                                                  | A call to GitHub failed. The job fails, and the summary says `could not finish`    | Read GitHub's answer and fix its cause. The next run finishes what this one left         |
+| The run says                                                                 | Because                                                                                             | Do this                                                                                  |
+| :--------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------- |
+| `No README under docs/ holds the lines the index goes between.`              | No `README.md` under `docs/` holds the block                                                        | Add the two lines, as [Adding The Index](#-adding-the-index) shows, or remove the caller |
+| `<page> has no description, so its row says nothing.`                        | The page has neither a `description:` nor a bold line                                               | Give the page a `description:`                                                           |
+| `<readme> has the line that starts the index, but not '<line>' after it`     | The block's last line is gone, so the job cannot tell where it ends. The job fails                  | Put the line back                                                                        |
+| `docs/README.md does not hold the lines the index goes between, …`           | Related links works only where the index is kept                                                    | Add the two lines to `docs/README.md`                                                    |
+| `<page>: a See Also block starts, but …`                                     | The block's last line is gone. The job fails                                                        | Put the line back                                                                        |
+| `A person keeps the License section of README.md, or there is no README.md.` | The section has no block, so the job leaves it alone                                                | Nothing, or put the block in place of its text                                           |
+| `README.md has the line that starts the license, but no '<line>' after it`   | The block's last line is gone. The job fails                                                        | Put the line back                                                                        |
+| `<page>: a status notice starts, but …`                                      | The notice's last line is gone. The job fails                                                       | Put the line back                                                                        |
+| `<page>: it has no title for a status notice to go under`                    | The page has a status and no title. The job fails                                                   | Give the page its title                                                                  |
+| `<number> links to other repositories lead nowhere.`                         | A page they lead to was moved, renamed or removed                                                   | Mend each link the issue lists                                                           |
+| `The branch <branch> ends in a commit this workflow did not make, …`         | A person committed to the job's branch                                                              | Merge the branch through a pull request, or delete it                                    |
+| `#<number> has no type, since GitHub did not take it: <answer>`              | A call to GitHub for the issue's [type][types-fields] failed. The issue is open, and the job passes | Read GitHub's answer, then set the type on the issue by hand                             |
+| `This repository has issues turned off, …`                                   | The job has no issue to keep the link in                                                            | Open the link from the run's summary, or turn issues on                                  |
+| `<method> <path>: <answer>`                                                  | A call to GitHub failed. The job fails, and the summary says `could not finish`                     | Read GitHub's answer and fix its cause. The next run finishes what this one left         |
 
 ---
 
@@ -399,6 +401,7 @@ change every three months._
 <!-- end of generated block -->
 
 [settings]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Repository-Settings.md
+[types-fields]: ../references/Issue-&-Discussion-Forms.md#-issue-types--fields
 [workflow-issues]: ../references/Issue-&-Discussion-Forms.md#-issues-a-workflow-opens
 [decision]: https://github.com/tannergolden/standards/blob/HEAD/docs/technical/Design-&-Architecture-Decisions.md#changing-a-decision
 [pinning]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#pinning-a-release

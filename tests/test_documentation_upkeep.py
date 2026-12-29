@@ -904,7 +904,8 @@ class GitHub:
         self.git_dir = Path(folder)
         self.about = {"default_branch": "Development", "has_issues": True, **about}
         self.issues, self.pulls, self.calls, self.fails = [], [], [], {}
-        self.labels = {index.REPORT_LABEL}
+        self.labels = set(index.REPORT_LABELS)
+        self.types, self.fields = ["Bug", index.REPORT_TYPE], []
         self.git("init", "-q", "--bare", f"--object-format={self.about.pop('ids', 'sha256')}")
         self.base = self.commit(self.tree(files), "docs(x): 📇 start", [], "ada@example.com")
         self.git("update-ref", "refs/heads/Development", self.base)
@@ -954,8 +955,15 @@ class GitHub:
     def show(self, sha, path):
         return self.git("show", f"{sha}:{path}")
 
+    def shown(self, issue):
+        """ISSUE as GitHub gives it: a label is more than its name."""
+        return {**issue, "labels": [{"name": name} for name in issue["labels"]]}
+
     def answer(self, method, path, body):
         """The answer to one call, or None for a 404."""
+        if path == "graphql":
+            assert body["variables"] == dict(zip(("owner", "name"), REPO.split("/"), strict=True))
+            return {"data": {"repository": {"issueFields": {"nodes": self.fields}}}}
         path, _, query = path.removeprefix(f"repos/{REPO}").partition("?")
         query = dict(urllib.parse.parse_qsl(query))
         if (method, path) == ("GET", ""):
@@ -963,7 +971,9 @@ class GitHub:
         if (method, path) == ("GET", "/pulls"):
             return [p for p in self.pulls if query["head"] == f"owner:{p['branch']}"]
         if (method, path) == ("GET", "/issues"):
-            return [i for i in self.issues if i["user"]["login"] == query["creator"]]
+            return [self.shown(i) for i in self.issues if i["user"]["login"] == query["creator"]]
+        if path == "/issue-types":
+            return [{"name": name} for name in self.types]
         if path.startswith("/labels/"):
             name = urllib.parse.unquote(path.removeprefix("/labels/"))
             return {"name": name} if name in self.labels else None
@@ -975,7 +985,17 @@ class GitHub:
             assert set(body["labels"]) <= self.labels, "GitHub makes a label it lacks"
             user = {"login": index.BOT}
             self.issues.append({"number": number, "state": "open", "user": user, **body})
-            return self.issues[-1]
+            return self.shown(self.issues[-1])
+        if method == "POST" and path.endswith("/issue-field-values"):
+            assert body["issue_field_values"], "an empty list clears every value"
+            issue = next(i for i in self.issues if i["number"] == int(path.split("/")[-2]))
+            named = {int(field["fullDatabaseId"]): field["name"] for field in self.fields if field}
+            held = {v["issue_field_name"]: v for v in issue.get("issue_field_values", [])}
+            for given in body["issue_field_values"]:
+                name = named[given["field_id"]]
+                held[name] = {"issue_field_name": name, "value": given["value"]}
+            issue["issue_field_values"] = [*held.values()]
+            return issue["issue_field_values"]
         if method == "PATCH" and path.startswith("/issues/"):
             issue = next(i for i in self.issues if i["number"] == int(path.split("/")[-1]))
             issue.update(body)
@@ -1028,7 +1048,7 @@ class GitHub:
         return subprocess.CompletedProcess(args, 0, said, "")
 
     def writes(self):
-        return [call for call in self.calls if call[0] != "GET"]
+        return [call for call in self.calls if call[0] != "GET" and call[1] != "graphql"]
 
 
 STALE = {"docs/README.md": EMPTY, "docs/A.md": page("One: more"), "docs/B.md": page("Two")}
@@ -1142,12 +1162,91 @@ class Offers(Runs):
                 self.assertEqual(misfiled("Documentation-Report.yml", body), [])
                 for words in (job.stale, job.why, job.cost, job.left, job.doubt):
                     self.assertIn(words, body)
-        for labels in ([index.REPORT_LABEL], []):
+        for labels in ([*index.REPORT_LABELS], ["priority: low"], []):
             with self.subTest(labels=labels):
                 github = self.github()
                 github.labels = set(labels)
                 self.go(github)
                 self.assertEqual(github.issues[0]["labels"], labels)
+
+    def test_the_issue_takes_the_form_s_type_and_the_fields_its_owner_has(self):
+        def one(name, *options):
+            """A field with OPTIONS to pick from, as GitHub's GraphQL gives it."""
+            return {"fullDatabaseId": str(len(name)), "name": name, "options": [*options]}
+
+        low, high = {"name": "Low"}, {"name": "High"}
+        text = {"fullDatabaseId": "30", "name": "Found"}
+        for case, types, fields, given in (
+            ("all", [index.REPORT_TYPE], [one("Priority", high, low), one("Effort", low), text], 3),
+            ("a date, which it leaves", [index.REPORT_TYPE], [{}, None, one("Priority", low)], 1),
+            ("an option renamed", [index.REPORT_TYPE], [one("Priority", high)], 0),
+            ("no such type", ["Bug"], [one("Priority", low)], 1),
+            ("neither", [], [], 0),
+        ):
+            with self.subTest(case):
+                github = self.github()
+                github.types, github.fields = types, fields
+                _, summary = self.go(github)
+                [issue] = github.issues
+                form = index.REPORT_TYPE if index.REPORT_TYPE in types else None
+                self.assertEqual(issue.get("type"), form)
+                values = self.values(issue)
+                self.assertEqual(len(values), given)
+                if given:
+                    self.assertEqual(values["Priority"], "Low")
+                if case == "all":
+                    self.assertEqual(values["Found"], f"Development at {github.base[:12]}")
+                self.assertIn("out of date", summary)
+
+    @staticmethod
+    def values(issue):
+        return {v["issue_field_name"]: v["value"] for v in issue.get("issue_field_values", [])}
+
+    def test_a_later_run_keeps_what_a_person_chose_and_moves_the_commit(self):
+        github = self.github()
+        low, high = {"name": "Low"}, {"name": "High"}
+        github.fields = [
+            {"fullDatabaseId": "1", "name": "Priority", "options": [high, low]},
+            {"fullDatabaseId": "2", "name": "Effort", "options": [high, low]},
+            {"fullDatabaseId": "3", "name": "Found"},
+        ]
+        self.go(github)
+        [issue] = github.issues
+        priority = {"issue_field_name": "Priority", "value": "High"}
+        issue.update(type={"name": "Task"}, assignees=[], issue_field_values=[priority])
+        github.base = "f" * 40
+        offer = index.Offer.__new__(index.Offer)
+        offer.job, offer.path, offer.repo = JOB, f"repos/{REPO}", REPO
+        offer.default, offer.base = "Development", github.base
+        with mock.patch.object(index.subprocess, "run", github.run):
+            offer.sort(github.shown(issue))
+        self.assertEqual(
+            self.values(issue),
+            {"Priority": "High", "Effort": "Low", "Found": "Development at ffffffffffff"},
+        )
+        self.assertEqual((issue["type"], issue["assignees"]), ({"name": "Task"}, []))
+
+    def test_the_issue_is_assigned_to_the_owner_unless_that_is_an_organization(self):
+        for owner, given in (
+            ({"login": "ada", "type": "User"}, ["ada"]),
+            ({"login": "acme", "type": "Organization"}, []),
+            (None, []),
+        ):
+            with self.subTest(owner):
+                github = self.github(owner=owner)
+                self.go(github)
+                self.assertEqual(github.issues[0]["assignees"], given)
+
+    def test_a_type_github_refuses_warns_and_an_optional_field_it_refuses_does_not(self):
+        for call, warns in ((("GET", "/issue-types"), True), (("POST", "graphql"), False)):
+            with self.subTest(call):
+                github = self.github()
+                github.fails = {call: 403}
+                log, _ = self.go(github)
+                self.assertEqual("#1 has no type, since GitHub did not take it:" in log, warns)
+                self.assertEqual("#1: its optional fields stay as they are (" in log, not warns)
+                self.assertEqual("::warning" in log, warns)
+                self.assertIn("Open the pull request", github.issues[0]["body"])
 
     def test_the_issue_shows_each_file_with_its_link_and_the_lines_that_change(self):
         github = self.github()
@@ -1265,11 +1364,12 @@ class Offers(Runs):
 
     def test_another_s_issue_or_a_pull_request_with_the_title_is_not_taken_for_its_own(self):
         github = self.github()
+        given = {"state": "open", "labels": []}
         github.issues += [
-            {"number": 1, "state": "open", "title": JOB.issue, "user": {"login": "ada"}},
+            {"number": 1, "title": JOB.issue, "user": {"login": "ada"}, **given},
             {
                 "number": 2,
-                "state": "open",
+                **given,
                 "title": JOB.issue,
                 "user": {"login": index.BOT},
                 "pull_request": {},
@@ -1526,7 +1626,8 @@ class RepositoryLinks(Runs):
                 self.assertIn(row, issue["body"])
                 self.assertIn(row, summary)
                 self.assertIn("1 link to other repositories leads nowhere.", log)
-                self.assertEqual({call[1] for call in github.writes()}, {f"repos/{REPO}/issues"})
+                issues = f"repos/{REPO}/issues"
+                self.assertEqual({call[1] for call in github.writes()}, {issues, f"{issues}/1"})
 
     def test_an_address_that_is_no_link_is_not_followed(self):
         gone = f"{self.HERE}/gone"
@@ -1565,13 +1666,16 @@ class RepositoryLinks(Runs):
         [issue] = github.issues
         self.assertIn("/lost`", issue["body"])
         self.assertEqual(misfiled("Documentation-Report.yml", issue["body"]), [])
-        self.assertEqual(issue["labels"], [index.REPORT_LABEL])
+        self.assertEqual(issue["labels"], [*index.REPORT_LABELS])
         self.write({"docs/A.md": f"[a]({self.HERE}/rules)"})
         self.go(github, job="repository-links")
         self.assertEqual([i["state"] for i in github.issues], ["closed"])
+        self.assertNotIn(index.READY, issue["labels"])
+        issue["labels"] += ["pinned", "status: awaiting release"]
         self.write({"docs/A.md": f"[a]({self.HERE}/gone)"})
         self.go(github, job="repository-links")
         self.assertEqual([i["state"] for i in github.issues], ["open"])
+        self.assertEqual(set(issue["labels"]), {*index.REPORT_LABELS, "pinned"})
 
     def test_without_issues_the_summary_alone_lists_them(self):
         github = self.github({"docs/A.md": "x"}, has_issues=False)

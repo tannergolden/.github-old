@@ -1,6 +1,7 @@
 name: 🐛 Bug Report
 description: Something that is wrong or broken, such as an error, a crash or a wrong result.
 labels: ['type: bug', 'status: needs triage']
+type: Bug
 body:
   - type: markdown
     attributes:

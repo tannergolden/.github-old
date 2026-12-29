@@ -1,6 +1,7 @@
 """CI Failure: the step that opens, updates or closes the issue tracking a failing long-lived
 branch, run as the workflow runs it with a fake gh."""
 
+import json
 import re
 import unittest
 
@@ -47,7 +48,7 @@ MISSING = route(r"/labels/", status=1, stderr="gh: Not Found (HTTP 404)")
 
 def issue(number, body=""):
     """An open tracking issue."""
-    return {"number": number, "title": TITLE, "body": body, "user": BOT}
+    return {"type": {"name": "Bug"}, "number": number, "title": TITLE, "body": body, "user": BOT}
 
 
 def fields(result, method, path):
@@ -86,8 +87,11 @@ class CIFailure(unittest.TestCase):
                 route(r"/issues\?state=open", [list(issues)]),
                 route(r"/issues/\d+/comments\?", [[]]),
                 route(r"/labels/", {"name": "ci: failure"}),
+                route(r"/issue-types$", [{"name": "Bug"}, {"name": "Task"}]),
+                route(r"graphql", {"data": {"repository": {"issueFields": None}}}, method="POST"),
                 route(r"/issues$", {"number": 9}, method="POST"),
                 route(r"/issues/\d+/comments", {}, method="POST"),
+                route(r"/issues/\d+/issue-field-values", [], method="POST"),
                 route(r"/issues/\d+$", {}, method="PATCH"),
             ],
         )
@@ -441,11 +445,12 @@ class CIFailure(unittest.TestCase):
         )
         gone = {"status": 1, "stderr": "gh: Not Found (HTTP 404)"}
         ours, forms = "labels[]=ci: failure", "labels[]=type: bug"
+        triaged = ["labels[]=priority: high", "labels[]=status: ready"]
         cases = {
-            "both labels": ([], [forms, ours]),
+            "every label": ([], [forms, *triaged, ours]),
             "neither label": ([MISSING], []),
-            "only its own": ([route(r"/labels/type", **gone)], [ours]),
-            "only the form's": ([route(r"/labels/ci", **gone)], [forms]),
+            "no form's label": ([route(r"/labels/type", **gone)], [*triaged, ours]),
+            "no label of its own": ([route(r"/labels/ci", **gone)], [forms, *triaged]),
         }
         for case, (routes, labels) in cases.items():
             with self.subTest(case):
@@ -548,12 +553,103 @@ class CIFailure(unittest.TestCase):
             self.assertIn("Error: It broke.", shown)
             self.assertLess(len(shown), 6100)
 
+    def sorted_as(self, *routes):
+        """What the step gives the issue it opened, to sort it by, and its log."""
+        result = self.track([job(8, "x / y", "failure")], routes=routes)
+        self.assertEqual(result.code, 0, result.log)
+        self.assertIn("#9: opened for this failure.", result.log)
+        sent = [call[-1] for call in result.calls if call[-2:-1] == ["-"]]
+        return [json.loads(body) for body in sent], result.log
+
+    def test_the_issue_takes_the_form_s_type_and_the_fields_its_owner_has(self):
+        nodes = [
+            {"fullDatabaseId": "1", "name": "Priority", "options": [{"name": "High"}]},
+            {"fullDatabaseId": "2", "name": "Impact", "options": [{"name": "Minor"}]},
+            {"fullDatabaseId": "3", "name": "Frequency", "options": [{"name": "Once"}]},
+            {"fullDatabaseId": "4", "name": "Found"},
+            {},
+        ]
+        fields = route(
+            r"graphql", {"data": {"repository": {"issueFields": {"nodes": nodes}}}}, method="POST"
+        )
+        values = [
+            {"field_id": 1, "value": "High"},
+            {"field_id": 3, "value": "Once"},
+            {"field_id": 4, "value": f"Development at {ENV['SHA'][:12]}"},
+        ]
+        none = route(r"/issue-types$", [])
+        self.assertEqual(
+            self.sorted_as(fields)[0], [{"type": "Bug"}, {"issue_field_values": values}]
+        )
+        self.assertEqual(self.sorted_as(fields, none)[0], [{"issue_field_values": values}])
+        self.assertEqual(self.sorted_as()[0], [{"type": "Bug"}])
+        self.assertEqual(self.sorted_as(none)[0], [])
+
+    def test_what_a_later_run_learns_changes_how_often_and_nothing_a_person_chose(self):
+        names = ("Once", "Sometimes", "Every time")
+        nodes = [
+            {"fullDatabaseId": "1", "name": "Priority", "options": [{"name": "High"}]},
+            {"fullDatabaseId": "3", "name": "Frequency", "options": [{"name": n} for n in names]},
+        ]
+        fields = route(
+            r"graphql", {"data": {"repository": {"issueFields": {"nodes": nodes}}}}, method="POST"
+        )
+        broke = [job(8, "x / y", "failure")]
+        said = {"body": f"Push failed on `Development` at {ENV['SHA']}, in [run 1]({RUN}9)."}
+        for case, jobs, held, attempt, often in (
+            ("it fails again", broke, "Once", "1", "Every time"),
+            ("it fails again, and a person chose", broke, "Sometimes", "1", None),
+            ("it passes on a re-run alone", [PASSED], "Every time", "2", "Sometimes"),
+        ):
+            with self.subTest(case):
+                there = {**issue(3), **said, "type": {"name": "Task"}}
+                there["issue_field_values"] = [
+                    {"issue_field_name": "Priority", "single_select_option": {"name": "Low"}},
+                    {"issue_field_name": "Frequency", "single_select_option": {"name": held}},
+                ]
+                listed = route(r"/attempts/2/jobs", [{"jobs": [*jobs, ITSELF]}])
+                result = self.track(
+                    jobs, issues=[there], routes=[fields, listed], RUN_ATTEMPT=attempt
+                )
+                self.assertEqual(result.code, 0, result.log)
+                sent = [json.loads(call[-1]) for call in result.calls if call[-2:-1] == ["-"]]
+                value = [{"issue_field_values": [{"field_id": 3, "value": often}]}]
+                self.assertEqual(sent, value if often else [])
+
+    def test_the_issue_is_assigned_to_the_owner_unless_that_is_an_organization(self):
+        for kind, given in (("User", ["assignees[]=ada"]), ("Organization", [])):
+            with self.subTest(kind):
+                about = {"has_issues": True, "owner": {"login": "ada", "type": kind}}
+                result = self.track(
+                    [job(8, "x / y", "failure")], routes=[route(r"^repos/owner/repo$", about)]
+                )
+                self.assertEqual(result.code, 0, result.log)
+                [sent] = fields(result, "POST", "repos/owner/repo/issues")
+                self.assertEqual([s for s in sent if s.startswith("assignees")], given)
+
+    def test_a_type_github_refuses_warns_and_an_optional_field_it_refuses_does_not(self):
+        refused = {"status": 1, "stderr": "gh: Forbidden (HTTP 403)"}
+        for at, method in ((r"/issue-types$", "GET"), (r"/9$", "PATCH")):
+            with self.subTest(at):
+                _, log = self.sorted_as(route(at, method=method, **refused))
+                self.assertIn(
+                    "::warning title=CI failure::#9 has no type, since GitHub did not take it: "
+                    "gh: Forbidden (HTTP 403)\n",
+                    log,
+                )
+        with self.subTest("the fields"):
+            sent, log = self.sorted_as(route(r"graphql", method="POST", **refused))
+            self.assertEqual(sent, [{"type": "Bug"}])
+            self.assertIn("#9: its optional fields stay as they are (gh: Forbidden", log)
+            self.assertNotIn("::warning", log)
+
     def test_a_detail_that_cannot_be_read_leaves_the_issue_to_open_without_it(self):
         broken = {"status": 1, "stderr": "gh: Bad Gateway (HTTP 502)"}
         said, _ = self.opened(
             [job(8, "x / y", "failure")],
             [route(r"status=success", **broken), route(r"/logs", **broken)],
         )
+        self.assertIn("put `Closes: #` with this issue's number", said["💬 Anything Else?"])
         self.assertEqual(said["⏪ Did It Work Before?"], "I don't know")
         self.assertIn("GitHub gave no log", said["📜 Any Error Or Log Output?"])
 
@@ -603,6 +699,14 @@ class CIFailure(unittest.TestCase):
                 )
             self.assertIn("#3: closed, since the branch passes again.", result.log)
             self.assertIn("#4: closed, since the branch passes again.", result.log)
+
+    def test_an_issue_that_closes_is_no_longer_ready_to_pick_up(self):
+        there = {**issue(3), "labels": [{"name": "type: bug"}, {"name": "status: ready"}]}
+        path = "repos/owner/repo/issues/3/labels/status%3A%20ready"
+        result = self.track([PASSED], issues=[there, issue(4)])
+        self.assertEqual(result.code, 0, result.log)
+        gone = [call for call in result.calls if "DELETE" in call]
+        self.assertEqual([call[-1] for call in gone], [path])
 
     def test_a_pull_request_with_the_tracking_issue_s_title_is_left_alone(self):
         """The issues API lists pull requests too, so one the bot opened with the tracking issue's

@@ -282,6 +282,33 @@ class Forms(unittest.TestCase):
                     "add the label to LABELS first, as Repository Labels sets",
                 )
 
+    def test_each_type_a_form_or_a_workflow_sets_is_on_the_page(self):
+        """The owner makes each type and field by hand from the page, and an issue takes one only
+        under the very name the page gives it."""
+        [(_, types)] = tables(["Type", "Description", "Color", "Fields it shows, in order"])
+        listed = {row[0] for row in types}
+        self.assertEqual(
+            {form.get("type") for path, _, form in forms() if path.parent == ISSUE_FORMS},
+            listed - {"Task"},
+        )
+        [(_, fields)] = tables(["Field", "Kind", "Description", "Who sees it"])
+        self.assertEqual(len({row[0] for row in fields}), len(fields))
+        shown = {field for row in types for field in row[3].split(", ")}
+        self.assertEqual(shown, {row[0] for row in fields})
+        [(_, rows)] = tables(["Field", "Option", "Description", "Color"])
+        options = {row[0]: [] for row in fields}
+        for name, option, description, _ in rows:
+            self.assertTrue(description, f"{name}: {option} has no description")
+            options[name].append(option)
+        for path in (".github/workflows/ci-failure.yml", ".github/scripts/documentation-upkeep.py"):
+            text = (ROOT / path).read_text("utf-8")
+            asked = re.findall(r'"(Priority|Effort|Impact|Frequency)": "([^"]+)"', text)
+            self.assertTrue(asked, path)
+            for name, value in asked:
+                self.assertIn(value, options[name], f"{path} sets {name}")
+            self.assertIn('"Found"', text)
+            self.assertIn("Found", options)
+
     def test_each_form_s_fields_match_its_table_on_the_page(self):
         found = tables(FIELDS)
         for path, _, form in forms():
@@ -305,7 +332,9 @@ class Forms(unittest.TestCase):
                 )
 
     def test_the_issue_forms_table_gives_each_form_s_name_and_labels(self):
-        found = tables(["Form", "File", "Labels it sets", "Title prefix, type, assignees"])
+        found = tables(
+            ["Form", "File", "Labels it sets", "Type it sets", "Title prefix, assignees"]
+        )
         self.assertEqual(len(found), 1, "the page lists the issue forms in one table")
         listed = [
             [name, re.search(r"`([^`]+)`", file)[1], *rest] for name, file, *rest in found[0][1]
@@ -315,9 +344,9 @@ class Forms(unittest.TestCase):
                 form.get("name"),
                 path.name,
                 ", ".join(f"`{label}`" for label in labels(form)),
+                form.get("type"),
                 # The page has words only for a form that sets none of these.
-                ", ".join(f"`{key}`" for key in ("title", "type", "assignees") if key in form)
-                or "None",
+                ", ".join(f"`{key}`" for key in ("title", "assignees") if key in form) or "None",
             ]
             for path, _, form in forms()
             if path.parent == ISSUE_FORMS
