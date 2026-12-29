@@ -85,9 +85,9 @@ label is missing, the issue it opens goes without it, so it lists every open iss
   issue names the commit and its author, and links the run. It lists each failed job with the step
   that failed and the end of its log, for up to 50 jobs and five logs. It links the last run that
   passed and what changed since, and says how to reproduce the failure and when the issue closes. It
-  carries the label `failure-label` names, `type: bug`, `priority: high` and `status: ready`, each if
-  the repository has it, and the [type][types-fields] Bug. A person who owns the repository is
-  assigned it. Where GitHub gives no log or no earlier run, the issue says so and opens all the same.
+  carries the label `failure-label` names, `priority: high` and `status: ready`, each if the
+  repository has it, and the [type][types-fields] Bug. A person who owns the repository is assigned
+  it. Where GitHub gives no log or no earlier run, the issue says so and opens all the same.
 - **On a failure with the issue open**, it comments `It failed again at <sha>`, with a link to the
   run and the jobs that failed. A re-run finds its run's link already in the issue, or in a comment
   the job wrote on it, and adds no second one. A link to the run in anyone else's comment does not

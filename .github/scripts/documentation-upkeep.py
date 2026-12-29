@@ -1052,11 +1052,11 @@ JOBS = {
     ),
 }
 BOT = "github-actions[bot]"
-# The label the Documentation Report form sets, and its fields an issue here answers, by their
-# headings. The rest ask what only a person can answer.
-# The form's own label, then what triage would add: nobody has to sort out this issue first.
+# What triage would add: nobody has to sort out this issue first.
 READY = "status: ready"
-REPORT_LABELS = ("type: documentation", "priority: low", READY)
+REPORT_LABELS = ("priority: low", READY)
+# The type the Documentation Report form sets, and its fields an issue here answers, by their
+# headings. The rest ask what only a person can answer.
 REPORT_TYPE = "Documentation"
 WHERE = "📍 Where Is It?"
 VERSION = "🔖 Which Version Of The Docs?"

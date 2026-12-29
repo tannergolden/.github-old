@@ -324,13 +324,14 @@ class Forms(unittest.TestCase):
         )
         self.assertEqual(len(found), 1, "the page lists the issue forms in one table")
         listed = [
-            [name, re.search(r"`([^`]+)`", file)[1], *rest] for name, file, *rest in found[0][1]
+            [name, re.search(r"`([^`]+)`", file)[1], own.replace("`", ""), *rest]
+            for name, file, own, *rest in found[0][1]
         ]
         expected = [
             [
                 form.get("name"),
                 path.name,
-                ", ".join(f"`{label}`" for label in labels(form)),
+                ", ".join(labels(form)),
                 form.get("type"),
                 # The page has words only for a form that sets none of these.
                 ", ".join(f"`{key}`" for key in ("title", "assignees") if key in form) or "None",

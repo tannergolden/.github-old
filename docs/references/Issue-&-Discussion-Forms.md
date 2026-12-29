@@ -63,20 +63,19 @@ form schema_ says.
 
 ## 🐛 Issue Forms
 
-Every issue form sets its own `type:` label, `status: needs triage` and one of the owner's
+Every issue form sets `status: needs triage` and one of the owner's
 [issue types](#-issue-types--fields), and nothing else: no `title` prefix, no `assignees`. GitHub
-adds a form's labels to each issue opened with it, and leaves off any label the repository lacks, as
-its page _Syntax for issue forms_ says. [Labels](Labels.md) says what each label means to the
-workflows.
+adds a form's label to each issue opened with it, and leaves off one the repository lacks, as its
+page _Syntax for issue forms_ says. [Labels](Labels.md) says what each label means to the workflows.
 
-| Form                    | File                                                                                | Labels it sets                                | Type it sets  | Title prefix, assignees |
-| :---------------------- | :---------------------------------------------------------------------------------- | :-------------------------------------------- | :------------ | :---------------------- |
-| ♿ Accessibility Report | [`Accessibility-Report.yml`](../../.github/ISSUE_TEMPLATE/Accessibility-Report.yml) | `type: accessibility`, `status: needs triage` | Accessibility | None                    |
-| 🐛 Bug Report           | [`Bug-Report.yml`](../../.github/ISSUE_TEMPLATE/Bug-Report.yml)                     | `type: bug`, `status: needs triage`           | Bug           | None                    |
-| 📚 Documentation Report | [`Documentation-Report.yml`](../../.github/ISSUE_TEMPLATE/Documentation-Report.yml) | `type: documentation`, `status: needs triage` | Documentation | None                    |
-| ✨ Feature Request      | [`Feature-Request.yml`](../../.github/ISSUE_TEMPLATE/Feature-Request.yml)           | `type: feature`, `status: needs triage`       | Feature       | None                    |
-| 💡 Feedback Report      | [`Feedback-Report.yml`](../../.github/ISSUE_TEMPLATE/Feedback-Report.yml)           | `type: feedback`, `status: needs triage`      | Feedback      | None                    |
-| ⚡ Performance Report   | [`Performance-Report.yml`](../../.github/ISSUE_TEMPLATE/Performance-Report.yml)     | `type: performance`, `status: needs triage`   | Performance   | None                    |
+| Form                    | File                                                                                | Labels it sets         | Type it sets  | Title prefix, assignees |
+| :---------------------- | :---------------------------------------------------------------------------------- | :--------------------- | :------------ | :---------------------- |
+| ♿ Accessibility Report | [`Accessibility-Report.yml`](../../.github/ISSUE_TEMPLATE/Accessibility-Report.yml) | `status: needs triage` | Accessibility | None                    |
+| 🐛 Bug Report           | [`Bug-Report.yml`](../../.github/ISSUE_TEMPLATE/Bug-Report.yml)                     | `status: needs triage` | Bug           | None                    |
+| 📚 Documentation Report | [`Documentation-Report.yml`](../../.github/ISSUE_TEMPLATE/Documentation-Report.yml) | `status: needs triage` | Documentation | None                    |
+| ✨ Feature Request      | [`Feature-Request.yml`](../../.github/ISSUE_TEMPLATE/Feature-Request.yml)           | `status: needs triage` | Feature       | None                    |
+| 💡 Feedback Report      | [`Feedback-Report.yml`](../../.github/ISSUE_TEMPLATE/Feedback-Report.yml)           | `status: needs triage` | Feedback      | None                    |
+| ⚡ Performance Report   | [`Performance-Report.yml`](../../.github/ISSUE_TEMPLATE/Performance-Report.yml)     | `status: needs triage` | Performance   | None                    |
 
 Each form opens by naming the forms that fit other reports better, and sends a security
 vulnerability to the [security policy](../../.github/SECURITY.md). Every form ends with
@@ -351,8 +350,8 @@ GitHub gives each account the first three. No form sets `Task`: it is for work t
 
 - **The names must match.** A form and a workflow each find a type by its name. One that is renamed
   is left off, not made again.
-- **The labels stay.** Types and fields mark issues alone, and pull requests, the release notes and
-  Daily Upkeep read the `type:` and `priority:` labels.
+- **An issue has a type, and a pull request a `type:` label.** GitHub gives a pull request no type,
+  and the release notes group by the label. So no issue carries a `type:` label.
 - **No field repeats a label or the form.** An issue's `priority:` label says how soon it needs
   attention, the `size:` label of its pull request how much work it took, and the answers in the form
   how often it happens and how much it gets in the way.
@@ -364,10 +363,10 @@ GitHub gives each account the first three. No form sets `Task`: it is for work t
 An issue a workflow opens reads like one a person opens with the form that fits it. The workflow
 answers each required question, and any other it can, under the form's own headings:
 
-| Workflow                                                      | Opens an issue when                                                                        | Form                    | Labels it sets                                                   |
-| :------------------------------------------------------------ | :----------------------------------------------------------------------------------------- | :---------------------- | :--------------------------------------------------------------- |
-| [CI Failure](../distribution/CI-Failure.md)                   | A workflow starts to fail on a long-lived branch                                           | 🐛 Bug Report           | `type: bug`, `priority: high`, `status: ready` and `ci: failure` |
-| [Documentation Upkeep](../operations/Documentation-Upkeep.md) | A part of the pages it keeps is out of date, or a link to another repository leads nowhere | 📚 Documentation Report | `type: documentation`, `priority: low` and `status: ready`       |
+| Workflow                                                      | Opens an issue when                                                                        | Form                    | Labels it sets                                      |
+| :------------------------------------------------------------ | :----------------------------------------------------------------------------------------- | :---------------------- | :-------------------------------------------------- |
+| [CI Failure](../distribution/CI-Failure.md)                   | A workflow starts to fail on a long-lived branch                                           | 🐛 Bug Report           | `priority: high`, `status: ready` and `ci: failure` |
+| [Documentation Upkeep](../operations/Documentation-Upkeep.md) | A part of the pages it keeps is out of date, or a link to another repository leads nowhere | 📚 Documentation Report | `priority: low` and `status: ready`                 |
 
 - **Its title names what is wrong and where**, after the form's emoji, such as
   ``🐛 Push is failing on `Development` ``. The title stays the same from run to run, since the
@@ -398,12 +397,12 @@ answers each required question, and any other it can, under the form's own headi
 
 ## 🔄 Workflows That Read What A Form Sets
 
-| Workflow                                                      | What it reads                                          | What it does with it                                                                                          |
-| :------------------------------------------------------------ | :----------------------------------------------------- | :------------------------------------------------------------------------------------------------------------ |
-| [Issue Status](../operations/Issue-Status.md)                 | Every label starting with `status-prefix`              | Replaces `status: needs triage`, with every other status label, as a pull request that closes the issue moves |
-| [Daily Upkeep](../operations/Daily-Upkeep.md)                 | `waiting-label` and `triage-label`                     | Gives `status: needs triage` back to an issue whose author answers, and warns where the repository lacks it   |
-| [Pull Request Triage](../distribution/Pull-Request-Triage.md) | `inherited-labels` on the issues a pull request closes | Copies `type: accessibility` from an Accessibility Report to the pull request that fixes it                   |
-| [Discussion Posts](../operations/Discussion-Posts.md)         | The categories and forms of each slug it posts to      | Fills in the Announcements and General forms, and points an issue labeled `question` to the Q&A category      |
+| Workflow                                                      | What it reads                                                              | What it does with it                                                                                          |
+| :------------------------------------------------------------ | :------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------ |
+| [Issue Status](../operations/Issue-Status.md)                 | Every label starting with `status-prefix`                                  | Replaces `status: needs triage`, with every other status label, as a pull request that closes the issue moves |
+| [Daily Upkeep](../operations/Daily-Upkeep.md)                 | `waiting-label` and `triage-label`                                         | Gives `status: needs triage` back to an issue whose author answers, and warns where the repository lacks it   |
+| [Pull Request Triage](../distribution/Pull-Request-Triage.md) | The type of the issues a pull request closes, and their `inherited-labels` | Gives `type: accessibility` to the pull request that fixes an Accessibility Report                            |
+| [Discussion Posts](../operations/Discussion-Posts.md)         | The categories and forms of each slug it posts to                          | Fills in the Announcements and General forms, and points an issue labeled `question` to the Q&A category      |
 
 How triage moves an issue from `status: needs triage` on is set out in
 [Triaging An Issue][labels-triage].

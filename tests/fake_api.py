@@ -233,7 +233,6 @@ SHARED_LABELS = [
         "fbca04",
         "⚡ Improvements to speed, memory usage, or resource optimization.",
     ),
-    ("type: discussion", "d4c5f9", "💬 Requires conversation or a decision before coding begins."),
     (
         "type: release",
         "5319e7",
@@ -242,7 +241,6 @@ SHARED_LABELS = [
     ("type: accessibility", "006b75", "♿ Fixes or features to ensure A11y compliance."),
     ("type: bug", "d73a4a", "🐛 An unexpected problem or unintended behavior in the code."),
     ("type: feature", "1d76db", "✨ A request for new functionality or capability."),
-    ("type: feedback", "fef2c0", "💡 General feedback, suggestions, or impressions from users."),
     ("type: build", "e4e669", "🏗️ Build system, packaging, or external dependency changes."),
     ("type: ci", "bfd4f2", "⚙️ CI configuration, workflows, or pipeline changes."),
     ("type: style", "f9d0c4", "🎨 Formatting and whitespace only; no change to behaviour."),
