@@ -1002,6 +1002,7 @@ class ScriptSource(unittest.TestCase):
         ("documentation-upkeep.yml", "related-links"): "Related links",
         ("documentation-upkeep.yml", "license-section"): "License section",
         ("documentation-upkeep.yml", "status-notices"): "Status notices",
+        ("documentation-upkeep.yml", "repository-links"): "Repository links",
         ("pull-request-triage.yml", "release-preview"): "Release preview",
         ("release.yml", "release"): "Release",
     }
