@@ -58,7 +58,7 @@ class BranchCleanupSummary(unittest.TestCase):
             "closed without merging",
             result.summary,
         )
-        self.assertIn(f"- **Branch:** `feat/x` at `{SHA[:12]}`", result.summary)
+        self.assertIn(f"- **Branch:** `feat/x` at `{SHA[:7]}`", result.summary)
         self.assertIn("- **Closed by:** [@ada](https://github.com/ada)", result.summary)
 
     def test_each_branch_that_stays_says_why(self):
@@ -139,7 +139,7 @@ class BranchCleanupSummary(unittest.TestCase):
             ),
             result.summary,
         )
-        self.assertIn(f"- **Branch:** `feat/x` at `{SHA[:12]}`", result.summary)
+        self.assertIn(f"- **Branch:** `feat/x` at `{SHA[:7]}`", result.summary)
 
     def test_a_failed_lookup_or_deletion_fails_the_job_and_gives_github_s_answer(self):
         cases = {
@@ -165,7 +165,7 @@ class BranchCleanupSummary(unittest.TestCase):
                     result.summary.startswith(f"### ❌ Branch cleanup: {outcome}\n\n{lead}\n"),
                     result.summary,
                 )
-                self.assertIn(f"- **Branch:** `feat/x` at `{SHA[:12]}`", result.summary)
+                self.assertIn(f"- **Branch:** `feat/x` at `{SHA[:7]}`", result.summary)
 
     def test_a_deletion_that_finds_the_branch_gone_says_so(self):
         gone = route(
@@ -185,7 +185,7 @@ class BranchCleanupSummary(unittest.TestCase):
 
     def test_a_deleted_fork_and_a_bot_show_plainly(self):
         result = self.cleanup(HEAD_REPOSITORY="", ACTOR="dependabot[bot]")
-        self.assertIn("- **Branch:** `feat/x` in a deleted fork at `aaaaaaaaaaaa`", result.summary)
+        self.assertIn("- **Branch:** `feat/x` in a deleted fork at `aaaaaaa`", result.summary)
         self.assertIn(
             "- **Closed by:** [dependabot\\[bot\\]](https://github.com/apps/dependabot)",
             result.summary,

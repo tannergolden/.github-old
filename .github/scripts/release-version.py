@@ -912,7 +912,7 @@ class History:
             for pull in pulls:
                 if "merge_commit_sha" not in pull:
                     raise RuntimeError(
-                        f"GitHub gave pull request #{pull.get('number')} of {sha} with no "
+                        f"GitHub gave pull request #{pull.get('number')} of {sha[:7]} with no "
                         "merge_commit_sha, so the label its change counts by cannot be told."
                     )
             merged = [pull for pull in pulls if pull["merge_commit_sha"] == sha] or [
@@ -1182,7 +1182,7 @@ def check_part(seen, outcome):
     kind = "a release candidate" if seen.get("prerelease") else "a release"
     shown = code(tag) + (f", {kind}" if "prerelease" in seen else "")
     if re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", seen.get("commit", "")):
-        shown += f", at [`{seen['commit'][:12]}`]({server}/{repo}/commit/{seen['commit']})"
+        shown += f", at [`{seen['commit'][:7]}`]({server}/{repo}/commit/{seen['commit']})"
     facts = [("Tag", shown)]
     if "signed" in seen:
         facts.append(("Signed", seen["signed"]))
@@ -1490,7 +1490,7 @@ def entry_facts(entry, repo, branches):
     head, base_branch = code(pull["head"]["ref"]), code(pull["base"]["ref"])
     facts = [("Leads to", f"{LEADS_TO[kind]}, since {via} {head} into {base_branch}")]
     if entry.get("unfetched"):
-        sha = code(pull["head"]["sha"][:12])
+        sha = code(pull["head"]["sha"][:7])
         facts.append(
             ("Proposes", f"nothing: its head {sha} could not be fetched, so it got no note")
         )

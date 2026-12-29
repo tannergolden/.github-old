@@ -239,7 +239,7 @@ class Gitleaks(unittest.TestCase):
         )
 
     def compared(self, base, head):
-        return f"[`{base[:12]}...{head[:12]}`]({SERVER}/owner/repo/compare/{base}...{head})"
+        return f"[`{base[:7]}...{head[:7]}`]({SERVER}/owner/repo/compare/{base}...{head})"
 
     def test_a_clean_pull_request_names_its_range_counts_configuration_and_version(self):
         result = self.scan(
@@ -278,7 +278,7 @@ class Gitleaks(unittest.TestCase):
             "base commit.\n",
             result.summary,
         )
-        commit = f"[`{'c' * 12}`]({SERVER}/owner/repo/commit/{'c' * 64})"
+        commit = f"[`{'c' * 7}`]({SERVER}/owner/repo/commit/{'c' * 64})"
         self.assertIn(
             "#### Findings (2)\n\n| Rule | File | Line | Commit |\n| --- | --- | ---: | --- |\n"
             f"| `test-marker` | `cfg.ini` | 1 | {commit} |\n"
@@ -290,7 +290,7 @@ class Gitleaks(unittest.TestCase):
         # Each annotation gives the entry for a revoked credential, which names the commit, and
         # the one for what is no credential, which does not.
         self.assertIn(
-            "::error file=app/.env,line=3,title=Secret scan::test-marker in commit cccccccccccc. "
+            "::error file=app/.env,line=3,title=Secret scan::test-marker in commit ccccccc. "
             "If it is a credential, revoke it first, then rewrite a topic branch to drop it. On a "
             "long-lived branch it stays in the history, so add "
             f"{'c' * 64}:app/.env:test-marker:3 to .gitleaksignore. If it is not a credential, add "
@@ -309,7 +309,7 @@ class Gitleaks(unittest.TestCase):
         self.assertEqual(result.summary.count("| `test-marker` |"), 50)
         self.assertIn("\n…and 5 more, listed in the log.\n", result.summary)
         self.assertIn("Findings:\n", result.log)
-        self.assertIn("- test-marker in f54.ini, line 1, commit cccccccccccc\n", result.log)
+        self.assertIn("- test-marker in f54.ini, line 1, commit ccccccc\n", result.log)
 
     def test_the_findings_in_the_log_cannot_run_a_workflow_command(self):
         # A name can hold a line break, which the list escapes, and the runner also reads ##[
@@ -322,7 +322,7 @@ class Gitleaks(unittest.TestCase):
         self.assertEqual(result.code, 1, result.log)
         self.assertIn("\n…and 1 more, listed in the log.\n", result.summary)
         for shown in ("y\\x0a::warning title=Injected::x", FORGED):
-            self.assertIn(f"- test-marker in {shown}, line 1, commit cccccccccccc\n", result.log)
+            self.assertIn(f"- test-marker in {shown}, line 1, commit ccccccc\n", result.log)
         # Gitleaks runs and the list prints with commands stopped, each under its own token, and
         # the annotations run between them.
         ran = commands(result.log)
@@ -384,8 +384,7 @@ class Gitleaks(unittest.TestCase):
         self.repo.git("update-ref", "refs/remotes/origin/feat/x", self.head)
         cases = {
             "This push created the branch `feat/x`": "0" * 64,
-            "This push moved `feat/x` from `bbbbbbbbbbbb`, a commit the clone does not hold": "b"
-            * 64,
+            "This push moved `feat/x` from `bbbbbbb`, a commit the clone does not hold": "b" * 64,
         }
         for start, before in cases.items():
             with self.subTest(start):
@@ -525,7 +524,7 @@ class Gitleaks(unittest.TestCase):
             self.assertEqual(result.code, 1, result.log)
             self.assertTrue(result.summary.startswith("### ❌ Gitleaks: 1 leak in 2 commits\n"))
             self.assertIn(f"- **Range:** {self.compared(base, head)}\n", result.summary)
-            commit = f"[`{head[:12]}`]({SERVER}/owner/repo/commit/{head})"
+            commit = f"[`{head[:7]}`]({SERVER}/owner/repo/commit/{head})"
             self.assertIn(f"| `test-marker` | `cfg.ini` | 1 | {commit} |\n", result.summary)
         self.repo.git("update-ref", "refs/remotes/origin/Development", base)
         with self.subTest("a created branch"):
@@ -549,7 +548,7 @@ class Gitleaks(unittest.TestCase):
     def test_a_named_configuration_that_is_missing_stops_the_scan_with_a_summary(self):
         result = self.scan(CONFIG_PATH="ci/gitleaks.toml")
         self.assertEqual(result.code, 1, result.log)
-        base = f"[`{self.base[:12]}`]({SERVER}/owner/repo/commit/{self.base})"
+        base = f"[`{self.base[:7]}`]({SERVER}/owner/repo/commit/{self.base})"
         self.assertEqual(
             result.summary,
             "### ❌ Gitleaks: configuration not found\n\n"
@@ -785,7 +784,7 @@ class Gitleaks(unittest.TestCase):
         leaks = [leak(file="b/a.txt", commit=head), leak(file="b/notes.txt", commit=head)]
         result = self.scan(leaks=leaks, status=2, HEAD_SHA=head)
         self.assertEqual(result.code, 1, result.log)
-        commit = f"[`{head[:12]}`]({SERVER}/owner/repo/commit/{head})"
+        commit = f"[`{head[:7]}`]({SERVER}/owner/repo/commit/{head})"
         self.assertIn(
             f"| `test-marker` | `a.txt` | 1 | {commit} |\n"
             f"| `test-marker` | `b/notes.txt` | 1 | {commit} |\n",
@@ -1562,7 +1561,7 @@ class RepositoryHygiene(unittest.TestCase):
         self.assertEqual(
             result.summary,
             "### ✅ Repository hygiene: no problems in 4 files\n\n"
-            f"Checked the files Git tracks in commit [`{head[:12]}`]({SERVER}/owner/repo/commit/"
+            f"Checked the files Git tracks in commit [`{head[:7]}`]({SERVER}/owner/repo/commit/"
             f"{head}) on `Development` against the Repository Hygiene rules.\n\n"
             "- **Files tracked:** 4\n"
             "- **Required at the root:** `README.md`, `.gitignore`\n"
@@ -1594,7 +1593,7 @@ class RepositoryHygiene(unittest.TestCase):
         head = self.repo.commit(GOOD)
         result = self.check(EVENT="pull_request", NUMBER="12", BASE_REF="Development")
         self.assertIn(
-            f"Checked the files Git tracks in the merge commit `{head[:12]}` of pull request "
+            f"Checked the files Git tracks in the merge commit `{head[:7]}` of pull request "
             f"[#12]({SERVER}/owner/repo/pull/12) into `Development` against the Repository "
             "Hygiene rules.",
             result.summary,

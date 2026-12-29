@@ -1380,12 +1380,13 @@ class Repository:
                     ref = called.group(2) or self.repo["default_branch"]
                     called_path = f".github/workflows/{called.group(1)}.yml"
                     quoted_ref = urllib.parse.quote(ref, safe="")
+                    shown_ref = re.sub(r"^([0-9a-f]{7})(?:[0-9a-f]{33}|[0-9a-f]{57})$", r"\1", ref)
                     source = (
                         f"repos/{DOT_GITHUB_REPOSITORY}/contents/{called_path}?ref={quoted_ref}"
                     )
                     unread = (
-                        f"could not read {called_path} from {DOT_GITHUB_REPOSITORY} at {ref}, so "
-                        "the rulesets stay as they are"
+                        f"could not read {called_path} from {DOT_GITHUB_REPOSITORY} at "
+                        f"{shown_ref}, so the rulesets stay as they are"
                     )
                     try:
                         hub_wf = read_yaml(self.api, source)
@@ -1444,7 +1445,7 @@ class Repository:
                             noted.add((source, hub_key))
                             self.note_unnamed_matrix(
                                 hub_key,
-                                f"{called_path} from {DOT_GITHUB_REPOSITORY} at {ref}",
+                                f"{called_path} from {DOT_GITHUB_REPOSITORY} at {shown_ref}",
                                 part,
                                 cure,
                             )

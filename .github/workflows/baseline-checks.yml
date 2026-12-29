@@ -206,11 +206,11 @@ jobs:
 
           def commit(value):
               """A commit the event or the report names, linked when it is a full SHA."""
-              return f"[`{value[:12]}`]({server}/{repo}/commit/{value})" if re.fullmatch(sha, value) else code(value)
+              return f"[`{value[:7]}`]({server}/{repo}/commit/{value})" if re.fullmatch(sha, value) else code(value)
 
           def compare(base, head):
               if re.fullmatch(sha, base) and re.fullmatch(sha, head):
-                  return f"[`{base[:12]}...{head[:12]}`]({server}/{repo}/compare/{base}...{head})"
+                  return f"[`{base[:7]}...{head[:7]}`]({server}/{repo}/compare/{base}...{head})"
               return code(f"{base}..{head}")
 
           def read(path):
@@ -246,7 +246,7 @@ jobs:
               where = compare(before, after)
           elif kind == "new":
               start = (f"This push created the {env('REF_TYPE', 'ref')} {code(ref)}" if re.fullmatch(r"0+", before)
-                       else f"This push moved {code(ref)} from {code(before[:12])}, a commit the clone does not hold")
+                       else f"This push moved {code(ref)} from {code(before[:7])}, a commit the clone does not hold")
               held = "on it that no other branch holds" if env("REF_TYPE") == "branch" else "in its history that no branch holds"
               lead = f"{start}, so no earlier commit marks where its new commits start. Scanned the commits {held}, for credentials."
               where = code(env("SCOPE", ""))
@@ -315,7 +315,7 @@ jobs:
                        for f in findings[:50]]
               if len(findings) > 50:
                   rows += ["", f"…and {len(findings) - 50} more, listed in the log."]
-                  logged("Findings:", (f"{f['RuleID']} in {f['File']}, line {f['StartLine']}, commit {f['Commit'][:12]}" for f in findings))
+                  logged("Findings:", (f"{f['RuleID']} in {f['File']}, line {f['StartLine']}, commit {f['Commit'][:7]}" for f in findings))
           elif outcome == "failed":
               icon, words = "❌", "could not finish"
               lead = f"Gitleaks stopped with exit code {env('STATUS')}, so the scan did not finish: {code(stopped())}"
@@ -550,7 +550,7 @@ jobs:
               # names it, and a live value on that line later still fails.
               whole = f["Fingerprint"].replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
               entry = whole.removeprefix(f"{f['Commit']}:")
-              print(f"::error file={esc(f['File'])},line={f['StartLine']},title=Secret scan::{f['RuleID']} in commit {f['Commit'][:12]}. If it is a credential, revoke it first, then rewrite a topic branch to drop it. On a long-lived branch it stays in the history, so add {whole} to .gitleaksignore. If it is not a credential, add {entry} to .gitleaksignore; for a value that recurs, add an allowlist to the Gitleaks configuration instead, starting it with [extend] and useDefault = true. A topic pull request reads both files from its base commit, so merge the change there in a pull request of its own, then push to this branch again: a re-run still reads the old base commit.")
+              print(f"::error file={esc(f['File'])},line={f['StartLine']},title=Secret scan::{f['RuleID']} in commit {f['Commit'][:7]}. If it is a credential, revoke it first, then rewrite a topic branch to drop it. On a long-lived branch it stays in the history, so add {whole} to .gitleaksignore. If it is not a credential, add {entry} to .gitleaksignore; for a value that recurs, add an allowlist to the Gitleaks configuration instead, starting it with [extend] and useDefault = true. A topic pull request reads both files from its base commit, so merge the change there in a pull request of its own, then push to this branch again: a re-run still reads the old base commit.")
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
               out.write(f"leaks-found={len(findings)}\n")
           PY
@@ -1203,10 +1203,10 @@ jobs:
               sha = re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", head)
               if os.environ["EVENT"] == "pull_request":
                   number = os.environ["NUMBER"]
-                  commit = f"the merge commit `{head[:12]}`" if sha else "the merge commit"
+                  commit = f"the merge commit `{head[:7]}`" if sha else "the merge commit"
                   commit += f" of pull request [#{number}]({server}/{repo}/pull/{number}) into {code(os.environ['BASE_REF'])}"
               else:
-                  commit = f"commit [`{head[:12]}`]({server}/{repo}/commit/{head})" if sha else "the checked-out commit"
+                  commit = f"commit [`{head[:7]}`]({server}/{repo}/commit/{head})" if sha else "the checked-out commit"
                   commit += f" on {code(os.environ['REF_NAME'])}"
               never = ", ".join(code(g) for g in lines("NEVER")) or "nothing"
               if lines("ALLOWED"):

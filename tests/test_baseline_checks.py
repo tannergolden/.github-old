@@ -202,7 +202,7 @@ class SecretScanRange(unittest.TestCase):
                 self.assertEqual(result.code, 1, result.log)
                 self.assertEqual(scanned, commits)
                 self.assertIn(
-                    f"file=one.txt,line=1,title=Secret scan::test in commit {leaked[:12]}.",
+                    f"file=one.txt,line=1,title=Secret scan::test in commit {leaked[:7]}.",
                     result.log,
                 )
         with self.subTest("deleted branch"):
@@ -243,7 +243,7 @@ class SecretScanRange(unittest.TestCase):
                 self.assertEqual(result.code, 1, result.log)
                 self.assertIn("leaks-found=1", result.outputs)
                 self.assertIn(
-                    f"file=config.txt,line=1,title=Secret scan::test in commit {merge[:12]}.",
+                    f"file=config.txt,line=1,title=Secret scan::test in commit {merge[:7]}.",
                     result.log,
                 )
 
@@ -271,9 +271,9 @@ class SecretScanRange(unittest.TestCase):
         self.assertEqual(
             sorted(found),
             [
-                ("b/notes.txt", after[:12]),
-                ("b/settings.txt", merge[:12]),
-                ("config.txt", merge[:12]),
+                ("b/notes.txt", after[:7]),
+                ("b/settings.txt", merge[:7]),
+                ("config.txt", merge[:7]),
             ],
         )
 
@@ -300,8 +300,8 @@ class SecretScanRange(unittest.TestCase):
         self.assertEqual(
             sorted(found),
             [
-                ("100%25.txt", after[:12], "100%25.txt:test:1"),
-                ("config.txt", merge[:12], "b/config.txt:test:1"),
+                ("100%25.txt", after[:7], "100%25.txt:test:1"),
+                ("config.txt", merge[:7], "b/config.txt:test:1"),
             ],
         )
 
@@ -352,7 +352,7 @@ class SecretScanRange(unittest.TestCase):
         result, _ = self.scan(EVENT="schedule")
         self.assertEqual(result.code, 1, result.log)
         self.assertEqual(result.outputs, "leaks-found=1\n")
-        self.assertIn(f"::test in commit {live[:12]}.", result.log)
+        self.assertIn(f"::test in commit {live[:7]}.", result.log)
 
 
 @needs_yq

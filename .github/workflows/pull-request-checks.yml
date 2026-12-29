@@ -242,7 +242,7 @@ jobs:
                        f"- **Pull request:** {pull}, from {code(head)}{where}", *facts]
               if rows:
                   lines += ["", f"#### Problems ({len(rows)})", "", "| Commit | Problem |", "| --- | --- |"]
-                  lines += [f"| [`{sha[:12]}`]({server}/{repo}/pull/{number}/commits/{sha}) | {cell(problem)} |"
+                  lines += [f"| [`{sha[:7]}`]({server}/{repo}/pull/{number}/commits/{sha}) | {cell(problem)} |"
                             for sha, problem in rows[:50]]
                   if len(rows) > 50:
                       lines += ["", f"…and {len(rows) - 50} more, listed in the log."]
@@ -296,7 +296,7 @@ jobs:
                   exempted += 1
                   continue
               checked += 1
-              where = f"Commit {c['sha'][:12]}"
+              where = f"Commit {c['sha'][:7]}"
               lines = [l.rstrip() for l in c["message"].replace("\r\n", "\n").strip().split("\n")]
               # The sign-off and the co-author lines may come in either order, as Conventional
               # Commits sets, so the co-authors below the sign-off are set aside first.
@@ -333,7 +333,7 @@ jobs:
                       rows.append((c["sha"], "has no `Signed-off-by:`; commit with `-s`"))
               elif m.group(1).lower() not in (c["email"].lower(), bot_emails.get(c["login"])):
                   # Neither address is printed, since either may be private. The command shows both.
-                  compare = f"git log -1 --format='%ae%n%b' {c['sha'][:12]}"
+                  compare = f"git log -1 --format='%ae%n%b' {c['sha'][:7]}"
                   problems.append(f"{where}: the sign-off names another address than the commit's author email; compare them with {compare}")
                   bot = c["login"] in bot_emails
                   also = f", or {code(bot_emails[c['login']])}, set for {code(c['login'])}" if bot else ""
@@ -522,7 +522,7 @@ jobs:
               return f"{count} {word if count == 1 else word + 's'}"
 
           def commit(sha):
-              return f"[`{sha[:12]}`]({server}/{repo}/pull/{number}/commits/{sha})"
+              return f"[`{sha[:7]}`]({server}/{repo}/pull/{number}/commits/{sha})"
 
           def logged(heading, entries):
               """Untrusted text for the log, one entry a line with its whitespace collapsed and any
@@ -558,7 +558,7 @@ jobs:
                   lines += [f"- {commit(sha)} {text(ctitle[:200])}" for sha, ctitle in checked[:50]]
                   if len(checked) > 50:
                       lines += ["", f"…and {len(checked) - 50} more, listed in the log."]
-                      logged("Commits checked:", (f"{sha[:12]} {ctitle}" for sha, ctitle in checked))
+                      logged("Commits checked:", (f"{sha[:7]} {ctitle}" for sha, ctitle in checked))
                   lines += ["", "</details>"]
               with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
                   out.write("\n".join(lines) + "\n")
@@ -996,7 +996,7 @@ jobs:
               if c["login"] in exempt:
                   exempted += 1
                   continue
-              where = f"Commit {c['sha'][:12]}"
+              where = f"Commit {c['sha'][:7]}"
               message = c["message"].replace("\r\n", "\n")
               ctitle, _, cbody = message.partition("\n")
               checked.append((c["sha"], ctitle))

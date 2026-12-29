@@ -117,7 +117,7 @@ job. Below the heading, a line says why, as the log does. Where open pull reques
 it links each one. Then come:
 
 - **Pull request**: its number, linked, and whether it merged or closed without merging.
-- **Branch**: its name, the fork that holds it if any, and the first 12 characters of the commit
+- **Branch**: its name, the fork that holds it if any, and the first 7 characters of the commit
   the pull request closed at.
 - **Closed by**: who closed the pull request, linked to their account, or to its app for a bot.
 

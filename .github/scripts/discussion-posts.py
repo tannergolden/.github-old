@@ -1229,7 +1229,7 @@ class Run:
             for pull in pulls:
                 if "merge_commit_sha" not in pull:
                     raise RuntimeError(
-                        f"GitHub gave pull request #{pull.get('number')} of {sha} with no "
+                        f"GitHub gave pull request #{pull.get('number')} of {sha[:7]} with no "
                         "merge_commit_sha, so the changes in the release cannot be read."
                     )
             merged = [p for p in pulls if p.get("merged_at")]
@@ -2410,7 +2410,7 @@ class Run:
         read = []
         for slug, (repository, ref) in self._form_sources.items():
             if ref and ref == sha:
-                at = f"at the workflow's commit {code(ref[:12])}"
+                at = f"at the workflow's commit {code(ref[:7])}"
             elif ref:
                 at = f"on {code(ref)}"
             else:

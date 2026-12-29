@@ -773,7 +773,7 @@ jobs:
                   # commits checks, with only what this workflow knows: which checks run on the head
                   # commit, not their results, which change after it writes. So each is Pending, a
                   # line of the list a script can read back, and 'Not verified:' comes last.
-                  checks, ran_on = f["checks"], f["sha"][:12]
+                  checks, ran_on = f["checks"], f["sha"][:7]
                   if checks:
                       runs = "These checks run" if len(checks) > 1 else "This check runs"
                       verdict = f"{runs} against it on this pull request, and its checks list shows each result."
@@ -951,8 +951,8 @@ jobs:
                       print(f"#{pr['number']}: its Validation section is not a list, so it is laid out again.")
                       again = "its Validation section was not a list"
                   else:
-                      print(f"#{pr['number']}: laid out already at {sha[:12]}, so it stays.")
-                      rows.append((pr, "left alone", f"Left alone: laid out already at its latest commit, `{sha[:12]}`"))
+                      print(f"#{pr['number']}: laid out already at {sha[:7]}, so it stays.")
+                      rows.append((pr, "left alone", f"Left alone: laid out already at its latest commit, `{sha[:7]}`"))
                       continue  # laid out, and nothing has been pushed since
                   notes = bot_notes(layout, bot)
                   if notes is None:

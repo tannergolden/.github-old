@@ -98,7 +98,7 @@ class SignOffPlace(unittest.TestCase):
                 done = self.check(text)
                 self.assertEqual(done.code, 1, done.log)
                 self.assertIn(
-                    "::error title=Sign-off::Commit aaaaaaaaaaaa: 'Signed-off-by:' is not at the "
+                    "::error title=Sign-off::Commit aaaaaaa: 'Signed-off-by:' is not at the "
                     f"end, beside the co-authors: {quoted} follows it\n",
                     done.log,
                 )
@@ -117,7 +117,7 @@ class SignOffPlace(unittest.TestCase):
         # Both are as public as the repository, and stay once the commit is mended, so a private
         # address in a sign-off, an author or another trailer is never copied there.
         private = "ada.private@home.example"
-        command = "git log -1 --format='%ae%n%b' aaaaaaaaaaaa"
+        command = "git log -1 --format='%ae%n%b' aaaaaaa"
         cases = {
             "the author's": (message(SIGN_OFF), private, command),
             "the sign-off's": (message(f"Signed-off-by: Ada <{private}>"), "a@b.example", command),
@@ -166,7 +166,7 @@ class SignOffPlace(unittest.TestCase):
         self.assertEqual(
             commands,
             [
-                "::error title=Sign-off::Commit aaaaaaaaaaaa: 'Signed-off-by:' is not at the end, "
+                "::error title=Sign-off::Commit aaaaaaa: 'Signed-off-by:' is not at the end, "
                 "beside the co-authors: 'Refs: x%0D::warning title=Forged::cr%250A' follows it"
             ],
         )
