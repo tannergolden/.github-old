@@ -157,7 +157,8 @@ as [Coping With Every Repository][coping] sets out.
 
 1. **Choose the group** whose events the job runs on, as [Grouping Shared Jobs By Event][grouping]
    sets out. `test_workflows.py` fails a job that skips on an event its callers start on, with
-   `move it to a group that runs on the same events`.
+   `move it to a group that runs on the same events`. A job that only the schedule runs goes by how
+   often it works: daily in Daily Upkeep, weekly in Weekly Upkeep.
 2. **Write the job** with a `name:`, which names its check, a `timeout-minutes` and its own
    `permissions:`. Write each permission on a line of its own with the reason beside it, as
    `scope: level # why`. `tests/doc_blocks.py` reads the reasons from those lines, and fails on a
@@ -340,7 +341,7 @@ file: its inputs, outputs, jobs with their permissions, and the calling job to c
 4. **Give a universal workflow you add a page** in `docs/distribution/` or `docs/operations/`,
    named after its `name:` with each space as a hyphen, as Content Checks is `Content-Checks.md`.
    Its description lists it in [Documentation](../README.md), once the index is written again, as
-   [Documentation Upkeep](../operations/Documentation-Upkeep.md) sets out. Put a pair of marker lines
+   [Weekly Upkeep](../operations/Weekly-Upkeep.md) sets out. Put a pair of marker lines
    for each block where Content Checks has that block, with the workflow's file name, such as
    `content-checks.yml`, in place of `<workflow file>`, then write the blocks as in step 1. A
    workflow with no outputs still gets the `outputs` block, which then reads `It sets no outputs.`
@@ -425,8 +426,8 @@ _Related pages, picked automatically, up to four at a time._
   pull request.
 - [Baseline Checks](Baseline-Checks.md): How the Baseline Checks workflow scans for credentials,
   lints the workflows and...
-- [Documentation Upkeep](../operations/Documentation-Upkeep.md): How the Documentation Upkeep
-  workflow keeps the index, the related links...
+- [Weekly Upkeep](../operations/Weekly-Upkeep.md): How the Weekly Upkeep workflow keeps the index,
+  the related links, the License...
 
 <!-- end of generated block -->
 

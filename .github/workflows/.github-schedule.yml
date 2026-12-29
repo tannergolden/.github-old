@@ -76,10 +76,10 @@ jobs:
       pull-requests: read # read the pull requests the monthly summary lists
     uses: ./.github/workflows/discussion-posts.yml
 
-  documentation-upkeep:
-    name: documentation-upkeep
+  weekly-upkeep:
+    name: weekly-upkeep
     permissions:
       contents: write # put each fresh part on a branch of its own
       issues: write # keep the issues that link the pull requests to open and list the links to mend
       pull-requests: read # find a pull request already open from such a branch
-    uses: ./.github/workflows/documentation-upkeep.yml
+    uses: ./.github/workflows/weekly-upkeep.yml

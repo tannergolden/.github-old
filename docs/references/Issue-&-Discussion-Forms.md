@@ -363,10 +363,10 @@ GitHub gives each account the first three. No form sets `Task`: it is for work t
 An issue a workflow opens reads like one a person opens with the form that fits it. The workflow
 answers each required question, and any other it can, under the form's own headings:
 
-| Workflow                                                      | Opens an issue when                                                                        | Form                    | Labels it sets                                      |
-| :------------------------------------------------------------ | :----------------------------------------------------------------------------------------- | :---------------------- | :-------------------------------------------------- |
-| [CI Failure](../distribution/CI-Failure.md)                   | A workflow starts to fail on a long-lived branch                                           | 🐛 Bug Report           | `priority: high`, `status: ready` and `ci: failure` |
-| [Documentation Upkeep](../operations/Documentation-Upkeep.md) | A part of the pages it keeps is out of date, or a link to another repository leads nowhere | 📚 Documentation Report | `priority: low` and `status: ready`                 |
+| Workflow                                        | Opens an issue when                                                                        | Form                    | Labels it sets                                      |
+| :---------------------------------------------- | :----------------------------------------------------------------------------------------- | :---------------------- | :-------------------------------------------------- |
+| [CI Failure](../distribution/CI-Failure.md)     | A workflow starts to fail on a long-lived branch                                           | 🐛 Bug Report           | `priority: high`, `status: ready` and `ci: failure` |
+| [Weekly Upkeep](../operations/Weekly-Upkeep.md) | A part of the pages it keeps is out of date, or a link to another repository leads nowhere | 📚 Documentation Report | `priority: low` and `status: ready`                 |
 
 - **Its title names what is wrong and where**, after the form's emoji, such as
   ``🐛 Push is failing on `Development` ``. The title stays the same from run to run, since the
@@ -386,7 +386,7 @@ answers each required question, and any other it can, under the form's own headi
 - **It keeps what a person chose.** A later run gives a type only to an issue without one.
 - **A repository's own forms do not change it.** The headings come from the forms here.
 
-| Part of the sidebar                   | Required | CI Failure                                                      | Documentation Upkeep                                                         |
+| Part of the sidebar                   | Required | CI Failure                                                      | Weekly Upkeep                                                                |
 | :------------------------------------ | :------- | :-------------------------------------------------------------- | :--------------------------------------------------------------------------- |
 | Assignees                             | Yes      | The repository's owner, unless an organization owns it          | The same                                                                     |
 | Labels                                | Yes      | Those in the table above                                        | The same                                                                     |

@@ -1343,7 +1343,7 @@ jobs:
               if index_eol in ("i/crlf", "i/mixed") and "eol=crlf" not in attrs and attrs.split() != ["-text"]:
                   problems.append((path, 0, f"is stored with {index_eol[2:].upper()} line endings; text files are stored with LF"))
 
-          # Pages: where docs/README.md holds the lines Documentation Upkeep writes its index between,
+          # Pages: where docs/README.md holds the lines Weekly Upkeep writes its index between,
           # each folder says what goes in it, and each page has the parts the index and its readers use.
           def page(path):
               return open(path, encoding="utf-8-sig", errors="replace").read() if os.path.isfile(path) else ""

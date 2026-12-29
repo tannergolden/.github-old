@@ -27,8 +27,9 @@ Daily Upkeep, [`daily-upkeep.yml`](../../.github/workflows/daily-upkeep.yml), ho
 caller runs on its schedule, daily unless a private repository
 [chooses once a week](../distribution/Calling-The-Workflows.md#-adding-the-callers). They run on the same
 events, so they share one file and keep the Actions list short, as
-[Grouping Shared Jobs By Event][grouping] sets out. Each job keeps its own permissions and inputs,
-and none lists as skipped on a scheduled or manual run.
+[Grouping Shared Jobs By Event][grouping] sets out. A job that works once a week goes in
+[Weekly Upkeep](Weekly-Upkeep.md) instead. Each job keeps its own permissions and inputs, and none
+lists as skipped on a scheduled or manual run.
 
 - **Author answered** hands an item that waits on its author back to triage once its author
   comments, as [Repository Labels][who-applies] sets.

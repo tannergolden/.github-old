@@ -208,7 +208,7 @@ as [Pinning A Release][pinning] sets out:
   version updates propose a release only one to two weeks after it is out.
 - **A pin update runs only part of the release it pins.** Its pull request runs the workflow files
   on its own branch, but only the 🔀 Pull Request and 🔔 Tracking callers start on it. So its checks
-  show nothing of Branch Cleanup, CI Failure, Daily Upkeep, Discussion Posts, Documentation Upkeep or
+  show nothing of Branch Cleanup, CI Failure, Daily Upkeep, Discussion Posts, Weekly Upkeep or
   Release.
 - **A moved pin changes nothing else in a caller.** Before you merge, compare each caller with this
   repository's at the release's tag. Copy what changed there in `on:`, `if:`, `needs:`,
