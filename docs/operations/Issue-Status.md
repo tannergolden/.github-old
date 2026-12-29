@@ -272,7 +272,7 @@ jobs:
 ## 🔗 See Also
 
 <!-- see also: picked from the pages, so write a link of your own above this block -->
-<!-- turn 1: a run a person starts moves to the next -->
+<!-- turn 2: a run a person starts moves to the next -->
 
 _Related pages, picked automatically, up to four at a time._
 
@@ -280,11 +280,12 @@ _Related pages, picked automatically, up to four at a time._
 
 - [Labels](../references/Labels.md): Each shared label, with the form, workflow or script that sets,
   removes or reads it, on...
-- [Callers](../references/Callers.md): Each of this repository's callers.
-- [Calling The Workflows](../distribution/Calling-The-Workflows.md): How another repository on the
-  account calls the universal workflows.
+- [Versioning & Rollout](../distribution/Versioning-&-Rollout.md): What a release of this repository
+  holds and what reaches every repository...
 - [Release](../distribution/Release.md): What the Release workflow checks on a pushed version tag,
   the GitHub release it drafts...
+- [Repository Settings Workflow](Repository-Settings-Workflow.md): How the Settings workflow brings
+  every repository the account owns...
 
 <!-- end of generated block -->
 

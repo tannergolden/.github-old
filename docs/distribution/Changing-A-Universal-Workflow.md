@@ -413,7 +413,7 @@ one.
 ## 🔗 See Also
 
 <!-- see also: picked from the pages, so write a link of your own above this block -->
-<!-- turn 1: a run a person starts moves to the next -->
+<!-- turn 2: a run a person starts moves to the next -->
 
 _Related pages, picked automatically, up to four at a time._
 
@@ -421,12 +421,12 @@ _Related pages, picked automatically, up to four at a time._
 
 - [Versioning & Rollout](Versioning-&-Rollout.md): What a release of this repository holds and what
   reaches every repository...
-- [Calling The Workflows](Calling-The-Workflows.md): How another repository on the account calls the
-  universal workflows.
-- [Repository Settings Workflow](../operations/Repository-Settings-Workflow.md): How the Settings
-  workflow brings every repository the account owns...
-- [Labels](../references/Labels.md): Each shared label, with the form, workflow or script that sets,
-  removes or reads it, on...
+- [Pull Request Checks](Pull-Request-Checks.md): How the Pull Request Checks workflow judges each
+  pull request.
+- [Baseline Checks](Baseline-Checks.md): How the Baseline Checks workflow scans for credentials,
+  lints the workflows and...
+- [Documentation Upkeep](../operations/Documentation-Upkeep.md): How the Documentation Upkeep
+  workflow keeps the index, the related links...
 
 <!-- end of generated block -->
 

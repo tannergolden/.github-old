@@ -278,7 +278,7 @@ which reads at 3.43:1 on the first, under the 4.5:1 that text needs, and at 5.61
 ## 🔗 See Also
 
 <!-- see also: picked from the pages, so write a link of your own above this block -->
-<!-- turn 1: a run a person starts moves to the next -->
+<!-- turn 2: a run a person starts moves to the next -->
 
 _Related pages, picked automatically, up to four at a time._
 
@@ -286,12 +286,12 @@ _Related pages, picked automatically, up to four at a time._
 
 - [Pull Request Triage](../distribution/Pull-Request-Triage.md): How the Pull Request Triage
   workflow sizes and labels each pull request and...
-- [Issue Status](../operations/Issue-Status.md): How the Issue Status workflow keeps each issue's
-  status label true as the pull...
+- [Daily Upkeep](../operations/Daily-Upkeep.md): How the Daily Upkeep workflow hands answered items
+  back to triage, warns about and...
 - [Content Checks](../distribution/Content-Checks.md): How the Content Checks workflow runs Prose
   lint, License check and Merge conflict...
-- [Issue & Discussion Forms](Issue-&-Discussion-Forms.md): Each issue form, discussion category form
-  and the vulnerability report...
+- [Documentation Upkeep](../operations/Documentation-Upkeep.md): How the Documentation Upkeep
+  workflow keeps the index, the related links...
 
 <!-- end of generated block -->
 

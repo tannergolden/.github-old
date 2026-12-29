@@ -445,18 +445,18 @@ How triage moves an issue from `status: needs triage` on is set out in
 ## 🔗 See Also
 
 <!-- see also: picked from the pages, so write a link of your own above this block -->
-<!-- turn 1: a run a person starts moves to the next -->
+<!-- turn 2: a run a person starts moves to the next -->
 
 _Related pages, picked automatically, up to four at a time._
 
 [Repository home](https://github.com/tannergolden/.github) · [References index](README.md)
 
-- [Community Health Files](Community-Health-Files.md): Each default file this repository serves to
-  the account's repositories.
+- [Labels](Labels.md): Each shared label, with the form, workflow or script that sets, removes or
+  reads it, on...
+- [CI Failure](../distribution/CI-Failure.md): How the CI Failure workflow tracks a workflow failing
+  on a long-lived branch in one...
 - [Discussion Posts](../operations/Discussion-Posts.md): How the Discussion Posts workflow announces
   each release, points a question...
-- [Issue Status](../operations/Issue-Status.md): How the Issue Status workflow keeps each issue's
-  status label true as the pull...
 - [Pull Request Triage](../distribution/Pull-Request-Triage.md): How the Pull Request Triage
   workflow sizes and labels each pull request and...
 

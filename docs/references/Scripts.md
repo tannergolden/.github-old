@@ -168,7 +168,7 @@ workflow does, with a fake `gh`.
 ## 🔗 See Also
 
 <!-- see also: picked from the pages, so write a link of your own above this block -->
-<!-- turn 1: a run a person starts moves to the next -->
+<!-- turn 2: a run a person starts moves to the next -->
 
 _Related pages, picked automatically, up to four at a time._
 
@@ -176,12 +176,11 @@ _Related pages, picked automatically, up to four at a time._
 
 - [Documentation Upkeep](../operations/Documentation-Upkeep.md): How the Documentation Upkeep
   workflow keeps the index, the related links...
-- [Repository Settings Workflow](../operations/Repository-Settings-Workflow.md): How the Settings
-  workflow brings every repository the account owns...
-- [Release](../distribution/Release.md): What the Release workflow checks on a pushed version tag,
-  the GitHub release it drafts...
-- [Versioning & Rollout](../distribution/Versioning-&-Rollout.md): What a release of this repository
-  holds and what reaches every repository...
+- [Pull Request Triage](../distribution/Pull-Request-Triage.md): How the Pull Request Triage
+  workflow sizes and labels each pull request and...
+- [Discussion Posts](../operations/Discussion-Posts.md): How the Discussion Posts workflow announces
+  each release, points a question...
+- [Callers](Callers.md): Each of this repository's callers.
 
 <!-- end of generated block -->
 

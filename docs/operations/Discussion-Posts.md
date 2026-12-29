@@ -412,7 +412,7 @@ jobs:
 ## 🔗 See Also
 
 <!-- see also: picked from the pages, so write a link of your own above this block -->
-<!-- turn 1: a run a person starts moves to the next -->
+<!-- turn 2: a run a person starts moves to the next -->
 
 _Related pages, picked automatically, up to four at a time._
 
@@ -420,10 +420,12 @@ _Related pages, picked automatically, up to four at a time._
 
 - [Labels](../references/Labels.md): Each shared label, with the form, workflow or script that sets,
   removes or reads it, on...
-- [Callers](../references/Callers.md): Each of this repository's callers.
-- [Pull Request Triage](../distribution/Pull-Request-Triage.md): How the Pull Request Triage
-  workflow sizes and labels each pull request and...
-- [Scripts](../references/Scripts.md): Each script in .github/scripts.
+- [Release](../distribution/Release.md): What the Release workflow checks on a pushed version tag,
+  the GitHub release it drafts...
+- [Calling The Workflows](../distribution/Calling-The-Workflows.md): How another repository on the
+  account calls the universal workflows.
+- [Community Health Files](../references/Community-Health-Files.md): Each default file this
+  repository serves to the account's repositories.
 
 <!-- end of generated block -->
 

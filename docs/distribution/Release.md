@@ -402,7 +402,7 @@ release. After that, first move any pin already on it.
 ## 🔗 See Also
 
 <!-- see also: picked from the pages, so write a link of your own above this block -->
-<!-- turn 1: a run a person starts moves to the next -->
+<!-- turn 2: a run a person starts moves to the next -->
 
 _Related pages, picked automatically, up to four at a time._
 
@@ -410,12 +410,11 @@ _Related pages, picked automatically, up to four at a time._
 
 - [Labels](../references/Labels.md): Each shared label, with the form, workflow or script that sets,
   removes or reads it, on...
-- [Versioning & Rollout](Versioning-&-Rollout.md): What a release of this repository holds and what
-  reaches every repository...
-- [Discussion Posts](../operations/Discussion-Posts.md): How the Discussion Posts workflow announces
-  each release, points a question...
-- [Community Health Files](../references/Community-Health-Files.md): Each default file this
-  repository serves to the account's repositories.
+- [Pull Request Triage](Pull-Request-Triage.md): How the Pull Request Triage workflow sizes and
+  labels each pull request and...
+- [Callers](../references/Callers.md): Each of this repository's callers.
+- [Pull Request Checks](Pull-Request-Checks.md): How the Pull Request Checks workflow judges each
+  pull request.
 
 <!-- end of generated block -->
 
