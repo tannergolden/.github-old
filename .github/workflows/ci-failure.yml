@@ -332,13 +332,11 @@ jobs:
                   issueFields(first: 25) {
                     nodes {
                       ... on IssueFieldSingleSelect { fullDatabaseId name options { name } }
-                      ... on IssueFieldText { fullDatabaseId name }
                     }
                   }
                 }
               }"""
-              wanted = {"Priority": "High", "Impact": "Has a workaround", "Frequency": often,
-                        "Found": f"{branch} at {sha[:12]}"}
+              wanted = {"Priority": "High", "Impact": "Has a workaround", "Frequency": often}
               wanted = {name: value for name, value in wanted.items()
                         if name not in held or name == "Frequency" and held[name] in instead_of}
               try:
@@ -354,7 +352,7 @@ jobs:
                   fields = (found["data"]["repository"]["issueFields"] or {}).get("nodes") or []
                   values = [{"field_id": int(f["fullDatabaseId"]), "value": wanted[f["name"]]} for f in fields
                             if f and f.get("name") in wanted
-                            and ("options" not in f or wanted[f["name"]] in {o["name"] for o in f["options"]})]
+                            and wanted[f["name"]] in {o["name"] for o in f["options"]}]
                   # An empty list would clear every value the issue has.
                   if values:
                       answer("-X", "POST", f"{path}/issue-field-values", "--input", "-",

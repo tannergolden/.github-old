@@ -1175,9 +1175,8 @@ class Offers(Runs):
             return {"fullDatabaseId": str(len(name)), "name": name, "options": [*options]}
 
         low, high = {"name": "Low"}, {"name": "High"}
-        text = {"fullDatabaseId": "30", "name": "Found"}
         for case, types, fields, given in (
-            ("all", [index.REPORT_TYPE], [one("Priority", high, low), one("Effort", low), text], 3),
+            ("all", [index.REPORT_TYPE], [one("Priority", high, low), one("Effort", low)], 2),
             ("a date, which it leaves", [index.REPORT_TYPE], [{}, None, one("Priority", low)], 1),
             ("an option renamed", [index.REPORT_TYPE], [one("Priority", high)], 0),
             ("no such type", ["Bug"], [one("Priority", low)], 1),
@@ -1194,21 +1193,18 @@ class Offers(Runs):
                 self.assertEqual(len(values), given)
                 if given:
                     self.assertEqual(values["Priority"], "Low")
-                if case == "all":
-                    self.assertEqual(values["Found"], f"Development at {github.base[:12]}")
                 self.assertIn("out of date", summary)
 
     @staticmethod
     def values(issue):
         return {v["issue_field_name"]: v["value"] for v in issue.get("issue_field_values", [])}
 
-    def test_a_later_run_keeps_what_a_person_chose_and_moves_the_commit(self):
+    def test_a_later_run_keeps_what_a_person_chose_and_fills_the_rest(self):
         github = self.github()
         low, high = {"name": "Low"}, {"name": "High"}
         github.fields = [
             {"fullDatabaseId": "1", "name": "Priority", "options": [high, low]},
             {"fullDatabaseId": "2", "name": "Effort", "options": [high, low]},
-            {"fullDatabaseId": "3", "name": "Found"},
         ]
         self.go(github)
         [issue] = github.issues
@@ -1222,7 +1218,7 @@ class Offers(Runs):
             offer.sort(github.shown(issue))
         self.assertEqual(
             self.values(issue),
-            {"Priority": "High", "Effort": "Low", "Found": "Development at ffffffffffff"},
+            {"Priority": "High", "Effort": "Low"},
         )
         self.assertEqual((issue["type"], issue["assignees"]), ({"name": "Task"}, []))
 

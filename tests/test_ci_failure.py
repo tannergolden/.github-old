@@ -566,7 +566,6 @@ class CIFailure(unittest.TestCase):
             {"fullDatabaseId": "1", "name": "Priority", "options": [{"name": "High"}]},
             {"fullDatabaseId": "2", "name": "Impact", "options": [{"name": "Minor"}]},
             {"fullDatabaseId": "3", "name": "Frequency", "options": [{"name": "Once"}]},
-            {"fullDatabaseId": "4", "name": "Found"},
             {},
         ]
         fields = route(
@@ -575,7 +574,6 @@ class CIFailure(unittest.TestCase):
         values = [
             {"field_id": 1, "value": "High"},
             {"field_id": 3, "value": "Once"},
-            {"field_id": 4, "value": f"Development at {ENV['SHA'][:12]}"},
         ]
         none = route(r"/issue-types$", [])
         self.assertEqual(

@@ -1065,14 +1065,13 @@ BOT = "github-actions[bot]"
 READY = "status: ready"
 REPORT_LABELS = ("type: documentation", "priority: low", READY)
 REPORT_TYPE = "Documentation"
-# The owner's issue fields this issue answers, beside the commit it was found in.
+# The owner's issue fields this issue answers.
 REPORT_FIELDS = {"Priority": "Low", "Effort": "Low"}
 FIELDS = """query($owner: String!, $name: String!) {
   repository(owner: $owner, name: $name) {
     issueFields(first: 25) {
       nodes {
         ... on IssueFieldSingleSelect { fullDatabaseId name options { name } }
-        ... on IssueFieldText { fullDatabaseId name }
       }
     }
   }
@@ -1349,9 +1348,8 @@ class Offer:
 
     def sort(self, issue):
         """Gives ISSUE the form's type, and a value for each field its owner has. A form can set the
-        type alone. What the issue holds already may be a person's choice, so it stays, except the
-        commit, which moves with the text. The fields are optional, so one left empty is no
-        warning. No failed call here fails the job."""
+        type alone. What the issue holds already may be a person's choice, so it stays. The fields
+        are optional, so one left empty is no warning. No failed call here fails the job."""
         number = issue["number"]
         path = f"{self.path}/issues/{number}"
         held = {value.get("issue_field_name") for value in issue.get("issue_field_values") or []}
@@ -1367,13 +1365,12 @@ class Offer:
             asked = {"query": FIELDS, "variables": {"owner": owner, "name": name}}
             found = api("graphql", "POST", asked)["data"]["repository"]["issueFields"] or {}
             wanted = {name: value for name, value in REPORT_FIELDS.items() if name not in held}
-            wanted["Found"] = f"{self.default} at {self.base[:12]}"
             values = [
                 {"field_id": int(field["fullDatabaseId"]), "value": value}
                 for field in found.get("nodes") or []
                 if field
                 and (value := wanted.get(field.get("name")))
-                and ("options" not in field or value in {o["name"] for o in field["options"]})
+                and value in {o["name"] for o in field["options"]}
             ]
             # An empty list would clear every value the issue has.
             if values:

@@ -332,15 +332,15 @@ has them. **An issue's type is required, and its fields are optional**, for work
 alike. Make the types first, since a field asks which types show it. An issue without a type
 shows Priority alone.
 
-| Type            | Description                                              | Color  | Fields it shows, in order                  |
-| :-------------- | :------------------------------------------------------- | :----- | :----------------------------------------- |
-| `Bug`           | An unexpected problem or behavior                        | Red    | Priority, Impact, Frequency, Effort, Found |
-| `Feature`       | A request, idea, or new functionality                    | Blue   | Priority, Effort, Start date, Target date  |
-| `Task`          | A specific piece of work                                 | Yellow | Priority, Effort, Start date, Target date  |
-| `Accessibility` | A barrier for people who use assistive technology        | Green  | Priority, Impact, Effort, Found            |
-| `Documentation` | Docs that are wrong, unclear, missing or out of date     | Purple | Priority, Effort, Found                    |
-| `Feedback`      | Something that works but is confusing or tiring to use   | Pink   | Priority, Impact, Frequency                |
-| `Performance`   | Something slow, or heavy on memory, processor or battery | Orange | Priority, Impact, Frequency, Effort, Found |
+| Type            | Description                                              | Color  | Fields it shows, in order                 |
+| :-------------- | :------------------------------------------------------- | :----- | :---------------------------------------- |
+| `Bug`           | An unexpected problem or behavior                        | Red    | Priority, Impact, Frequency, Effort       |
+| `Feature`       | A request, idea, or new functionality                    | Blue   | Priority, Effort, Start date, Target date |
+| `Task`          | A specific piece of work                                 | Yellow | Priority, Effort, Start date, Target date |
+| `Accessibility` | A barrier for people who use assistive technology        | Green  | Priority, Impact, Effort                  |
+| `Documentation` | Docs that are wrong, unclear, missing or out of date     | Purple | Priority, Effort                          |
+| `Feedback`      | Something that works but is confusing or tiring to use   | Pink   | Priority, Impact, Frequency               |
+| `Performance`   | Something slow, or heavy on memory, processor or battery | Orange | Priority, Impact, Frequency, Effort       |
 
 GitHub gives each account the first three. No form sets `Task`: it is for work the owner plans.
 
@@ -350,7 +350,6 @@ GitHub gives each account the first three. No form sets `Task`: it is for work t
 | `Effort`      | Single-select | How much work this is likely to take                        | Everyone      |
 | `Impact`      | Single-select | How much this gets in the way of the person who reported it | Everyone      |
 | `Frequency`   | Single-select | How often this happens                                      | Everyone      |
-| `Found`       | Text          | The version or commit where this was seen                   | Everyone      |
 | `Start date`  | Date          | When work on this is planned to start                       | Collaborators |
 | `Target date` | Date          | When this is planned to be done                             | Collaborators |
 
@@ -417,7 +416,6 @@ answers each required question, and any other it can, under the form's own headi
 | Effort                                | No       | Left empty, since it depends on the cause                                      | Low                                                                          |
 | Impact                                | No       | Has a workaround                                                               | Not shown for this type                                                      |
 | Frequency                             | No       | Once, then Every time if it fails again, or Sometimes if a re-run alone passes | Not shown for this type                                                      |
-| Found                                 | No       | The branch and the first commit that failed                                    | The branch and the commit it read, which a later run moves on                |
 | Projects, Milestone and Relationships | No       | Left to a person                                                               | The same                                                                     |
 | Development                           | Yes      | The pull request that fixes it, by its line `Closes: #<number>`                | The same, and the issue names the branch where the workflow wrote the change |
 
