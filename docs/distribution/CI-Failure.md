@@ -74,15 +74,19 @@ The 📤 Push caller cancels no run, so runs on one branch can overlap or finish
 the workflow's newest push run on the branch says whether the branch passes, so only that run
 changes the issue. Any other run, a re-run of an older one included, leaves the issue to it.
 
-It finds the tracking issue by its title, `<workflow> is failing on <branch>`, among the open
+It finds the tracking issue by its title, ``🐛 <workflow> is failing on `<branch>` ``, among the open
 issues it opened itself, as `github-actions[bot]` with the run's token. `<workflow>` is the caller's
-name, such as 📤 Push. An issue or pull request anyone else opens with that title is left alone.
+name without an emoji at its start, so 📤 Push gives Push. An issue or pull request anyone else opens
+with that title is left alone.
 When the label `failure-label` names exists, it lists only the open issues that carry it. When the
-label is missing, the issue it opens has none, so it lists every open issue. Then:
+label is missing, the issue it opens goes without it, so it lists every open issue. Then:
 
-- **On a failure with no issue open**, it opens one. The issue names the commit, links the run by
-  its number, lists the jobs that failed, and says it closes when the branch passes again. It
-  carries the label `failure-label` names, if the repository has that label.
+- **On a failure with no issue open**, it opens one, laid out as a [Bug Report][workflow-issues]. The
+  issue names the commit and its author, and links the run. It lists each failed job with the step
+  that failed and the end of its log, for up to 50 jobs and five logs. It links the last run that
+  passed and what changed since, and says how to reproduce the failure and when the issue closes. It
+  carries the label `failure-label` names and `type: bug`, each if the repository has it. Where
+  GitHub gives no log or no earlier run, the issue says so and opens all the same.
 - **On a failure with the issue open**, it comments `It failed again at <sha>`, with a link to the
   run and the jobs that failed. A re-run finds its run's link already in the issue, or in a comment
   the job wrote on it, and adds no second one. A link to the run in anyone else's comment does not
@@ -104,9 +108,9 @@ summary still says what it found.
 
 Tracking a failure never fails the job: it passes, marked ⚠️. It fails when it cannot find its own
 entry among the run's jobs, since it would then read itself as unfinished and never close the
-issue. It also fails when a call to GitHub fails, the one that reads the label included, unless
-that one gets a 404, which means the label is missing: it then lists every open issue, and opens
-the issue without the label. Either way, it says why in the log and the summary.
+issue. It also fails when a call to GitHub fails, one that reads a label included, unless
+that one gets a 404, which means the label is missing: it then opens the issue without it, and
+without `failure-label` lists every open issue. Either way, it says why in the log and the summary.
 
 Its run summary opens with `CI failure:` and the outcome, after an icon: ✅ the branch passes,
 🔁 it passes only on a re-run of a commit that failed, ⚠️ jobs failed, ⏸️ it cannot tell whether
@@ -192,8 +196,8 @@ jobs' results. In this repository's 📤 Push caller, its `needs:` names `baseli
   issue.
 
 In a workflow of the repository's own, the issue it opens takes that workflow's name, such as
-`Integration is failing on Development`. On any event but a push, the job is skipped, so call it
-from no other caller. A workflow of the repository's own that runs on pull requests too lists it on
+``🐛 Integration is failing on `Development` ``. On any event but a push, the job is skipped, so
+call it from no other caller. A workflow of the repository's own that runs on pull requests too lists it on
 each as one skipped check, which no ruleset requires.
 
 ---
@@ -202,12 +206,12 @@ each as one skipped check, which no ruleset requires.
 
 | The run says                                                                                                          | Because                                                                                                                                                           | Do this                                                                                                                                                                                                       |
 | :-------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `<workflow> is failing on <branch>`, or a comment that starts `It failed again at <sha>`                              | A job failed or ran past its time limit in the newest push run on that branch, and the issue or comment lists it                                                  | Open the run it links, then fix the change or revert it, as [When A Check Fails][when-fails] sets out. The page for the check's first half, such as [Baseline Checks](Baseline-Checks.md), says how to fix it |
+| ``🐛 <workflow> is failing on `<branch>` ``, or a comment that starts `It failed again at <sha>`                      | A job failed or ran past its time limit in the newest push run on that branch, and the issue or comment lists it                                                  | Open the run it links, then fix the change or revert it, as [When A Check Fails][when-fails] sets out. The page for the check's first half, such as [Baseline Checks](Baseline-Checks.md), says how to fix it |
 | `<workflow> passes on <branch> at <sha> only on a re-run`, and `<branch> passes only on a re-run` in the summary      | A re-run passed at a commit the issue names as failed, so a check may be flaky. The issue stays open                                                              | Open the run the issue links, and find the check that failed in its earlier attempt. Fix it, as [Flaky Tests][flaky] sets out. The next run that passes on its first attempt closes the issue                 |
 | `This job cannot find its own entry among the run's jobs, so it cannot tell whether the others have finished: <why>.` | `<why>` says `job.check_run_id is empty`, or that no job of the run has the check run it gives. The job fails rather than read itself as unfinished               | Run the job again. The issue stays as it was until a run gets past this                                                                                                                                       |
 | `gh api <method> <path> failed: <error>`, and `The call <method> <path> failed: <error>` in the summary               | GitHub answered one of the job's calls with an error, such as an `HTTP 403`, so the job stopped and failed. When gh writes no error, `<error>` is `exit code <n>` | Read GitHub's answer in the error, fix its cause, and run the job again                                                                                                                                       |
 | `This repository has issues turned off, so no issue tracks the failure of <jobs>.`                                    | The repository has issues turned off, so the job tracks nothing, and passes                                                                                       | Fix the jobs it names. Turn issues on, as [Features][features] sets, so the next failure is tracked                                                                                                           |
-| `The label '<label>' does not exist here, so the issue has none.`                                                     | The repository has no label by the name `failure-label` gives, so the issue opened unlabeled. The job passes                                                      | Run the [settings workflow](../operations/Repository-Settings-Workflow.md), which creates each shared label a repository lacks, then label the open issue by hand, so the next run finds it                   |
+| `The label '<label>' does not exist here, so the issue opens without it.`                                             | The repository has no label by the name `failure-label` gives, so the issue opened without it. The job passes                                                     | Run the [settings workflow](../operations/Repository-Settings-Workflow.md), which creates each shared label a repository lacks, then label the open issue by hand, so the next run finds it                   |
 | `Left the tracking issue as it is: <jobs> did not finish, so this run cannot tell whether <branch> passes.`           | A job had not finished when the job read the run, and none failed                                                                                                 | Add the job it names to the calling job's `needs:`, so CI failure runs after it                                                                                                                               |
 | `Left the tracking issue as it is: <url> is a newer run on <branch>, so it decides whether the branch passes.`        | A newer push run of the workflow is on the branch, and only the newest changes the issue                                                                          | Read the newer run, which the line links                                                                                                                                                                      |
 | `<branch> is not a long-lived branch, so its failures are not tracked.`                                               | `long-lived-branches` does not name the branch, matched exactly                                                                                                   | Add the branch to `long-lived-branches`, if its failures should be tracked                                                                                                                                    |
@@ -235,6 +239,7 @@ change every three months._
 
 <!-- end of generated block -->
 
+[workflow-issues]: ../references/Issue-&-Discussion-Forms.md#-issues-a-workflow-opens
 [when-fails]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Continuous-Integration-&-Delivery.md#when-a-check-fails
 [required-checks]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Continuous-Integration-&-Delivery.md#required-checks
 [flaky]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Testing-Strategy.md#-flaky-tests

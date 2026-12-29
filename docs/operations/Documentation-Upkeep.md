@@ -255,15 +255,18 @@ To offer a change, a job works through these steps:
 3. **It puts its change on the branch**, in one commit on top of the default branch, made and signed
    off by `github-actions[bot]`. A branch that already holds the same commit stays.
 4. **It opens or reopens its issue.** There is only ever one, found by its title and by the bot that
-   opened it. Its link opens the pull request with the title and the description filled in, and the
-   merge closes the issue.
+   opened it. It reads as a [Documentation Report][workflow-issues], labeled `type: documentation`:
+   it lists each file with the lines it gains and loses, says what brought that about and what it
+   costs a reader, and shows the lines themselves, up to 20,000 characters of them. The fix is a
+   link that opens the pull request with the title and the description filled in, and the merge
+   closes the issue.
 
-| Job                 | Its branch                 | Its issue                                   |
-| :------------------ | :------------------------- | :------------------------------------------ |
-| Documentation index | `docs/documentation-index` | The documentation index is out of date      |
-| Related links       | `docs/related-links`       | Some See Also links are out of date         |
-| License section     | `docs/license-section`     | The README's License section is out of date |
-| Status notices      | `docs/status-notices`      | Some status notices are out of date         |
+| Job                 | Its branch                 | Its issue                                                        |
+| :------------------ | :------------------------- | :--------------------------------------------------------------- |
+| Documentation index | `docs/documentation-index` | 📚 The index in `docs/` does not match its pages                 |
+| Related links       | `docs/related-links`       | 📚 See Also links are out of date in `docs/`                     |
+| License section     | `docs/license-section`     | 📚 The License section in `README.md` does not match the license |
+| Status notices      | `docs/status-notices`      | 📚 Status notices in `docs/` do not match their pages            |
 
 Each commit's title takes an emoji that none of the last hundred commits' titles holds, while one is
 left. A page with neither a `description:` nor a bold line gets an empty row and a warning.
@@ -348,7 +351,7 @@ jobs:
 ## 🔗 See Also
 
 <!-- see also: picked from the pages, so write a link of your own above this block -->
-<!-- picked for 2026, quarter 4: turn 1 -->
+<!-- picked for 2026, quarter 4: turn 0 -->
 
 _Related pages in this repository, picked automatically. Up to four show at a time, and they
 change every three months._
@@ -358,10 +361,14 @@ change every three months._
 - [Scripts](../references/Scripts.md): Each script in .github/scripts.
 - [Changing A Universal Workflow](../distribution/Changing-A-Universal-Workflow.md): How to change a
   universal workflow in this repository.
+- [Callers](../references/Callers.md): Each of this repository's callers.
+- [Issue & Discussion Forms](../references/Issue-&-Discussion-Forms.md): Each issue form, discussion
+  category form and the vulnerability report...
 
 <!-- end of generated block -->
 
 [settings]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Repository-Settings.md
+[workflow-issues]: ../references/Issue-&-Discussion-Forms.md#-issues-a-workflow-opens
 [decision]: https://github.com/tannergolden/standards/blob/HEAD/docs/technical/Design-&-Architecture-Decisions.md#changing-a-decision
 [pinning]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#pinning-a-release
 

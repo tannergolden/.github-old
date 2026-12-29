@@ -48,6 +48,7 @@ section in the folder it runs in, and calls no API. Only GitHub names a license.
 import calendar
 import collections
 import datetime
+import difflib
 import json
 import math
 import os
@@ -801,6 +802,8 @@ class Job(NamedTuple):
     none: str  # why there is nothing for it here
     fine: str  # what its files match, once they do
     stale: str  # what happened, for the issue, the commit and the pull request
+    why: str  # what brings it about, for the issue
+    cost: str  # what it does to a reader until it is mended, for the issue
     bullet: str  # what the commit does, before the names of the files
     left: str
     passed: str  # what was checked
@@ -813,12 +816,16 @@ JOBS = {
         name="Documentation index",
         find=written,
         branch="docs/documentation-index",
-        issue="The documentation index is out of date",
+        issue="📚 The index in `docs/` does not match its pages",
         subject="docs(index): {} bring the documentation index up to date",
         emoji="📇📑🔖📚📖📋📜📃📄📒📓",
         none="No README under docs/ holds the lines the index goes between.",
         fine="The index matches the pages",
         stale="Pages under `docs/` changed, and the documentation index does not show it yet.",
+        why="A page was added, removed or renamed, or its title or its `description:` changed, "
+        "since the index was last written. The index takes each row from its page.",
+        cost="A reader who starts from the index misses a page it does not list, follows a row to "
+        "a page that is gone, or reads a description that no longer holds.",
         bullet="`docs(index)`: writes the index again in",
         left="the pages themselves. To change a row, change the page it comes from.",
         passed="the index matches the pages",
@@ -829,12 +836,18 @@ JOBS = {
         name="Related links",
         find=related,
         branch="docs/related-links",
-        issue="Some See Also links are out of date",
+        issue="📚 See Also links are out of date in `docs/`",
         subject="docs(see-also): {} bring the related links up to date",
         emoji="🔗🧷🧲🪢🧵🪡🕸🧩🗺🚏🪃",
         none="docs/README.md does not hold the lines the index goes between, so no page is linked.",
         fine="The See Also links match the pages",
         stale="Some See Also links under `docs/` are due to change, or no longer match the pages.",
+        why="Each page shows up to four related pages at a time, and the rest take turns. The next "
+        "turn comes with each quarter of the year, or at once in a run a person starts. Between "
+        "turns, a link changes when its page is gone, no longer holds or describes itself in other "
+        "words, and a page added since fills an empty place.",
+        cost="Until then, readers keep seeing the links picked before, so the other related pages "
+        "stay harder to find, and a link may lead to a page that is gone.",
         bullet="`docs(see-also)`: picks the related links again in",
         left="every link a person wrote. To choose one, write it above the picked ones.",
         passed="each link picked leads to a page close to its own",
@@ -845,12 +858,16 @@ JOBS = {
         name="License section",
         find=licensed,
         branch="docs/license-section",
-        issue="The README's License section is out of date",
+        issue="📚 The License section in `README.md` does not match the license",
         subject="docs(license): {} bring the License section up to date",
         emoji="⚖📜🖋🪪🔏📝🧾🗞🏛🪧🗃",
         none="A person keeps the License section of README.md, or there is no README.md.",
         fine="The License section matches the license",
         stale="The license changed, and the License section of `README.md` does not show it yet.",
+        why="A license was added, removed or replaced at the root, or the section was edited by "
+        "hand between its two marker lines.",
+        cost="A reader may take from the README that they may do what the license does not allow, "
+        "or may not do what it does.",
         bullet="`docs(license)`: writes the License section again in",
         left="the license itself, and the rest of the README.",
         passed="the section matches the license at the root, as GitHub names it",
@@ -861,12 +878,16 @@ JOBS = {
         name="Status notices",
         find=statuses,
         branch="docs/status-notices",
-        issue="Some status notices are out of date",
+        issue="📚 Status notices in `docs/` do not match their pages",
         subject="docs(status): {} bring the status notices up to date",
         emoji="🚥🪧📢⏳🕰📅🔔🚩🏁📆🧭",
         none="No page under docs/ needs a notice of where it stands.",
         fine="The status notices match the pages",
         stale="Some pages under `docs/` changed where they stand, and do not show it yet.",
+        why="A page's `status:` changed, or a report's `verified:` date passed three months, and "
+        "GitHub does not show either.",
+        cost="A reader may follow a page that is a draft, retired or long unchecked, and not know "
+        "it, or be warned off one that holds again.",
         bullet="`docs(status)`: writes the notice under the title again in",
         left="the rest of each page. To drop a notice, change the metadata it comes from.",
         passed="each notice matches the metadata of its page",
@@ -875,6 +896,19 @@ JOBS = {
     ),
 }
 BOT = "github-actions[bot]"
+# The label the Documentation Report form sets, and its fields an issue here answers, by their
+# headings. The rest ask what only a person can answer.
+REPORT_LABEL = "type: documentation"
+WHERE = "📍 Where Is It?"
+VERSION = "🔖 Which Version Of The Docs?"
+KIND = "🏷️ What's Wrong With It?"
+PROBLEM = "📝 What's The Problem?"
+COST = "⏳ What Did It Cost You?"
+FIX = "✏️ What Should It Say?"
+MORE = "💬 Anything Else?"
+GUIDE = "https://github.com/tannergolden/.github/blob/HEAD/docs/operations/Documentation-Upkeep.md"
+# How much of a change an issue shows. GitHub takes 65,536 characters of text in one.
+SHOWN = 20_000
 BOT_EMAIL = "41898282+github-actions[bot]@users.noreply.github.com"
 
 
@@ -901,6 +935,39 @@ def listed(paths):
     if len(paths) > 10:
         lines.append(f"- …and {len(paths) - 10} more")
     return "\n".join(lines)
+
+
+def report(answers):
+    """An issue's text as the Documentation Report form lays it out: ANSWERS by their headings,
+    without those left empty."""
+    return "\n\n".join(f"### {field}\n\n{said}" for field, said in answers.items() if said) + "\n"
+
+
+def changes(fresh):
+    """How many lines each file of FRESH gains and loses, by its path, and the lines themselves, up
+    to SHOWN characters of them."""
+    counts, shown, size, more = {}, [], 0, 0
+    for path, text in fresh.items():
+        file = pathlib.Path(path)
+        old = file.read_bytes().decode("utf-8").splitlines() if file.is_file() else []
+        lines = list(difflib.unified_diff(old, text.splitlines(), path, path, lineterm="", n=1))
+        counts[path] = tuple(sum(line[0] == sign for line in lines[2:]) for sign in "+-")
+        size += sum(len(line) + 1 for line in lines)
+        if size > SHOWN:
+            more += 1
+        else:
+            shown += lines
+    fence = "`" * (max((len(r) for r in re.findall(r"`+", "\n".join(shown))), default=0) + 3)
+    said = [f"{fence}diff", *shown, fence] if shown else []
+    if more:
+        files = "The one file" if more == 1 else f"The {more} files"
+        said += ["", f"{files} left out here would make this too long. The branch holds them all."]
+    return counts, "\n".join(said)
+
+
+def folded(title, text):
+    """TEXT behind a line that says TITLE, for a reader to open."""
+    return f"<details>\n<summary>{title}</summary>\n\n{text}\n\n</details>"
 
 
 def summary(job, icon, outcome, lead, index=None):
@@ -1067,22 +1134,61 @@ class Offer:
         base = urllib.parse.quote(self.default, safe="/")
         return f"{self.server}/{self.repo}/compare/{base}...{self.job.branch}?{query}"
 
+    def source(self, path, line=None):
+        """A link to the file PATH as the run read it, at LINE."""
+        at = f"{self.server}/{self.repo}/blob/{self.base}/{urllib.parse.quote(path)}"
+        return f"[{code(path)}]({at}{f'?plain=1#L{line}' if line else ''})"
+
+    def read(self):
+        """What the run read, on which day, with a link to it."""
+        day, run = today(), os.environ.get("GITHUB_RUN_ID", "")
+        at = f"[`{self.base[:12]}`]({self.server}/{self.repo}/commit/{self.base})"
+        by = f", in [this run]({self.server}/{self.repo}/actions/runs/{run})" if run else ""
+        return f"{code(self.default)} at {at}, read on {day.day} {day:%B %Y}{by}."
+
     def said(self, index, url):
         """The issue's text."""
-        parts = [
-            f"{self.job.stale} The Documentation Upkeep workflow wrote it again on the branch "
-            f"`{self.job.branch}`.",
-            f"**[Open the pull request]({url})**, then select **Create pull request**. Its title "
-            "and description are filled in, its checks start at once, and its merge closes this "
-            "issue.",
-            f"It writes these again:\n\n{listed(list(index.fresh))}",
+        counts, lines = changes(index.fresh)
+        rows = [
+            f"| {self.source(path)} | {gains} | {losses} |"
+            for path, (gains, losses) in list(counts.items())[:50]
+        ]
+        if len(counts) > 50:
+            rows.append(f"| …and {len(counts) - 50} more | | |")
+        gains, losses = (sum(n) for n in zip(*counts.values(), strict=True))
+        files = "1 file" if len(counts) == 1 else f"{len(counts)} files"
+        more = [
+            f"- **Left alone:** {self.job.left}",
+            "- **If nobody opens the pull request:** the next run that does this work writes the "
+            "change again from the latest commit, or closes this issue if nothing is out of date.",
+            f"- **How it works:** [Documentation Upkeep]({GUIDE}) covers each job and warning.",
         ]
         if index.silent:
-            parts.append(
-                "These pages have no `description:`, so their rows say nothing:\n\n"
-                + listed(index.silent)
-            )
-        return "\n\n".join(parts) + "\n"
+            more += [
+                "",
+                "These pages have no `description:`, so their rows say nothing. Add one to each:",
+                "",
+                listed(index.silent),
+            ]
+        return report(
+            {
+                WHERE: "| File | Lines added | Lines removed |\n| :-- | --: | --: |\n"
+                + "\n".join(rows),
+                VERSION: self.read(),
+                KIND: "It's out of date",
+                PROBLEM: f"{self.job.stale} It takes {gains} added and {losses} removed lines in "
+                f"{files} to put right.\n\n{self.job.why}",
+                COST: self.job.cost,
+                FIX: "The Documentation Upkeep workflow has written the change already, on the "
+                f"branch `{self.job.branch}`:\n\n"
+                f"1. **[Open the pull request]({url})**, then select **Create pull request**. Its "
+                "title and description are filled in, and its checks start at once.\n"
+                f"2. **Look it over.** The checks cannot tell {self.job.doubt}\n"
+                "3. **Merge it** once its checks pass. The merge closes this issue.\n\n"
+                + folded("Each line that changes", lines),
+                MORE: "\n".join(more),
+            }
+        )
 
     def settle(self, index):
         """With the index up to date, closes the issue and removes a branch nobody needs."""
@@ -1142,9 +1248,14 @@ class Offer:
             return
         issue = self.issue()
         if not issue:
-            # The link names the issue, so the issue comes first and its text right after.
+            # The link names the issue, so the issue comes first and its text right after. GitHub
+            # makes a label it is given and lacks, so a label that is missing here is left off.
+            label = urllib.parse.quote(REPORT_LABEL, safe="")
+            labels = [REPORT_LABEL] if api(f"{self.path}/labels/{label}", missing={}) else []
             issue = api(
-                f"{self.path}/issues", "POST", {"title": self.job.issue, "body": "Being written."}
+                f"{self.path}/issues",
+                "POST",
+                {"title": self.job.issue, "body": "Being written.", "labels": labels},
             )
         number = issue["number"]
         body = self.said(index, self.compare(index.fresh, sha, title, number))

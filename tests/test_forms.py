@@ -88,6 +88,33 @@ def read(path):
     return value
 
 
+def misfiled(form, body):
+    """What sets BODY, the text of an issue a workflow opens, apart from one a person opens with
+    FORM, a file of ISSUE_TEMPLATE: a heading the form has no field for or has elsewhere, a
+    required question or an answer that is missing, or an option a dropdown does not offer. Ticking
+    a box is a promise a person makes, so no box counts as missing."""
+    asked = {
+        element["attributes"]["label"]: element
+        for element in read(ISSUE_FORMS / form)["body"]
+        if element["type"] not in ("markdown", "checkboxes")
+    }
+    start, *parts = re.split(r"^### (.+)$", body, flags=re.M)
+    said = {field: answer.strip() for field, answer in zip(parts[::2], parts[1::2], strict=True)}
+    found = [f"text above the first heading: {start.strip()}"] if start.strip() else []
+    found += [f"{field}: not a field of the form" for field in said if field not in asked]
+    if not found and list(said) != [field for field in asked if field in said]:
+        found.append("the fields are out of order")
+    for field, element in asked.items():
+        if (element.get("validations") or {}).get("required") and field not in said:
+            found.append(f"{field}: required, and missing")
+        if field in said and not said[field]:
+            found.append(f"{field}: no answer")
+        options = element["attributes"].get("options")
+        if options and field in said and said[field] not in options:
+            found.append(f"{field}: {said[field]} is not an option")
+    return found
+
+
 def form_files():
     """Each form's path and the syntax its kind takes: every issue form but config.yml, every
     discussion category form, and the vulnerability report form."""
@@ -296,6 +323,21 @@ class Forms(unittest.TestCase):
             if path.parent == ISSUE_FORMS
         ]
         self.assertCountEqual(listed, expected)
+
+
+class WorkflowIssues(unittest.TestCase):
+    def test_each_workflow_that_opens_an_issue_has_its_form_on_the_page(self):
+        """Its own tests hold its text against the form, with misfiled(), so a workflow that starts
+        to open issues fails here until it has both."""
+        opens = re.compile(r'"POST",\s*f"[^"]*/issues"|f"[^"]*/issues",\s*"POST"|\bissue create\b')
+        found = {
+            path.stem
+            for folder in (ROOT / ".github" / "workflows", ROOT / ".github" / "scripts")
+            for path in folder.iterdir()
+            if path.suffix in (".yml", ".py") and opens.search(path.read_text("utf-8"))
+        }
+        [(_, rows)] = tables(["Workflow", "Opens an issue when", "Form", "Labels it sets"])
+        self.assertEqual(found, {Path(target(row[0])).stem.lower() for row in rows})
 
 
 @needs_yq
