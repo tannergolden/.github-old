@@ -541,7 +541,7 @@ class SeeAlso(Docs):
         return {path: (self.root / path).read_bytes().decode("utf-8") for path in files}
 
     UP = f"[Repository home]({HOME}) · [Docs index](README.md)"
-    FIRST = "<!-- picked for 2026, quarter 4: turn 0 -->"
+    FIRST = "<!-- turn 0: a run a person starts moves to the next -->"
 
     def setUp(self):
         super().setUp()
@@ -705,7 +705,7 @@ class SeeAlso(Docs):
             f"{index.PICKED}\n{self.FIRST}\n\n{index.TOLD}\n\n{self.UP}\n\n- [Boats]", text
         )
         self.write({"docs/Boats.md": self.about("stripes")})
-        self.assertEqual(self.on("2027-01-04"), [])
+        self.assertEqual(self.on("2027-01-04", "workflow_dispatch"), [])
         self.assertNotIn(index.TOLD, self.text("docs/Ships.md"))
 
     def test_a_page_a_person_linked_is_not_picked_as_well(self):
@@ -749,20 +749,16 @@ class SeeAlso(Docs):
         self.write(self.crowd(60))
         self.write({f"docs/M{n:02}.md": self.about("harbour") for n in range(near)})
 
-    def test_every_close_page_takes_its_turn_three_months_at_a_time(self):
-        quarters = [
-            (f"{year}-{month:02}-01", f"{year}-{month + 2:02}-{last}")
-            for year in (2027, 2028)
-            for month, last in ((1, 31), (4, 30), (7, 30), (10, 31))
-        ]
+    def test_every_close_page_takes_its_turn_in_a_run_by_hand(self):
         for near, own in ((18, 0), (12, 1), (7, 0), (5, 0), (4, 0), (3, 0)):
             with self.subTest(near=near, own=own):
                 hand = "- [Site](https://example.com): why.\n" * own
                 self.fleet(near, f"\n---\n\n## 🔗 See Also\n\n{hand}" if own else "")
                 room, seen, turns = 4 - own, [], -(-near // (4 - own))
-                for first, last in quarters[: turns + 1]:
-                    seen.append(self.on(first))
-                    self.assertEqual(self.on(last), seen[-1], "a quarter keeps its links")
+                for n in range(turns + 1):
+                    seen.append(self.on("2027-01-05", "workflow_dispatch" if n else "schedule"))
+                    for later in ("2027-01-11", "2027-04-05", "2029-10-01"):
+                        self.assertEqual(self.on(later), seen[-1], "a scheduled run keeps them")
                     self.assertEqual(seen[-1], sorted(seen[-1]), "the closest first")
                     self.assertEqual(len(seen[-1]), min(near, room))
                 self.assertEqual({p for s in seen[:turns] for p in s}, set(self.close(near)))
@@ -776,8 +772,7 @@ class SeeAlso(Docs):
         first = self.on("2027-01-04")
         second = self.on("2027-01-05", "workflow_dispatch")
         self.assertFalse(set(first) & set(second))
-        self.assertEqual(self.on("2027-03-29"), second, "a scheduled run leaves them")
-        third = self.on("2027-04-05")
+        third = self.on("2027-01-05", "workflow_dispatch")
         self.assertEqual({*first, *second, *third}, set(self.close(12)))
 
     def test_a_run_by_hand_with_no_more_to_show_changes_nothing(self):
@@ -785,7 +780,6 @@ class SeeAlso(Docs):
         self.on("2027-01-04")
         before = {p: p.read_bytes() for p in self.root.rglob("*.md")}
         self.on("2027-01-05", "workflow_dispatch")
-        self.on("2027-04-05")
         self.assertEqual({p: p.read_bytes() for p in self.root.rglob("*.md")}, before)
 
     def test_between_turns_only_a_link_that_no_longer_holds_is_replaced(self):
@@ -816,7 +810,7 @@ class SeeAlso(Docs):
         self.on("2027-01-04")
         self.write({"docs/M00.md": self.about("stripes")})
         self.assertEqual(self.on("2027-01-11"), ["M00", "M01"])
-        self.assertEqual(self.on("2027-04-05"), ["M01"])
+        self.assertEqual(self.on("2027-01-12", "workflow_dispatch"), ["M01"])
 
     def test_what_is_in_code_or_a_comment_is_not_read(self):
         body = "\n```markdown\n## 🔗 See Also\n\n[x](Engines.md)\n```\n"
@@ -1496,7 +1490,7 @@ class Offers(Runs):
         for _ in range(2):
             self.go(github, job="related-links", event="workflow_dispatch")
             sha = github.head(job.branch)
-            self.assertIn(": turn 1 -->", github.show(sha, "docs/M0.md"))
+            self.assertIn("<!-- turn 1: ", github.show(sha, "docs/M0.md"))
         self.assertEqual([i["state"] for i in github.issues], ["open"])
         self.go(github, job="related-links")
         self.assertIsNone(github.head(job.branch))

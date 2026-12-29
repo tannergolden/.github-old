@@ -15,8 +15,8 @@ branch:
 
 - Related links fills the See Also section of the root README and each page under docs/, where
   docs/README.md holds the block above: with a line to the repository's home on GitHub and the index
-  above it, and with the pages closest to it. Those change with each quarter of the year, or in a
-  run a person starts. The links a person wrote there stay, and a block below them holds the rest:
+  above it, and with the pages closest to it. Others take their place only in a run a person
+  starts. The links a person wrote there stay, and a block below them holds the rest:
 
       <!-- see also: picked from the pages, so write a link of your own above this block -->
       <!-- end of generated block -->
@@ -214,13 +214,10 @@ def block(base):
 # The line that starts the links picked for a page. The block ends as the index does.
 PICKED = "<!-- see also: picked from the pages, so write a link of your own above this block -->"
 # What a reader is told of them, the same on every page.
-TOLD = (
-    "_Related pages, picked automatically. "
-    "Up to four show at a time, and change every three months._"
-)
-# The line that says when a page's links were picked, and which of its turns they are.
-TURN = "<!-- picked for {}, quarter {}: turn {} -->"
-TURNED = re.compile(r"<!-- picked for (\d+), quarter (\d): turn (\d+) -->")
+TOLD = "_Related pages, picked automatically, up to four at a time._"
+# The line that says which of a page's turns its links are.
+TURN = "<!-- turn {}: a run a person starts moves to the next -->"
+TURNED = re.compile(r"<!-- turn (\d+): .*-->")
 # How many links a See Also section shows. The ones a person wrote count, and always stay.
 LINKS = 4
 # How many characters of a link and what it covers fit on one line of a page on GitHub, on a
@@ -306,7 +303,7 @@ class Page(NamedTuple):
     links: dict  # the files its body links, by how often
     own: list  # the files a person linked under See Also
     shown: list  # the files the block links
-    turn: tuple  # the year, the quarter and the turn they were picked for, or nothing
+    turn: int | None  # which of the page's turns they are, if it has had one
     written: int  # how many links a person wrote there, to anywhere
     offered: bool  # whether other pages may link it
 
@@ -319,7 +316,7 @@ def read_page(page, text):
     hand = "\n".join(without_picks(inside)) if place else ""
     block = inside[inside.index(PICKED) :] if PICKED in inside else [END]
     block = block[: block.index(END)]
-    turn = next((tuple(map(int, m.groups())) for m in map(TURNED.fullmatch, block) if m), ())
+    turn = next((int(m[1]) for m in map(TURNED.fullmatch, block) if m), None)
     shown = list(targets("\n".join(block), {}, page))
     body = "\n".join(lines[:start] + lines[end:])
     weights = collections.Counter()
@@ -370,30 +367,26 @@ def closest(found):
     return order
 
 
-def chosen(page, near, day, by_hand):
+def chosen(page, near, by_hand):
     """The pages to pick, as many as fit beside the links a person wrote, and the turn they are.
 
     The close pages are dealt out in turn, so each turn shows some of the nearest and some of the
-    farther, and each page has its turn before one comes round again. The next turn starts with a
-    quarter of the year, or in a run BY_HAND. Until then the ones shown stay, and others only fill
-    an empty place."""
+    farther, and each page has its turn before one comes round again. The next turn starts only in
+    a run BY_HAND. Until then the ones shown stay, and others only fill an empty place."""
     room = max(0, LINKS - page.written)
     there = [path for _, path in near if path not in page.own]
     near = [path for score, path in near if score >= CLOSE and path in there]
     if not room:
-        return [], ()
+        return [], None
     turns = math.ceil(len(near) / room) or 1
-    quarter = (day.year, (day.month + 2) // 3)
     shown = [path for path in page.shown if path in there]
-    kept, turn = [], page.turn or (*quarter, 0)
-    if page.turn and page.turn[:2] == quarter and not by_hand:
-        kept = shown[:room]
-    elif page.turn:
-        turn = (*quarter, turn[2] + 1)
-    picks = kept or near[turn[2] % turns :: turns]
+    first = page.turn is None
+    turn = 0 if first else page.turn + by_hand
+    kept = [] if first or by_hand else shown[:room]
+    picks = kept or near[turn % turns :: turns]
     # A turn can come out short, so the closest of the rest fill it.
     picks = picks + [path for path in near if path not in picks][: room - len(picks)]
-    if page.turn and set(picks) == set(shown):
+    if not first and set(picks) == set(shown):
         return shown, page.turn  # nothing else to show, so the page stays as it is
     return picks if kept else sorted(picks, key=near.index), turn
 
@@ -500,7 +493,7 @@ def with_picks(text, up, picks, turn):
         before = before[:-1]
     below = below if any(x.strip() for x in below) else []
     told, shown = ([TOLD, ""], [*picks, ""]) if picks else ([], [])
-    when = [TURN.format(*turn)] if picks else []
+    when = [TURN.format(turn)] if picks else []
     block = ["", PICKED, *when, "", *told, *up, *shown, END, ""]
     return "\n".join([*lines[:start], *before, *block, *below, *after])
 
@@ -525,7 +518,7 @@ def related(root):
     # The event that started the run, which is none on a computer.
     fresh, by_hand = {}, os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch"
     for page, near in closest(found).items():
-        picks, turn = chosen(found[page], near, today(), by_hand)
+        picks, turn = chosen(found[page], near, by_hand)
         picks = [item(p, covers(found[p].text), page.parent) for p in picks]
         try:
             text = with_picks(found[page].text, ways_up(page, root, at), picks, turn)
@@ -993,9 +986,9 @@ JOBS = {
         fine="The See Also links match the pages",
         stale="Some See Also links are due to change, or no longer match the pages.",
         why="Each page shows up to four related pages at a time, and the rest take turns. The next "
-        "turn comes with each quarter of the year, or at once in a run a person starts. Between "
-        "turns, a link changes when its page is gone, no longer holds or describes itself in other "
-        "words, and a page added since fills an empty place.",
+        "turn comes only in a run a person starts. Between turns, a link changes when its page is "
+        "gone, no longer holds or describes itself in other words, and a page added since fills an "
+        "empty place.",
         cost="Until then, readers keep seeing the links picked before, so the other related pages "
         "stay harder to find, and a link may lead to a page that is gone.",
         bullet="`docs(see-also)`: picks the related links again in",
