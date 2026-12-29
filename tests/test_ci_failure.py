@@ -6,6 +6,7 @@ import unittest
 
 from fake_api import needs_yq
 from fake_gh import route, run, step
+from test_forms import misfiled
 
 ENV = {
     "REPOSITORY": "owner/repo",
@@ -20,7 +21,7 @@ ENV = {
     "LABEL": "ci: failure",
     "LONG_LIVED": "Experimental, Development, Preview, Release",
 }
-TITLE = "Push is failing on Development"
+TITLE = "🐛 Push is failing on `Development`"
 RUN = "https://github.com/owner/repo/actions/runs/100"
 NEWER = "https://github.com/owner/repo/actions/runs/101"
 
@@ -28,6 +29,7 @@ NEWER = "https://github.com/owner/repo/actions/runs/101"
 def job(check_run, name, conclusion, status="completed"):
     """A job of the run, as the jobs API lists it."""
     return {
+        "id": check_run,
         "name": name,
         "status": status,
         "conclusion": conclusion,
@@ -75,6 +77,8 @@ class CIFailure(unittest.TestCase):
                 route(r"/attempts/1/jobs", [{"jobs": [ITSELF, *jobs]}]),
                 route(r"^repos/owner/repo$", {"has_issues": True}),
                 route(r"/actions/runs/100$", {"id": 100, "workflow_id": 5}),
+                route(r"/runs\?.*&status=success", {"workflow_runs": []}),
+                route(r"/actions/jobs/\d+/logs", status=1, stderr="gh: Not Found (HTTP 404)"),
                 route(
                     r"/actions/workflows/5/runs\?",
                     {"workflow_runs": [{"id": 100, "html_url": RUN}]},
@@ -127,7 +131,9 @@ class CIFailure(unittest.TestCase):
             self.assertEqual(result.code, 0, result.log)
             opened = fields(result, "POST", "repos/owner/repo/issues")
             self.assertEqual(len(opened), 1, result.log)
-            self.assertIn("The jobs that failed:\n\n- `test / Unit tests`\n", opened[0][1])
+            self.assertIn(
+                f"| [`test / Unit tests`]({RUN}/job/8) | Cancelled | Not known |\n", opened[0][1]
+            )
             self.assertIn("#9: opened for this failure.", result.log)
         with self.subTest("an issue open"):
             result = self.track([cancelled, PASSED], issues=[issue(3)])
@@ -328,7 +334,7 @@ class CIFailure(unittest.TestCase):
         backticks than they hold, so a backtick in a name cannot end the span early."""
         failed = job(8, "lint `x` / y", "failure")
         env = {"BRANCH": "dev`x", "LONG_LIVED": "dev`x"}
-        tracked = {"number": 3, "title": "Push is failing on dev`x", "body": "", "user": BOT}
+        tracked = {"number": 3, "title": "🐛 Push is failing on ``dev`x``", "body": "", "user": BOT}
 
         def body(result, path):
             sent = next(c for c in result.calls if any(a.endswith(path) for a in c))
@@ -338,8 +344,8 @@ class CIFailure(unittest.TestCase):
             result = self.track([failed], **env)
             self.assertEqual(result.code, 0, result.log)
             sent = body(result, "repos/owner/repo/issues")
-            self.assertIn("body=Push failed on ``dev`x`` at ", sent)
-            self.assertIn("\n- ``lint `x` / y``\n", sent)
+            self.assertIn("\nPush failed on ``dev`x`` at ", sent)
+            self.assertIn(f"\n| [``lint `x` / y``]({RUN}/job/8) | Failed | Not known |\n", sent)
         with self.subTest("commented"):
             result = self.track([failed], issues=[tracked], **env)
             self.assertIn("\n- ``lint `x` / y``\n", body(result, "issues/3/comments"))
@@ -424,24 +430,149 @@ class CIFailure(unittest.TestCase):
         self.assertEqual(env["LABEL"], "${{ inputs.failure-label }}")
 
     def test_the_issue_opens_with_its_title_body_and_label(self):
-        """The create call sends the title the next run looks for, the body, and the label when it
-        exists, which the next run's search asks for. Without the label, it sends none."""
+        """The create call sends the title the next run looks for, the body, and each label that
+        exists: the one the next run's search asks for, and the Bug Report form's own."""
         failed = job(8, "baseline-checks / Gitleaks", "failure")
-        body = (
-            f"body=Push failed on `Development` at {ENV['SHA']}, in [run 41]({RUN}).\n\n"
-            "The jobs that failed:\n\n- `baseline-checks / Gitleaks`\n\n"
-            "A failed check on a long-lived branch comes before any other work: whoever merged the "
-            "change fixes it or reverts it. This issue closes when the branch passes again.\n"
+        start = (
+            "body=### 🐛 What Happened?\n\n"
+            f"Push failed on `Development` at {ENV['SHA']}, in [run 41]({RUN}).\n\n"
+            "| Job | Result | Step that failed |\n| :-- | :-- | :-- |\n"
+            f"| [`baseline-checks / Gitleaks`]({RUN}/job/8) | Failed | Not known |\n\n### "
         )
+        gone = {"status": 1, "stderr": "gh: Not Found (HTTP 404)"}
+        ours, forms = "labels[]=ci: failure", "labels[]=type: bug"
         cases = {
-            "labeled": ([], [f"title={TITLE}", body, "labels[]=ci: failure"]),
-            "label missing": ([MISSING], [f"title={TITLE}", body]),
+            "both labels": ([], [forms, ours]),
+            "neither label": ([MISSING], []),
+            "only its own": ([route(r"/labels/type", **gone)], [ours]),
+            "only the form's": ([route(r"/labels/ci", **gone)], [forms]),
         }
-        for case, (routes, sent) in cases.items():
+        for case, (routes, labels) in cases.items():
             with self.subTest(case):
                 result = self.track([failed], routes=routes)
                 self.assertEqual(result.code, 0, result.log)
-                self.assertEqual(fields(result, "POST", "repos/owner/repo/issues"), [sent])
+                [[title, body, *sent]] = fields(result, "POST", "repos/owner/repo/issues")
+                self.assertEqual((title, sent), (f"title={TITLE}", labels))
+                self.assertTrue(body.startswith(start), body)
+                self.assertEqual(misfiled("Bug-Report.yml", body.removeprefix("body=")), [])
+
+    def test_the_title_takes_the_form_s_emoji_in_place_of_the_workflow_s_own(self):
+        for workflow, plain in (
+            ("📤 Push", "Push"),
+            ("⚙️ Settings run", "Settings run"),
+            ("Push", "Push"),
+            (".NET build", ".NET build"),
+            ("Écran test", "Écran test"),
+            ("📤", "📤"),
+        ):
+            with self.subTest(workflow):
+                result = self.track([job(8, "x / y", "failure")], WORKFLOW=workflow)
+                self.assertEqual(result.code, 0, result.log)
+                [[title, *_]] = fields(result, "POST", "repos/owner/repo/issues")
+                self.assertEqual(title, f"title=🐛 {plain} is failing on `Development`")
+
+    def opened(self, jobs, routes=(), **env):
+        """The answer under each heading of the issue the step opens, and the issue's whole text."""
+        result = self.track(jobs, routes=routes, **env)
+        self.assertEqual(result.code, 0, result.log)
+        body = fields(result, "POST", "repos/owner/repo/issues")[0][1].removeprefix("body=")
+        self.assertEqual(misfiled("Bug-Report.yml", body), [])
+        parts = re.split(r"^### (.+)$", body, flags=re.M)[1:]
+        return dict(zip(parts[::2], (a.strip() for a in parts[1::2]), strict=True)), body
+
+    def test_the_issue_says_what_failed_where_and_since_when(self):
+        good = "b" * 64
+        head = {"message": "fix(x): `y` | z (#12)\n\nWhy.", "author": {"name": "Ada"}}
+        failed = {
+            **job(8, "baseline-checks / Gitleaks", "failure"),
+            "labels": ["ubuntu-24.04"],
+            "steps": [
+                {"name": "Set up job", "conclusion": "success"},
+                {"name": "Scan | the commits", "conclusion": "failure"},
+            ],
+        }
+        said, _ = self.opened(
+            [failed, PASSED],
+            [
+                route(r"/actions/runs/100$", {"id": 100, "workflow_id": 5, "head_commit": head}),
+                route(
+                    r"/runs\?branch=Development&event=push&status=success",
+                    {"workflow_runs": [{"id": 90, "run_number": 38, "head_sha": good}]},
+                ),
+            ],
+        )
+        what = said["🐛 What Happened?"]
+        self.assertIn("The commit is ``fix(x): `y` | z (#12)``, by `Ada`, from #12.", what)
+        self.assertIn("| Failed | `Scan \\| the commits` |", what)
+        self.assertIn("The run's other jobs", what)
+        self.assertIn("- `content-checks / License check`: `success`", what)
+        repo = "https://github.com/owner/repo"
+        version = said["🔖 Which Version?"]
+        self.assertIn(f"[`{ENV['SHA'][:12]}`]({repo}/commit/{ENV['SHA']})", version)
+        self.assertIn(f"in [run 38]({repo}/actions/runs/90)", version)
+        self.assertIn(f"({repo}/compare/{good}...{ENV['SHA']})", version)
+        self.assertEqual(said["⏪ Did It Work Before?"], "Yes, in an earlier version")
+        self.assertEqual(
+            said["🧰 What Are You Running It On?"], "GitHub Actions, on `ubuntu-24.04`."
+        )
+
+    def test_the_issue_holds_the_end_of_each_failed_step_s_log(self):
+        """From the failed step's output alone, with no times or colors, in a fence no line of it
+        can close, and past the error a later step's own lines stay out."""
+        at = "2026-12-24T17:06:55.8631458Z "
+        log = "".join(
+            f"{at}{line}\n"
+            for line in (
+                "an earlier step",
+                "##[group]Run check",
+                "\x1b[36;1mcheck\x1b[0m",
+                "##[endgroup]",
+                "\x1b[31mline 3 is wrong\x1b[0m",
+                "```",
+                "##[error]Process completed with exit code 1.",
+                "Post job cleanup.",
+            )
+        )
+        failed = job(8, "x / y", "failure")
+        said, _ = self.opened([failed], [route(r"/actions/jobs/8/logs", "\ufeff" + log)])
+        self.assertEqual(
+            said["📜 Any Error Or Log Output?"],
+            "`x / y`:\n\n````text\nline 3 is wrong\n```\n"
+            "Error: Process completed with exit code 1.\n````",
+        )
+        with self.subTest("a long log"):
+            lines = [f"{at}line {n} {'x' * 400}\n" for n in range(90)]
+            long = "".join(lines) + f"{at}##[error]It broke.\n"
+            said, _ = self.opened([failed], [route(r"/actions/jobs/8/logs", long)])
+            shown = said["📜 Any Error Or Log Output?"]
+            self.assertIn("Error: It broke.", shown)
+            self.assertLess(len(shown), 6100)
+
+    def test_a_detail_that_cannot_be_read_leaves_the_issue_to_open_without_it(self):
+        broken = {"status": 1, "stderr": "gh: Bad Gateway (HTTP 502)"}
+        said, _ = self.opened(
+            [job(8, "x / y", "failure")],
+            [route(r"status=success", **broken), route(r"/logs", **broken)],
+        )
+        self.assertEqual(said["⏪ Did It Work Before?"], "I don't know")
+        self.assertIn("GitHub gave no log", said["📜 Any Error Or Log Output?"])
+
+    def test_a_run_with_many_failed_jobs_opens_an_issue_github_takes(self):
+        jobs = [
+            {**job(1000 + n, f"job {n} {'x' * 300}", "failure"), "steps": []} for n in range(120)
+        ]
+        jobs += [job(2000 + n, f"fine {n} {'x' * 300}", "success") for n in range(120)]
+        log = "2026-12-24T17:06:55.1Z " + "y" * 9000 + "\n2026-12-24T17:06:55.1Z ##[error]Broken.\n"
+        said, body = self.opened(jobs, [route(r"/logs", log)])
+        self.assertIn("…and 70 more", said["🐛 What Happened?"])
+        self.assertLess(len(body), 65_536)
+
+    def test_a_form_s_label_that_cannot_be_looked_up_fails_the_job(self):
+        broken = route(r"/labels/type", status=1, stderr="gh: Bad Gateway (HTTP 502)")
+        result = self.track([job(8, "x / y", "failure")], routes=[broken])
+        self.assertEqual(result.code, 1, result.log)
+        self.assertFalse(result.called("POST", "repos/owner/repo/issues"))
+        self.assertIn("labels/type%3A%20bug failed: gh: Bad Gateway", result.log)
 
     def test_two_tracking_issues_get_one_comment_on_a_failure_and_both_close_on_a_pass(self):
         """A failure adds itself to the first issue listed alone. A pass comments on each issue,

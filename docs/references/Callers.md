@@ -218,7 +218,8 @@ It runs on:
 ## 🧪 Integration
 
 Runs this repository's own `lint` and `test` on each pull request and each push to a long-lived
-branch, and tracks a failure on that branch in its own issue, `Integration is failing on <branch>`.
+branch, and tracks a failure on that branch in its own issue,
+``🐛 Integration is failing on `<branch>` ``.
 A pull request skips CI Failure's job, one skipped check that no ruleset requires, and an edit of a
 closed pull request skips `lint` and `test` too. A later event on the same pull request cancels the
 run it supersedes, and each push's run completes.

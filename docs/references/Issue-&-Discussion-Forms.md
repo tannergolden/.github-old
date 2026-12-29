@@ -322,6 +322,30 @@ asks a reporter to name the repository when reporting here for another of the ow
 
 ---
 
+## 🤖 Issues A Workflow Opens
+
+An issue a workflow opens reads like one a person opens with the form that fits it. The workflow
+answers each required question, and any other it can, under the form's own headings:
+
+| Workflow                                                      | Opens an issue when                              | Form                    | Labels it sets                 |
+| :------------------------------------------------------------ | :----------------------------------------------- | :---------------------- | :----------------------------- |
+| [CI Failure](../distribution/CI-Failure.md)                   | A workflow starts to fail on a long-lived branch | 🐛 Bug Report           | `type: bug`, and `ci: failure` |
+| [Documentation Upkeep](../operations/Documentation-Upkeep.md) | A part of the pages it keeps is out of date      | 📚 Documentation Report | `type: documentation`          |
+
+- **Its title names what is wrong and where**, after the form's emoji, such as
+  ``🐛 Push is failing on `Development` ``. The title stays the same from run to run, since the
+  workflow finds its issue by it.
+- **It gives what the run knows, not only the fact.** That is each file or job with a link to it,
+  what went wrong and what it costs, numbered steps to put it right, and the lines or the end of the
+  log to judge by. A long list is cut, and says how many it leaves out.
+- **It leaves out the boxes to tick**, since each one is a promise a person makes.
+- **It sets no `status: needs triage`.** The issue says what to do next, and the workflow closes it
+  once that is done, so there is nothing to sort out first.
+- **It leaves off a label the repository lacks**, as a form does.
+- **A repository's own forms do not change it.** The headings come from the forms here.
+
+---
+
 ## 🔄 Workflows That Read What A Form Sets
 
 | Workflow                                                      | What it reads                                          | What it does with it                                                                                          |
@@ -349,6 +373,9 @@ How triage moves an issue from `status: needs triage` on is set out in
   from its row here; when an issue form's name or labels differ from the table under Issue Forms;
   and when `config.yml` offers a blank issue or other links than
   [The Issue Chooser](#the-issue-chooser) lists.
+- **Change a heading or an option in the workflows that write it too.** The tests of each workflow
+  under [Issues A Workflow Opens](#-issues-a-workflow-opens) hold the issue it writes against its
+  form. They fail when a heading, a required question or a dropdown option no longer matches.
 - **Keep the ids Discussion Posts fills in.** The `FormContract` tests in
   [`test_discussion_posts.py`](../../tests/test_discussion_posts.py) read the real forms. They fail
   when a field or dropdown option the script fills is missing, or a field's label does not lead

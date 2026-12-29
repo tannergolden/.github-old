@@ -17,6 +17,7 @@ from unittest import mock
 
 import fake_gh
 from fake_api import needs_yq
+from test_forms import misfiled
 
 SCRIPT = Path(__file__).resolve().parents[1] / ".github" / "scripts" / "documentation-upkeep.py"
 REPO = "owner/repo"
@@ -871,6 +872,7 @@ class GitHub:
         self.git_dir = Path(folder)
         self.about = {"default_branch": "Development", "has_issues": True, **about}
         self.issues, self.pulls, self.calls, self.fails = [], [], [], {}
+        self.labels = {index.REPORT_LABEL}
         self.git("init", "-q", "--bare", f"--object-format={self.about.pop('ids', 'sha256')}")
         self.base = self.commit(self.tree(files), "docs(x): 📇 start", [], "ada@example.com")
         self.git("update-ref", "refs/heads/Development", self.base)
@@ -930,11 +932,15 @@ class GitHub:
             return [p for p in self.pulls if query["head"] == f"owner:{p['branch']}"]
         if (method, path) == ("GET", "/issues"):
             return [i for i in self.issues if i["user"]["login"] == query["creator"]]
+        if path.startswith("/labels/"):
+            name = urllib.parse.unquote(path.removeprefix("/labels/"))
+            return {"name": name} if name in self.labels else None
         if (method, path) == ("GET", "/commits"):
             titles = self.git("log", "--format=%s", query["sha"]).split("\n")
             return [{"commit": {"message": title}} for title in titles]
         if (method, path) == ("POST", "/issues"):
             number = len(self.issues) + len(self.pulls) + 1
+            assert set(body["labels"]) <= self.labels, "GitHub makes a label it lacks"
             user = {"login": index.BOT}
             self.issues.append({"number": number, "state": "open", "user": user, **body})
             return self.issues[-1]
@@ -1051,7 +1057,9 @@ class Offers(Docs):
         self.write({"docs/README.md": github.show(github.base, "docs/README.md") + "\n"})
 
     def link(self, issue):
-        address = re.search(r"\((https://github.com/\S+)\)", issue["body"])[1]
+        address = re.search(
+            r"\[Open the pull request\]\((https://github.com/\S+)\)", issue["body"]
+        )[1]
         where, _, query = address.partition("?")
         return address, where, dict(urllib.parse.parse_qsl(query))
 
@@ -1084,6 +1092,53 @@ class Offers(Docs):
         self.go(github)
         body = github.git("show", "-s", "--format=%B", github.head()).strip()
         self.assertEqual(body.split("\n")[-1], f"Signed-off-by: {index.BOT} <{index.BOT_EMAIL}>")
+
+    @needs_yq
+    def test_the_issue_reads_as_the_documentation_report_form_and_takes_its_label(self):
+        found = index.Found(["docs/A.md"], {"docs/A.md": "x"}, ["docs/B.md"])
+        for job in index.JOBS.values():
+            with self.subTest(job.name):
+                offer = index.Offer.__new__(index.Offer)
+                offer.job, offer.default, offer.base = job, "Development", "a" * 40
+                offer.server, offer.repo = SERVER, REPO
+                body = offer.said(found, "https://github.com/x")
+                self.assertEqual(misfiled("Documentation-Report.yml", body), [])
+                for words in (job.stale, job.why, job.cost, job.left, job.doubt):
+                    self.assertIn(words, body)
+        for labels in ([index.REPORT_LABEL], []):
+            with self.subTest(labels=labels):
+                github = self.github()
+                github.labels = set(labels)
+                self.go(github)
+                self.assertEqual(github.issues[0]["labels"], labels)
+
+    def test_the_issue_shows_each_file_with_its_link_and_the_lines_that_change(self):
+        github = self.github()
+        with mock.patch.dict(os.environ, {"GITHUB_RUN_ID": "77"}):
+            self.go(github)
+        body = github.issues[0]["body"]
+        self.assertIn(
+            f"| [`docs/README.md`]({SERVER}/{REPO}/blob/{github.base}/docs/README.md) | ", body
+        )
+        self.assertIn("\n```diff\n--- docs/README.md\n+++ docs/README.md\n@@", body)
+        self.assertIn("\n+| [A](A.md)", body)
+        self.assertIn(f"in [this run]({SERVER}/{REPO}/actions/runs/77).", body)
+
+    def test_the_lines_shown_stay_short_enough_for_an_issue_and_inside_their_fence(self):
+        fresh = {"docs/A.md": "````\nx\n````\n"}
+        fresh |= {f"docs/{n}.md": "word " * 1000 for n in range(300)}
+        with mock.patch.object(index, "SHOWN", 12_000):
+            counts, shown = index.changes(fresh)
+        self.assertEqual(len(counts), 301)
+        self.assertEqual(counts["docs/A.md"], (3, 0))
+        self.assertTrue(shown.startswith("```````diff\n--- docs/A.md\n"))
+        self.assertIn("The 298 files left out here", shown)
+        offer = index.Offer.__new__(index.Offer)
+        offer.job, offer.default = index.JOBS["related-links"], "Development"
+        offer.base, offer.server, offer.repo = "a" * 64, SERVER, REPO
+        body = offer.said(index.Found([], fresh, []), "https://github.com/" + "x" * 8000)
+        self.assertIn("…and 251 more", body)
+        self.assertLess(len(body), 65_536)
 
     def test_a_second_run_with_nothing_changed_since_leaves_the_branch(self):
         github = self.github()
@@ -1165,6 +1220,11 @@ class Offers(Docs):
         self.write({"docs/README.md": index.written(self.root).fresh["docs/README.md"]})
         self.go(github)
         self.assertEqual(github.head(), theirs)
+
+    def test_each_issue_has_a_title_of_its_own_that_starts_with_the_form_s_emoji(self):
+        titles = [job.issue for job in index.JOBS.values()]
+        self.assertEqual(len(set(titles)), len(titles))
+        self.assertEqual([t for t in titles if not t.startswith("📚 ")], [])
 
     def test_another_s_issue_or_a_pull_request_with_the_title_is_not_taken_for_its_own(self):
         github = self.github()
