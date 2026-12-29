@@ -386,18 +386,19 @@ jobs:
 ## 🔗 See Also
 
 <!-- see also: picked from the pages, so write a link of your own above this block -->
-<!-- turn 0: a run a person starts moves to the next -->
+<!-- turn 1: a run a person starts moves to the next -->
 
 _Related pages, picked automatically, up to four at a time._
 
 [Repository home](https://github.com/tannergolden/.github) · [Operations index](README.md)
 
-- [Scripts](../references/Scripts.md): Each script in .github/scripts.
-- [Changing A Universal Workflow](../distribution/Changing-A-Universal-Workflow.md): How to change a
-  universal workflow in this repository.
-- [Callers](../references/Callers.md): Each of this repository's callers.
 - [Issue & Discussion Forms](../references/Issue-&-Discussion-Forms.md): Each issue form, discussion
   category form and the vulnerability report...
+- [Scripts](../references/Scripts.md): Each script in .github/scripts.
+- [Labels](../references/Labels.md): Each shared label, with the form, workflow or script that sets,
+  removes or reads it, on...
+- [Changing A Universal Workflow](../distribution/Changing-A-Universal-Workflow.md): How to change a
+  universal workflow in this repository.
 
 <!-- end of generated block -->
 

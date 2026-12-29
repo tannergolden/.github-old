@@ -51,7 +51,7 @@ How a change is checked and released goes in `distribution/`.
 ## 🔗 See Also
 
 <!-- see also: picked from the pages, so write a link of your own above this block -->
-<!-- turn 1: a run a person starts moves to the next -->
+<!-- turn 2: a run a person starts moves to the next -->
 
 _Related pages, picked automatically, up to four at a time._
 
@@ -63,8 +63,8 @@ _Related pages, picked automatically, up to four at a time._
   triage, warns about and...
 - [Repository Settings Workflow](Repository-Settings-Workflow.md): How the Settings workflow brings
   every repository the account owns...
-- [Branch Cleanup](Branch-Cleanup.md): How the Branch Cleanup workflow deletes the branch of a pull
-  request closed...
+- [Issue Status](Issue-Status.md): How the Issue Status workflow keeps each issue's status label
+  true as the pull...
 
 <!-- end of generated block -->
 

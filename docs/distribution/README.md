@@ -55,7 +55,7 @@ What keeps running between changes goes in `operations/`.
 ## 🔗 See Also
 
 <!-- see also: picked from the pages, so write a link of your own above this block -->
-<!-- turn 1: a run a person starts moves to the next -->
+<!-- turn 2: a run a person starts moves to the next -->
 
 _Related pages, picked automatically, up to four at a time._
 
@@ -63,12 +63,12 @@ _Related pages, picked automatically, up to four at a time._
 
 - [Changing A Universal Workflow](Changing-A-Universal-Workflow.md): How to change a universal
   workflow in this repository.
-- [Calling The Workflows](Calling-The-Workflows.md): How another repository on the account calls the
-  universal workflows.
+- [Dependency Review](Dependency-Review.md): What the Dependency Review workflow checks on a pull
+  request, what fails it...
 - [CI Failure](CI-Failure.md): How the CI Failure workflow tracks a workflow failing on a long-lived
   branch in one...
-- [Release](Release.md): What the Release workflow checks on a pushed version tag, the GitHub
-  release it drafts...
+- [Pull Request Triage](Pull-Request-Triage.md): How the Pull Request Triage workflow sizes and
+  labels each pull request and...
 
 <!-- end of generated block -->
 

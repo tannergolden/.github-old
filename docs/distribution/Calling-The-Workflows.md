@@ -404,20 +404,19 @@ settings workflow.
 ## 🔗 See Also
 
 <!-- see also: picked from the pages, so write a link of your own above this block -->
-<!-- turn 1: a run a person starts moves to the next -->
+<!-- turn 2: a run a person starts moves to the next -->
 
 _Related pages, picked automatically, up to four at a time._
 
 [Repository home](https://github.com/tannergolden/.github) · [Distribution index](README.md)
 
-- [Baseline Checks](Baseline-Checks.md): How the Baseline Checks workflow scans for credentials,
-  lints the workflows and...
-- [Content Checks](Content-Checks.md): How the Content Checks workflow runs Prose lint, License
-  check and Merge conflict...
-- [Daily Upkeep](../operations/Daily-Upkeep.md): How the Daily Upkeep workflow hands answered items
-  back to triage, warns about and...
-- [Documentation Upkeep](../operations/Documentation-Upkeep.md): How the Documentation Upkeep
-  workflow keeps the index, the related links...
+- [Versioning & Rollout](Versioning-&-Rollout.md): What a release of this repository holds and what
+  reaches every repository...
+- [Issue Status](../operations/Issue-Status.md): How the Issue Status workflow keeps each issue's
+  status label true as the pull...
+- [Callers](../references/Callers.md): Each of this repository's callers.
+- [Pull Request Triage](Pull-Request-Triage.md): How the Pull Request Triage workflow sizes and
+  labels each pull request and...
 
 <!-- end of generated block -->
 

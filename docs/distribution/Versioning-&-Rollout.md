@@ -270,20 +270,19 @@ In this repository, the rules work as follows:
 ## 🔗 See Also
 
 <!-- see also: picked from the pages, so write a link of your own above this block -->
-<!-- turn 1: a run a person starts moves to the next -->
+<!-- turn 2: a run a person starts moves to the next -->
 
 _Related pages, picked automatically, up to four at a time._
 
 [Repository home](https://github.com/tannergolden/.github) · [Distribution index](README.md)
 
-- [Calling The Workflows](Calling-The-Workflows.md): How another repository on the account calls the
-  universal workflows.
-- [Release](Release.md): What the Release workflow checks on a pushed version tag, the GitHub
-  release it drafts...
-- [Community Health Files](../references/Community-Health-Files.md): Each default file this
-  repository serves to the account's repositories.
-- [Discussion Posts](../operations/Discussion-Posts.md): How the Discussion Posts workflow announces
-  each release, points a question...
+- [Changing A Universal Workflow](Changing-A-Universal-Workflow.md): How to change a universal
+  workflow in this repository.
+- [Pull Request Checks](Pull-Request-Checks.md): How the Pull Request Checks workflow judges each
+  pull request.
+- [Issue Status](../operations/Issue-Status.md): How the Issue Status workflow keeps each issue's
+  status label true as the pull...
+- [Scripts](../references/Scripts.md): Each script in .github/scripts.
 
 <!-- end of generated block -->
 

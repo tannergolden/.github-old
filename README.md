@@ -132,7 +132,7 @@ No license is granted: all rights reserved.
 ## 🔗 See Also
 
 <!-- see also: picked from the pages, so write a link of your own above this block -->
-<!-- turn 0: a run a person starts moves to the next -->
+<!-- turn 1: a run a person starts moves to the next -->
 
 _Related pages, picked automatically, up to four at a time._
 
@@ -140,12 +140,10 @@ _Related pages, picked automatically, up to four at a time._
 
 - [Community Health Files](docs/references/Community-Health-Files.md): Each default file this
   repository serves to the account's repositories.
-- [Versioning & Rollout](docs/distribution/Versioning-&-Rollout.md): What a release of this
-  repository holds and what reaches every repository...
-- [Calling The Workflows](docs/distribution/Calling-The-Workflows.md): How another repository on the
-  account calls the universal workflows.
-- [Issue & Discussion Forms](docs/references/Issue-&-Discussion-Forms.md): Each issue form,
-  discussion category form and the vulnerability report...
+- [Changing A Universal Workflow](docs/distribution/Changing-A-Universal-Workflow.md): How to change
+  a universal workflow in this repository.
+- [Scripts](docs/references/Scripts.md): Each script in .github/scripts.
+- [Callers](docs/references/Callers.md): Each of this repository's callers.
 
 <!-- end of generated block -->
 

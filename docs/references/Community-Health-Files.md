@@ -187,7 +187,7 @@ repository, so each repository that wants one holds its own:
 ## 🔗 See Also
 
 <!-- see also: picked from the pages, so write a link of your own above this block -->
-<!-- turn 1: a run a person starts moves to the next -->
+<!-- turn 2: a run a person starts moves to the next -->
 
 _Related pages, picked automatically, up to four at a time._
 
@@ -195,12 +195,12 @@ _Related pages, picked automatically, up to four at a time._
 
 - [Issue & Discussion Forms](Issue-&-Discussion-Forms.md): Each issue form, discussion category form
   and the vulnerability report...
-- [Versioning & Rollout](../distribution/Versioning-&-Rollout.md): What a release of this repository
-  holds and what reaches every repository...
-- [Release](../distribution/Release.md): What the Release workflow checks on a pushed version tag,
-  the GitHub release it drafts...
-- [Daily Upkeep](../operations/Daily-Upkeep.md): How the Daily Upkeep workflow hands answered items
-  back to triage, warns about and...
+- [Baseline Checks](../distribution/Baseline-Checks.md): How the Baseline Checks workflow scans for
+  credentials, lints the workflows and...
+- [Discussion Posts](../operations/Discussion-Posts.md): How the Discussion Posts workflow announces
+  each release, points a question...
+- [Calling The Workflows](../distribution/Calling-The-Workflows.md): How another repository on the
+  account calls the universal workflows.
 
 <!-- end of generated block -->
 

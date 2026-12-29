@@ -246,20 +246,20 @@ It runs on:
 ## 🔗 See Also
 
 <!-- see also: picked from the pages, so write a link of your own above this block -->
-<!-- turn 1: a run a person starts moves to the next -->
+<!-- turn 2: a run a person starts moves to the next -->
 
 _Related pages, picked automatically, up to four at a time._
 
 [Repository home](https://github.com/tannergolden/.github) · [References index](README.md)
 
-- [CI Failure](../distribution/CI-Failure.md): How the CI Failure workflow tracks a workflow failing
-  on a long-lived branch in one...
-- [Content Checks](../distribution/Content-Checks.md): How the Content Checks workflow runs Prose
-  lint, License check and Merge conflict...
-- [Changing A Universal Workflow](../distribution/Changing-A-Universal-Workflow.md): How to change a
-  universal workflow in this repository.
-- [Pull Request Checks](../distribution/Pull-Request-Checks.md): How the Pull Request Checks
-  workflow judges each pull request.
+- [Baseline Checks](../distribution/Baseline-Checks.md): How the Baseline Checks workflow scans for
+  credentials, lints the workflows and...
+- [Branch Cleanup](../operations/Branch-Cleanup.md): How the Branch Cleanup workflow deletes the
+  branch of a pull request closed...
+- [Release](../distribution/Release.md): What the Release workflow checks on a pushed version tag,
+  the GitHub release it drafts...
+- [Labels](Labels.md): Each shared label, with the form, workflow or script that sets, removes or
+  reads it, on...
 
 <!-- end of generated block -->
 

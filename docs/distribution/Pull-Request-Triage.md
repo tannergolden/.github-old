@@ -456,7 +456,7 @@ jobs:
 ## 🔗 See Also
 
 <!-- see also: picked from the pages, so write a link of your own above this block -->
-<!-- turn 1: a run a person starts moves to the next -->
+<!-- turn 2: a run a person starts moves to the next -->
 
 _Related pages, picked automatically, up to four at a time._
 
@@ -464,12 +464,12 @@ _Related pages, picked automatically, up to four at a time._
 
 - [Labels](../references/Labels.md): Each shared label, with the form, workflow or script that sets,
   removes or reads it, on...
-- [Pull Request Checks](Pull-Request-Checks.md): How the Pull Request Checks workflow judges each
-  pull request.
-- [Discussion Posts](../operations/Discussion-Posts.md): How the Discussion Posts workflow announces
-  each release, points a question...
-- [Repository Settings Workflow](../operations/Repository-Settings-Workflow.md): How the Settings
-  workflow brings every repository the account owns...
+- [Release](Release.md): What the Release workflow checks on a pushed version tag, the GitHub
+  release it drafts...
+- [Calling The Workflows](Calling-The-Workflows.md): How another repository on the account calls the
+  universal workflows.
+- [Versioning & Rollout](Versioning-&-Rollout.md): What a release of this repository holds and what
+  reaches every repository...
 
 <!-- end of generated block -->
 

@@ -124,20 +124,20 @@ How this repository is built, and how its parts fit together. [Technical index](
 ## 🔗 See Also
 
 <!-- see also: picked from the pages, so write a link of your own above this block -->
-<!-- turn 1: a run a person starts moves to the next -->
+<!-- turn 2: a run a person starts moves to the next -->
 
 _Related pages, picked automatically, up to four at a time._
 
 [Repository home](https://github.com/tannergolden/.github)
 
-- [Calling The Workflows](distribution/Calling-The-Workflows.md): How another repository on the
-  account calls the universal workflows.
-- [Documentation Upkeep](operations/Documentation-Upkeep.md): How the Documentation Upkeep workflow
-  keeps the index, the related links...
-- [Community Health Files](references/Community-Health-Files.md): Each default file this repository
-  serves to the account's repositories.
-- [Issue Status](operations/Issue-Status.md): How the Issue Status workflow keeps each issue's
-  status label true as the pull...
+- [Baseline Checks](distribution/Baseline-Checks.md): How the Baseline Checks workflow scans for
+  credentials, lints the workflows and...
+- [Issue & Discussion Forms](references/Issue-&-Discussion-Forms.md): Each issue form, discussion
+  category form and the vulnerability report...
+- [Branch Cleanup](operations/Branch-Cleanup.md): How the Branch Cleanup workflow deletes the branch
+  of a pull request closed...
+- [Release](distribution/Release.md): What the Release workflow checks on a pushed version tag, the
+  GitHub release it drafts...
 
 <!-- end of generated block -->
 
