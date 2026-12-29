@@ -1,7 +1,7 @@
 """Keep the parts of the documentation that follow from the pages in step with them, offer each
 change for review, and name the links to other repositories that lead nowhere.
 
-The Documentation Upkeep workflow runs this once for each of its jobs, on a checkout of the default
+The Weekly Upkeep workflow runs this once for each of its jobs, on a checkout of the default
 branch:
 
 - Documentation index writes the block that a README.md under docs/ holds between these two lines:
@@ -1059,7 +1059,7 @@ PROBLEM = "📝 What's The Problem?"
 COST = "⏳ What Did It Cost You?"
 FIX = "✏️ What Should It Say?"
 MORE = "💬 Anything Else?"
-GUIDE = "https://github.com/tannergolden/.github/blob/HEAD/docs/operations/Documentation-Upkeep.md"
+GUIDE = "https://github.com/tannergolden/.github/blob/HEAD/docs/operations/Weekly-Upkeep.md"
 # How much of a change an issue shows. GitHub takes 65,536 characters of text in one.
 SHOWN = 20_000
 BOT_EMAIL = "41898282+github-actions[bot]@users.noreply.github.com"
@@ -1167,13 +1167,13 @@ def description(job, paths, sha, base, number):
         [
             "## 📝 Summary",
             "",
-            f"{job.stale} The Documentation Upkeep workflow read every page again. One commit:",
+            f"{job.stale} The Weekly Upkeep workflow read every page again. One commit:",
             "",
             f"- {job.bullet} {names}. Everything else stays as it was. Start here.",
             "",
             f"Left out: {job.left}",
             "",
-            "The Documentation Upkeep workflow wrote this change and this description.",
+            "The Weekly Upkeep workflow wrote this change and this description.",
             "",
             "## 🔗 Linked Work",
             "",
@@ -1349,7 +1349,7 @@ class Offer:
             f"- **Left alone:** {self.job.left}",
             "- **If nobody opens it:** a later run writes the change again, or closes this issue "
             "if nothing is out of date.",
-            f"- **How it works:** [Documentation Upkeep]({GUIDE}) covers each job and warning.",
+            f"- **How it works:** [Weekly Upkeep]({GUIDE}) covers each job and warning.",
         ]
         if index.silent:
             more += [
@@ -1367,7 +1367,7 @@ class Offer:
                 PROBLEM: f"{self.job.stale}\n\n{self.job.why}\n\nIt takes {gains} added and "
                 f"{losses} removed lines in {files} to put right.",
                 COST: self.job.cost,
-                FIX: "The Documentation Upkeep workflow has written the change already, on the "
+                FIX: "The Weekly Upkeep workflow has written the change already, on the "
                 f"branch `{self.job.branch}`:\n\n"
                 f"1. **[Open the pull request]({url})**, then select **Create pull request**. Its "
                 "text is filled in already.\n"
@@ -1489,7 +1489,7 @@ class Offer:
                 MORE: "- **This issue closes by itself** at the next run that finds every link "
                 "leads somewhere.\n- **Until then, each run writes the table again**, so it holds "
                 "what is still to mend.\n"
-                f"- **How it works:** [Documentation Upkeep]({GUIDE}) says which links it follows.",
+                f"- **How it works:** [Weekly Upkeep]({GUIDE}) says which links it follows.",
             }
         )
         if self.has_issues:

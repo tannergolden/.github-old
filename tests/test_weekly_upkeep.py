@@ -20,14 +20,14 @@ import fake_gh
 from fake_api import needs_yq
 from test_forms import misfiled, wrapped
 
-SCRIPT = Path(__file__).resolve().parents[1] / ".github" / "scripts" / "documentation-upkeep.py"
+SCRIPT = Path(__file__).resolve().parents[1] / ".github" / "scripts" / "weekly-upkeep.py"
 REPO = "owner/repo"
 SERVER = "https://github.com"
 HOME = f"{SERVER}/{REPO}"
 
 
 def load():
-    spec = importlib.util.spec_from_file_location("documentation_upkeep", SCRIPT)
+    spec = importlib.util.spec_from_file_location("weekly_upkeep", SCRIPT)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -1681,7 +1681,7 @@ class Workflow(unittest.TestCase):
         self.assertEqual(set(self.STEPS), set(index.JOBS))
         for job, name in self.STEPS.items():
             with self.subTest(job):
-                _, env = fake_gh.step("documentation-upkeep.yml", job, name)
+                _, env = fake_gh.step("weekly-upkeep.yml", job, name)
                 self.assertEqual(set(env), (read - {"GITHUB_STEP_SUMMARY"}) | {"GH_TOKEN"})
                 self.assertEqual(env["JOB"], job)
 
@@ -1689,7 +1689,7 @@ class Workflow(unittest.TestCase):
         for job, about in index.JOBS.items():
             with self.subTest(job):
                 name = "Say why the script did not run"
-                script, _ = fake_gh.step("documentation-upkeep.yml", job, name)
+                script, _ = fake_gh.step("weekly-upkeep.yml", job, name)
                 result = fake_gh.run(script, {})
                 self.assertEqual(result.code, 0, result.log)
                 self.assertTrue(

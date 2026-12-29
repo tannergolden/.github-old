@@ -273,7 +273,7 @@ error annotation on its file, and on its line where the check knows it. The job 
   rule covers text files only, so it leaves alone a file whose attributes unset `text`, as `binary`
   and `-text` do: Git keeps such a file's bytes as they are.
 
-Where `docs/README.md` holds the lines that [Documentation Upkeep][upkeep] writes its index between,
+Where `docs/README.md` holds the lines that [Weekly Upkeep][upkeep] writes its index between,
 it also checks the pages, and fails on:
 
 - A top-level folder, or a folder below `docs/` at any depth, without a `README.md` that says what
@@ -444,7 +444,7 @@ _Related pages, picked automatically, up to four at a time._
 [tokens]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Continuous-Integration-&-Delivery.md#tokens--permissions
 [forks]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Continuous-Integration-&-Delivery.md#pull-requests-from-forks
 [runners]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Continuous-Integration-&-Delivery.md#runners-caches--provenance
-[upkeep]: ../operations/Documentation-Upkeep.md
+[upkeep]: ../operations/Weekly-Upkeep.md
 [hygiene]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Repository-Hygiene.md
 [holds]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Repository-Hygiene.md#-what-every-repository-holds
 [readme]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Repository-Hygiene.md#the-readme

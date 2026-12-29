@@ -1,4 +1,4 @@
-name: Documentation Upkeep
+name: Weekly Upkeep
 
 # Keeps what follows from the pages in step with them. Documentation index writes the index in each
 # README under docs/ that holds the block for it, Related links fills the See Also section of the
@@ -9,7 +9,7 @@ name: Documentation Upkeep
 # links to the owner's other repositories that lead nowhere, and changes no file. On a daily
 # schedule the jobs do their work on Mondays, in UTC, and pass at once on other days, so a page that
 # changes often asks for one pull request a week. The related links take turns only in a run a
-# person starts. docs/operations/Documentation-Upkeep.md sets out how the jobs work.
+# person starts. docs/operations/Weekly-Upkeep.md sets out how the jobs work.
 
 on:
   workflow_call: {}
@@ -55,7 +55,7 @@ jobs:
         with:
           repository: ${{ job.workflow_repository }}
           ref: ${{ job.workflow_sha }}
-          path: .documentation-upkeep
+          path: .weekly-upkeep
           sparse-checkout: .github/scripts
           persist-credentials: false
 
@@ -68,7 +68,7 @@ jobs:
           REPOSITORY: ${{ github.repository }}
           SERVER_URL: ${{ github.server_url }}
           BASE_SHA: ${{ steps.pages.outputs.commit }}
-        run: python3 -I .documentation-upkeep/.github/scripts/documentation-upkeep.py
+        run: python3 -I .weekly-upkeep/.github/scripts/weekly-upkeep.py
 
       - name: Say why the script did not run
         if: ${{ !cancelled() && (steps.pages.outcome == 'failure' || steps.source.outcome == 'failure' || steps.checkout.outcome == 'failure') }}
@@ -119,7 +119,7 @@ jobs:
         with:
           repository: ${{ job.workflow_repository }}
           ref: ${{ job.workflow_sha }}
-          path: .documentation-upkeep
+          path: .weekly-upkeep
           sparse-checkout: .github/scripts
           persist-credentials: false
 
@@ -132,7 +132,7 @@ jobs:
           REPOSITORY: ${{ github.repository }}
           SERVER_URL: ${{ github.server_url }}
           BASE_SHA: ${{ steps.pages.outputs.commit }}
-        run: python3 -I .documentation-upkeep/.github/scripts/documentation-upkeep.py
+        run: python3 -I .weekly-upkeep/.github/scripts/weekly-upkeep.py
 
       - name: Say why the script did not run
         if: ${{ !cancelled() && (steps.pages.outcome == 'failure' || steps.source.outcome == 'failure' || steps.checkout.outcome == 'failure') }}
@@ -183,7 +183,7 @@ jobs:
         with:
           repository: ${{ job.workflow_repository }}
           ref: ${{ job.workflow_sha }}
-          path: .documentation-upkeep
+          path: .weekly-upkeep
           sparse-checkout: .github/scripts
           persist-credentials: false
 
@@ -196,7 +196,7 @@ jobs:
           REPOSITORY: ${{ github.repository }}
           SERVER_URL: ${{ github.server_url }}
           BASE_SHA: ${{ steps.pages.outputs.commit }}
-        run: python3 -I .documentation-upkeep/.github/scripts/documentation-upkeep.py
+        run: python3 -I .weekly-upkeep/.github/scripts/weekly-upkeep.py
 
       - name: Say why the script did not run
         if: ${{ !cancelled() && (steps.pages.outcome == 'failure' || steps.source.outcome == 'failure' || steps.checkout.outcome == 'failure') }}
@@ -247,7 +247,7 @@ jobs:
         with:
           repository: ${{ job.workflow_repository }}
           ref: ${{ job.workflow_sha }}
-          path: .documentation-upkeep
+          path: .weekly-upkeep
           sparse-checkout: .github/scripts
           persist-credentials: false
 
@@ -260,7 +260,7 @@ jobs:
           REPOSITORY: ${{ github.repository }}
           SERVER_URL: ${{ github.server_url }}
           BASE_SHA: ${{ steps.pages.outputs.commit }}
-        run: python3 -I .documentation-upkeep/.github/scripts/documentation-upkeep.py
+        run: python3 -I .weekly-upkeep/.github/scripts/weekly-upkeep.py
 
       - name: Say why the script did not run
         if: ${{ !cancelled() && (steps.pages.outcome == 'failure' || steps.source.outcome == 'failure' || steps.checkout.outcome == 'failure') }}
@@ -310,7 +310,7 @@ jobs:
         with:
           repository: ${{ job.workflow_repository }}
           ref: ${{ job.workflow_sha }}
-          path: .documentation-upkeep
+          path: .weekly-upkeep
           sparse-checkout: .github/scripts
           persist-credentials: false
 
@@ -323,7 +323,7 @@ jobs:
           REPOSITORY: ${{ github.repository }}
           SERVER_URL: ${{ github.server_url }}
           BASE_SHA: ${{ steps.pages.outputs.commit }}
-        run: python3 -I .documentation-upkeep/.github/scripts/documentation-upkeep.py
+        run: python3 -I .weekly-upkeep/.github/scripts/weekly-upkeep.py
 
       - name: Say why the script did not run
         if: ${{ !cancelled() && (steps.pages.outcome == 'failure' || steps.source.outcome == 'failure' || steps.checkout.outcome == 'failure') }}
