@@ -8,9 +8,8 @@ name: Documentation Upkeep
 # in. A person opens it, so its checks run at once. Repository links keeps one issue that lists the
 # links to the owner's other repositories that lead nowhere, and changes no file. On a daily
 # schedule the jobs do their work on Mondays, in UTC, and pass at once on other days, so a page that
-# changes often asks for one pull request a week. The related links change with each quarter of the
-# year, or in a run a person starts. docs/operations/Documentation-Upkeep.md sets out how the jobs
-# work.
+# changes often asks for one pull request a week. The related links take turns only in a run a
+# person starts. docs/operations/Documentation-Upkeep.md sets out how the jobs work.
 
 on:
   workflow_call: {}

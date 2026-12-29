@@ -334,9 +334,9 @@ In 🔀 Pull Request, add `if: github.event.pull_request.state == 'open'`, so it
 ## 🔗 See Also
 
 <!-- see also: picked from the pages, so write a link of your own above this block -->
-<!-- picked for 2026, quarter 4: turn 0 -->
+<!-- turn 0: a run a person starts moves to the next -->
 
-_Related pages, picked automatically. Up to four show at a time, and change every three months._
+_Related pages, picked automatically, up to four at a time._
 
 [Repository home](https://github.com/tannergolden/.github) · [Distribution index](README.md)
 

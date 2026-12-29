@@ -30,7 +30,7 @@ It holds five jobs, and each runs
 
 - **Documentation index** writes the index of `docs/` from what each page says of itself.
 - **Related links** fills the See Also section of each page with the pages closest to it, and
-  changes them every three months.
+  shows others when you run it by hand.
 - **License section** says in the root `README.md` what the repository's license allows.
 - **Status notices** warns under a page's title when the page is a draft, old or no longer holds.
 - **Repository links** lists the links to the owner's repositories that lead nowhere.
@@ -97,12 +97,12 @@ Below it the job picks the pages closest to this one. A `README.md` gets them to
 index lists the same pages, but is never picked itself:
 
 - **A section shows up to four of them**, each with what its page covers.
-- **A line under the heading** tells the reader that they are picked and change, the same on each
-  page.
+- **A line under the heading** tells the reader that they are picked, the same on each page.
 - **Each link fits on one line** on a computer's screen. A longer description is cut at a whole word
   and ends in three dots.
-- **Every page that is close enough takes its turn** in them, three months at a time, however many
-  there are, so a reader who comes back finds others. Each turn mixes the closest with farther ones.
+- **Every page that is close enough takes its turn** in them, however many there are. Each turn
+  mixes the closest with farther ones, and only [a run by hand](#-running-it-by-hand) moves on to the
+  next.
 - **The closest page comes first.** Links between two pages count most, in either direction. Then
   come the words that both hold in their names, `keywords:`, descriptions and headings, where a rare
   word counts for more.
@@ -129,22 +129,22 @@ Leave the section to the job, so its links stay current.
 
 ## 🔄 When The Links Change
 
-Under its first line, each block says in which quarter of the year its links were picked, and which
-of the page's turns they are. GitHub does not show the line:
+Under its first line, each block says which of the page's turns its links are. GitHub does not show
+the line:
 
 ```markdown
-<!-- picked for 2027, quarter 1: turn 3 -->
+<!-- turn 3: a run a person starts moves to the next -->
 ```
 
-The job reads that line to tell whether the links are due:
+A scheduled run never moves to the next turn. It only keeps the links that show true:
 
 | When                                                             | What happens to a page's links                                       |
 | :--------------------------------------------------------------- | :------------------------------------------------------------------- |
-| A quarter starts, in January, April, July or October             | The next turn shows, from the quarter's first Monday run             |
-| A person [starts the caller by hand](#-running-it-by-hand)       | The next turn shows at once. The quarter after it moves on as usual  |
-| Any other run in the same quarter                                | They stay. A page added since fills a place that was empty           |
+| A person [starts the caller by hand](#-running-it-by-hand)       | The next turn shows, on every page that has more to show             |
+| Any other run                                                    | They stay. A page added since fills a place that was empty           |
 | A linked page is deleted, renamed or marked as one not to follow | The closest page not shown yet takes its place in the next run       |
 | A linked page's `description:` changes                           | The words beside the link follow in the next run, and the link stays |
+| A linked page changes so much that it is no longer close         | The link stays until the next turn                                   |
 | No more pages are close enough than fit                          | They stay in every turn, until a page is added or changed            |
 
 A page with twelve related pages shows them all in three turns, while none of them changes, and then
@@ -155,8 +155,8 @@ request merges.
 
 ## 🚀 Running It By Hand
 
-Start it to change the related links before their quarter is over, to have an index or a License
-section now, or after a run that failed:
+Start it to move the related links on to their next turn, to have an index or a License section
+now, or after a run that failed:
 
 1. **Start the caller.** Open the **Actions** tab, select **⏰ Schedule**, then **Run workflow** on
    the default branch. The caller's other sweeps run too, and act only on what is due.
@@ -164,8 +164,8 @@ section now, or after a run that failed:
    [The Jobs](#-the-jobs). Follow its link, then select **Create pull request**.
 3. **Merge it** once its checks pass and the pages read well. The issue closes with it.
 
-- **Open the pull request for the links before the next Monday.** The scheduled run finds no turn
-  due, so it takes back an offer nobody opened. Start the caller again to have it back.
+- **Open the pull request for the links before the next Monday.** The scheduled run moves no
+  turn on, so it takes back an offer nobody opened. Start the caller again to have it back.
 - **A second run before the merge changes nothing more.** Turns count from the default branch, so it
   offers the same links, or leaves an open pull request as it is.
 - **On a computer**, the script writes the index and any links that are due straight to your files,
@@ -387,9 +387,9 @@ jobs:
 ## 🔗 See Also
 
 <!-- see also: picked from the pages, so write a link of your own above this block -->
-<!-- picked for 2026, quarter 4: turn 0 -->
+<!-- turn 0: a run a person starts moves to the next -->
 
-_Related pages, picked automatically. Up to four show at a time, and change every three months._
+_Related pages, picked automatically, up to four at a time._
 
 [Repository home](https://github.com/tannergolden/.github) · [Operations index](README.md)
 
