@@ -865,8 +865,7 @@ class Repositories:
             return why
         if not self.ask(f"{repo}/branches/{ref}"):  # a tag or a commit never gets it
             return why
-        waits = code(urllib.parse.unquote(ref))
-        return f"it is on {code(first)}, and waits for the promotion that brings it to {waits}"
+        return f"it waits for its promotion to {code(urllib.parse.unquote(ref))}"
 
     def lost(self, address):
         """Why ADDRESS leads nowhere where it stands, or an empty string."""
@@ -905,7 +904,7 @@ class Repositories:
             return ""
         close = difflib.get_close_matches(wanted, sorted(there), 1)
         hint = f"; the closest is {code('#' + close[0])}" if close else ""
-        return f"the page is there, but not that heading{hint}"
+        return f"the page has no such heading{hint}"
 
 
 def followed(root):
@@ -965,10 +964,10 @@ JOBS = {
         none="No README under docs/ holds the lines the index goes between.",
         fine="The index matches the pages",
         stale="Pages under `docs/` changed, and the documentation index does not show it yet.",
-        why="A page was added, removed or renamed, or its title or its `description:` changed, "
-        "since the index was last written. The index takes each row from its page.",
-        cost="A reader who starts from the index misses a page it does not list, follows a row to "
-        "a page that is gone, or reads a description that no longer holds.",
+        why="A page was added, removed or renamed, or its title or `description:` changed, since "
+        "the last update.",
+        cost="A reader may miss a page, follow a row to one that is gone, or read a description "
+        "that no longer holds.",
         bullet="`docs(index)`: writes the index again in",
         left="the pages themselves. To change a row, change the page it comes from.",
         passed="the index matches the pages",
@@ -985,12 +984,10 @@ JOBS = {
         none="docs/README.md does not hold the lines the index goes between, so no page is linked.",
         fine="The See Also links match the pages",
         stale="Some See Also links are due to change, or no longer match the pages.",
-        why="Each page shows up to four related pages at a time, and the rest take turns. The next "
-        "turn comes only in a run a person starts. Between turns, a link changes when its page is "
-        "gone, no longer holds or describes itself in other words, and a page added since fills an "
-        "empty place.",
-        cost="Until then, readers keep seeing the links picked before, so the other related pages "
-        "stay harder to find, and a link may lead to a page that is gone.",
+        why="A linked page was added, removed or reworded, or a person started a run to move on "
+        "to the next links.",
+        cost="Until then, readers see the links picked before, and one may lead to a page that is "
+        "gone.",
         bullet="`docs(see-also)`: picks the related links again in",
         left="every link a person wrote. To choose one, write it above the picked ones.",
         passed="each link picked leads to a page close to its own",
@@ -1008,9 +1005,8 @@ JOBS = {
         fine="The License section matches the license",
         stale="The license changed, and the License section of `README.md` does not show it yet.",
         why="A license was added, removed or replaced at the root, or the section was edited by "
-        "hand between its two marker lines.",
-        cost="A reader may take from the README that they may do what the license does not allow, "
-        "or may not do what it does.",
+        "hand.",
+        cost="A reader may believe the license allows what it does not, or the other way round.",
         bullet="`docs(license)`: writes the License section again in",
         left="the license itself, and the rest of the README.",
         passed="the section matches the license at the root, as GitHub names it",
@@ -1027,10 +1023,9 @@ JOBS = {
         none="No page under docs/ needs a notice of where it stands.",
         fine="The status notices match the pages",
         stale="Some pages under `docs/` changed where they stand, and do not show it yet.",
-        why="A page's `status:` changed, or a report's `verified:` date passed three months, and "
-        "GitHub does not show either.",
-        cost="A reader may follow a page that is a draft, retired or long unchecked, and not know "
-        "it, or be warned off one that holds again.",
+        why="A page's `status:` changed, or a report's `verified:` date passed three months.",
+        cost="A reader may trust a page that is a draft, retired or long unchecked, or be warned "
+        "off one that holds.",
         bullet="`docs(status)`: writes the notice under the title again in",
         left="the rest of each page. To drop a notice, change the metadata it comes from.",
         passed="each notice matches the metadata of its page",
@@ -1043,12 +1038,11 @@ JOBS = {
         issue="📚 Broken links to other repositories need a new target",
         none="No page links to a repository of this one's owner.",
         fine="Every link to another repository leads somewhere",
-        stale="What each link leads to was moved, renamed or removed, or is not on that branch "
-        "yet. The table says which.",
-        why="Each run follows every link from a page here to a repository of the same owner, down "
-        "to the heading. A page there can change without a run here, so a link breaks unseen.",
-        cost="A reader who follows one meets a page that is not there, or lands at the top of a "
-        "long page with nothing to say which part was meant.",
+        stale="The table says whether each target moved, is gone or waits for a promotion.",
+        why="A page in another repository can change without a run here, so a link to it breaks "
+        "unseen.",
+        cost="A reader meets a page that is not there, or the top of a long one, not the part "
+        "that was meant.",
     ),
 }
 BOT = "github-actions[bot]"
@@ -1353,8 +1347,8 @@ class Offer:
         files = "1 file" if len(counts) == 1 else f"{len(counts)} files"
         more = [
             f"- **Left alone:** {self.job.left}",
-            "- **If nobody opens the pull request:** the next run that does this work writes the "
-            "change again from the latest commit, or closes this issue if nothing is out of date.",
+            "- **If nobody opens it:** a later run writes the change again, or closes this issue "
+            "if nothing is out of date.",
             f"- **How it works:** [Documentation Upkeep]({GUIDE}) covers each job and warning.",
         ]
         if index.silent:
@@ -1370,13 +1364,13 @@ class Offer:
                 + "\n".join(rows),
                 VERSION: self.read(),
                 KIND: "It's out of date",
-                PROBLEM: f"{self.job.stale} It takes {gains} added and {losses} removed lines in "
-                f"{files} to put right.\n\n{self.job.why}",
+                PROBLEM: f"{self.job.stale}\n\n{self.job.why}\n\nIt takes {gains} added and "
+                f"{losses} removed lines in {files} to put right.",
                 COST: self.job.cost,
                 FIX: "The Documentation Upkeep workflow has written the change already, on the "
                 f"branch `{self.job.branch}`:\n\n"
                 f"1. **[Open the pull request]({url})**, then select **Create pull request**. Its "
-                "title and description are filled in, and its checks start at once.\n"
+                "text is filled in already.\n"
                 f"2. **Look it over.** The checks cannot tell {self.job.doubt}\n"
                 "3. **Merge it** once its checks pass. The merge closes this issue.\n\n"
                 + folded("Each line that changes", lines),
@@ -1457,9 +1451,8 @@ class Offer:
     def report(self, found):
         """Keeps the issue that lists what a person has to mend."""
         count = sum(len(links) for links in found.fresh.values())
-        start = f"{self.server}/{self.repo.split('/')[0]}"
         rows = [
-            (f"{self.source(page, line)}, line {line}", code(f"{start}/{link}"), why)
+            (f"{self.source(page, line)}, line {line}", code(link), why)
             for page, links in found.fresh.items()
             for line, link, why in links
         ]
@@ -1470,7 +1463,7 @@ class Offer:
             for at, to, why in rows
         ]
         more = [f"| …and {count - 60} more | | |"] if count > 60 else []
-        head = ["| Page | The link | What is wrong |", "| :-- | :-- | :-- |"]
+        head = ["| Page | Where it leads | What is wrong |", "| :-- | :-- | :-- |"]
         links = "\n".join(head + lines[:60] + more)
         issue = None
         what = f"{count} link{'' if count == 1 else 's'}"
@@ -1485,13 +1478,13 @@ class Offer:
                 COST: self.job.cost,
                 FIX: "Mend each link in the table, in one pull request that says `Closes: #` with "
                 "this issue's number:\n\n"
-                "- **The path is gone:** find where the page went, and point the link there. "
-                "The table names the file where just one other has the same name.\n"
+                "- **The path is gone:** point the link to where the page went, which the table "
+                "names if it can tell.\n"
                 "- **The heading is gone:** open the page, and link the heading that says it now. "
                 "The table names the closest one.\n"
                 "- **The branch, tag or repository is gone:** link the one that took its place.\n"
-                "- **It waits for a promotion:** leave the link. It leads there once that "
-                "promotion merges, and this list drops it.\n"
+                "- **It waits for a promotion:** leave the link. It works once that promotion "
+                "merges.\n"
                 "- **Nothing took its place:** take the link out, and any words that lean on it.",
                 MORE: "- **This issue closes by itself** at the next run that finds every link "
                 "leads somewhere.\n- **Until then, each run writes the table again**, so it holds "
