@@ -303,6 +303,8 @@ request that adds the callers, or before it:
   - `.gitattributes`, whose first rule is `* text=auto eol=lf`.
   - `.editorconfig`, with `root = true` and the `[*]` settings that section names.
   - `CODEOWNERS`, at the root alone, not in `.github/` or `docs/`.
+  - Where `docs/README.md` keeps a documentation index, a README in each folder that needs one, and
+    each page of `docs/` with its metadata, header and footer.
 - **A license, or the words that grant none.** A licensed repository holds `LICENSE` at its root
   and passes the license's SPDX identifier, such as `MIT`, as `expected-license` to Content Checks.
   One without a license holds no license file, passes `expected-license: none`, and says
