@@ -1205,7 +1205,7 @@ def description(job, paths, sha, base, number):
             "",
             "## ✅ Validation",
             "",
-            f"- Pass on `{sha}`: {job.name}, {job.passed} at `{base[:12]}`",
+            f"- Pass on `{sha[:7]}`: {job.name}, {job.passed} at `{base[:7]}`",
             "",
             f"Not verified: {job.doubt}",
             "",
@@ -1322,7 +1322,7 @@ class Offer:
     def read(self):
         """What the run read, on which day, with a link to it."""
         day, run = today(), os.environ.get("GITHUB_RUN_ID", "")
-        at = f"[`{self.base[:12]}`]({self.server}/{self.repo}/commit/{self.base})"
+        at = f"[`{self.base[:7]}`]({self.server}/{self.repo}/commit/{self.base})"
         by = f", in [this run]({self.server}/{self.repo}/actions/runs/{run})" if run else ""
         return f"{code(self.default)} at {at}, read on {day.day} {day:%B %Y}{by}."
 

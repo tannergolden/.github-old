@@ -1683,7 +1683,7 @@ class Repository(unittest.TestCase):
             (check["outcome"], check["lead"]),
             (
                 "failed",
-                f"It stopped on an error: `RuntimeError: GitHub gave pull request #7 of {sha} "
+                f"It stopped on an error: `RuntimeError: GitHub gave pull request #7 of {sha[:7]} "
                 "with no merge_commit_sha, so the label its change counts by cannot be told.`",
             ),
         )
@@ -2105,7 +2105,7 @@ class Repository(unittest.TestCase):
         self.assertEqual(
             self.check["markdown"],
             "#### ✅ Version check: a minor release after `v1.0.0`\n\n"
-            f"- **Tag:** `v1.1.0`, a release, at [`{commit[:12]}`]"
+            f"- **Tag:** `v1.1.0`, a release, at [`{commit[:7]}`]"
             f"(https://github.com/owner/repo/commit/{commit})\n"
             "- **Signed:** not checked, since `require-signed-tag` is off\n"
             "- **Branch:** on `Release`, where a release must sit\n"
@@ -2871,8 +2871,7 @@ class PreviewSummary(unittest.TestCase):
         summary = self.summary([entry(4, unfetched=True)])
         self.assertTrue(summary.startswith("### ⚠️ Release preview: head not fetched for #4\n"))
         self.assertIn(
-            "- **Proposes:** nothing: its head `cccccccccccc` could not be fetched, so it got no "
-            "note\n",
+            "- **Proposes:** nothing: its head `ccccccc` could not be fetched, so it got no note\n",
             summary,
         )
 

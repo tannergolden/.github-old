@@ -115,7 +115,7 @@ class CIFailureSummary(unittest.TestCase):
             result.summary,
         )
         self.assertIn(
-            f"- **Commit:** [`{SHA[:12]}`](https://github.com/owner/repo/commit/{SHA})",
+            f"- **Commit:** [`{SHA[:7]}`](https://github.com/owner/repo/commit/{SHA})",
             result.summary,
         )
         self.assertIn("#### Jobs (3)", result.summary)
@@ -160,7 +160,7 @@ class CIFailureSummary(unittest.TestCase):
     def test_a_pass_only_on_a_rerun_leaves_the_issue_open_and_says_why(self):
         failure = {
             "body": (
-                f"It failed again at {SHA}, in "
+                f"It failed again at [`{SHA[:7]}`](https://github.com/owner/repo/commit/{SHA}), in "
                 "[this run](https://github.com/owner/repo/actions/runs/1)."
             ),
             "user": TRACKING["user"],

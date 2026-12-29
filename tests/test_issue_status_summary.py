@@ -444,7 +444,7 @@ class IssueStatus(unittest.TestCase):
         self.assertTrue(result.summary.startswith("### ✅ Issue status: 1 issue updated\n"))
         cause = (
             f"closed by {link('pull', 12)}, merged as "
-            f"[`{oid[:12]}`](https://github.com/owner/repo/commit/{oid})"
+            f"[`{oid[:7]}`](https://github.com/owner/repo/commit/{oid})"
         )
         self.assertIn(
             f"{link('issues', 5)} was closed by a change merged here, so the work is done: it "
@@ -473,7 +473,7 @@ class IssueStatus(unittest.TestCase):
                 self.assertIn(
                     f"| {link('issues', 5)} | `{marked}`, `status: needs review` | "
                     f"`status: awaiting release` | closed by {link('pull', 12)}, merged as "
-                    f"[`{oid[:12]}`](https://github.com/owner/repo/commit/{oid}); the work is "
+                    f"[`{oid[:7]}`](https://github.com/owner/repo/commit/{oid}); the work is "
                     f"done, so `{marked}` goes too |",
                     result.summary,
                 )
@@ -484,7 +484,7 @@ class IssueStatus(unittest.TestCase):
         result = self.issue_closed(commit, labels=())
         self.assertIn(
             f"| {link('issues', 5)} | none | `status: awaiting release` | closed by commit "
-            f"[`{oid[:12]}`](https://github.com/owner/repo/commit/{oid}) |",
+            f"[`{oid[:7]}`](https://github.com/owner/repo/commit/{oid}) |",
             result.summary,
         )
 
@@ -503,7 +503,7 @@ class IssueStatus(unittest.TestCase):
         )
         self.assertIn(
             f"- **Issue:** {link('issues', 5)}, closed by {link('pull', 3, 'other/lib.js')} in "
-            f"other/lib\\.js, merged as [`{oid[:12]}`](https://github.com/other/lib.js/commit/{oid})",
+            f"other/lib\\.js, merged as [`{oid[:7]}`](https://github.com/other/lib.js/commit/{oid})",
             result.summary,
         )
 
@@ -645,7 +645,7 @@ class IssueStatus(unittest.TestCase):
         self.assertIn("- **Shipped in it:** 1 of them, by their closing commit", result.summary)
         self.assertIn(
             f"| {link('issues', 5)} | `status: awaiting release` | none | `v1.0.0` holds "
-            f"[`{oid[:12]}`](https://github.com/owner/repo/commit/{oid}) |",
+            f"[`{oid[:7]}`](https://github.com/owner/repo/commit/{oid}) |",
             result.summary,
         )
 

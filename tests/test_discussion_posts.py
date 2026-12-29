@@ -3094,13 +3094,13 @@ class RunSummary(unittest.TestCase):
             (
                 REPO,
                 {"SCRIPT_REPOSITORY": REPO, "SCRIPT_SHA": sha},
-                f"`announcements` from `{REPO}` at the workflow's commit `5cea41f55cea`",
+                f"`announcements` from `{REPO}` at the workflow's commit `5cea41f`",
             ),
             (owner, {}, f"`announcements` from `{owner}` on its default branch"),
             (
                 owner,
                 {"SCRIPT_REPOSITORY": owner, "SCRIPT_SHA": sha},
-                f"`announcements` from `{owner}` at the workflow's commit `5cea41f55cea`",
+                f"`announcements` from `{owner}` at the workflow's commit `5cea41f`",
             ),
         ]
         for repository, env, fact in cases:
@@ -3951,7 +3951,7 @@ class RunStart(unittest.TestCase):
         self.assertEqual(
             result.summary,
             "### ❌ Discussion posts: could not finish\n\n"
-            "Checking out the script from `tannergolden/standards` at `0abc0abc0abc` failed, so "
+            "Checking out the script from `tannergolden/standards` at `0abc0ab` failed, so "
             "nothing was posted or closed. The checkout step's log says why.\n",
         )
 

@@ -174,8 +174,8 @@ section by its heading's words:
   in [Pull Request Checks](../distribution/Pull-Request-Checks.md). A sentence says the checks run
   on the pull request and its checks list shows each result. A list then gives a line to each check
   on the head commit, all but its own, such as
-  ``- Pending on `1a2b3c4d5e6f`: `lint`, its checks list shows the result``: `Pending`, since
-  results change after it writes, on the head commit's first 12 characters, then the check's name
+  ``- Pending on `1a2b3c4`: `lint`, its checks list shows the result``: `Pending`, since
+  results change after it writes, on the head commit's first 7 characters, then the check's name
   as code. It writes each line in the form Conventional commits reads, and its tests run what it
   writes through that check. A sentence names the bot's release notes, changelog or commits
   where its notes hold them, and a `Not verified:` line, kept on one line, ends it with what those

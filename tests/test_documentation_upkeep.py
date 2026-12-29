@@ -1139,7 +1139,7 @@ class Offers(Runs):
                     where, f"{SERVER}/{REPO}/compare/Development...docs/documentation-index"
                 )
                 self.assertEqual(query["title"], github.git("show", "-s", "--format=%s", sha))
-                self.assertIn(f"Pass on `{sha}`", query["body"])
+                self.assertIn(f"Pass on `{sha[:7]}`", query["body"])
                 self.assertIn(f"Closes: #{issue['number']}", query["body"])
                 self.assertIn("out of date", summary)
                 self.assertEqual(github.git("fsck", "--strict"), "")
@@ -1292,7 +1292,7 @@ class Offers(Runs):
         self.assertNotEqual(github.head(), first)
         self.assertEqual(github.git("rev-parse", f"{github.head()}^"), github.base)
         self.assertIn("| [C](C.md)", github.show(github.head(), "docs/README.md"))
-        self.assertIn(github.head(), self.link(github.issues[0])[2]["body"])
+        self.assertIn(github.head()[:7], self.link(github.issues[0])[2]["body"])
 
     def test_a_commit_that_leaves_every_file_as_it_was_still_moves_the_branch_onto_it(self):
         github = self.github()
@@ -1474,7 +1474,7 @@ class Offers(Runs):
                 issue = next(i for i in github.issues if i["title"] == about.issue)
                 _, where, query = self.link(issue)
                 self.assertTrue(where.endswith(f"Development...{about.branch}"))
-                self.assertIn(f"Pass on `{sha}`: {about.name}, ", query["body"])
+                self.assertIn(f"Pass on `{sha[:7]}`: {about.name}, ", query["body"])
                 self.assertIn(about.bullet, query["body"])
                 for emoji in about.emoji:
                     self.assertLessEqual(len(about.subject.format(emoji)), 65)

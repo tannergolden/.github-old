@@ -1120,7 +1120,7 @@ jobs:
           if pull:
               at = f"the merge commit of [#{pull[1]}]({server}/{repo}/pull/{pull[1]})"
           elif re.fullmatch(r"[0-9a-f]{40,64}", ref):
-              at = f"[`{ref[:12]}`]({server}/{repo}/commit/{ref})"
+              at = f"[`{ref[:7]}`]({server}/{repo}/commit/{ref})"
           else:
               at = code(ref)
           if result == "ok":

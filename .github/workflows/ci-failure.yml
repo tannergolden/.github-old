@@ -59,6 +59,7 @@ jobs:
           server, sha = os.environ["SERVER"], os.environ["SHA"]
           run_url = f"{server}/{repo}/actions/runs/{os.environ['RUN_ID']}"
           run_link = f"[run {os.environ['RUN_NUMBER']}]({run_url})"  # names_this_run() looks for its address
+          at_commit = f"[`{sha[:7]}`]({server}/{repo}/commit/{sha})"  # failed_at_this_commit() looks for it
           ready = "status: ready"  # on the issue while it is open, since nobody has to sort it out
           bot = "github-actions[bot]"  # the account the run's token opens and comments on issues as
           long_lived = {b.strip() for b in os.environ["LONG_LIVED"].split(",") if b.strip()}
@@ -84,7 +85,7 @@ jobs:
               # The branch, commit and attempt it judged, then each other job's result.
               lines = [f"### {icon} CI failure: {outcome}", "", lead, "",
                        f"- **Branch:** {code(branch)}",
-                       f"- **Commit:** [`{sha[:12]}`]({server}/{repo}/commit/{sha})",
+                       f"- **Commit:** {at_commit}",
                        f"- **Run attempt:** {os.environ['RUN_ATTEMPT']}"]
               if jobs:
                   lines += ["", f"#### Jobs ({len(jobs)})", "", "| Job | Result |", "| --- | --- |"]
@@ -214,8 +215,8 @@ jobs:
           def failed_at_this_commit(issue):
               """Whether the issue, or a comment the bot wrote on it, names this commit as one that
               failed, as the issue's body and each later failure's comment do."""
-              return (f"failed on {code(branch)} at {sha}," in (issue.get("body") or "")
-                      or any(f"It failed again at {sha}," in text for text in own_comments(issue)))
+              return (f"failed on {code(branch)} at {at_commit}," in (issue.get("body") or "")
+                      or any(f"It failed again at {at_commit}," in text for text in own_comments(issue)))
 
           def job_link(job):
               """A job by its name, with a link to its log."""
@@ -250,7 +251,7 @@ jobs:
                   rows.append(f"| …and {len(broken) - 50} more | | |")
               commit = this_run.get("head_commit") or {}
               subject = (commit.get("message") or "").split("\n")[0][:200]
-              what = f"{workflow} failed on {code(branch)} at {sha}, in {run_link}."
+              what = f"{workflow} failed on {code(branch)} at {at_commit}, in {run_link}."
               if subject:
                   what += f" The commit is {code(subject)}"
                   author = (commit.get("author") or {}).get("name")
@@ -269,10 +270,10 @@ jobs:
                      f"?branch={urllib.parse.quote(branch, safe='')}&event=push&status=success&per_page=1",
                      check=False)
               passed = [] if r.returncode else json.loads(r.stdout)["workflow_runs"]
-              version = f"Commit [`{sha[:12]}`]({server}/{repo}/commit/{sha})."
+              version = f"Commit {at_commit}."
               if passed:
                   good = passed[0]["head_sha"]
-                  version += (f" It last passed at [`{good[:12]}`]({server}/{repo}/commit/{good}), in "
+                  version += (f" It last passed at [`{good[:7]}`]({server}/{repo}/commit/{good}), in "
                               f"[run {int(passed[0]['run_number'])}]({server}/{repo}/actions/runs/{int(passed[0]['id'])}). "
                               f"[What changed in between]({server}/{repo}/compare/{good}...{sha}).")
               logs = []
@@ -370,7 +371,7 @@ jobs:
                       lead = f"{link} already names this run, so it gets no second comment."
                   else:
                       gh("-X", "POST", f"repos/{repo}/issues/{number}/comments",
-                         "-f", f"body=It failed again at {sha}, in {run_link}:\n\n{names}\n")
+                         "-f", f"body=It failed again at {at_commit}, in {run_link}:\n\n{names}\n")
                       # A run that passed would have closed the issue, so every run since has failed.
                       sort(tracking[0], "Every time", instead_of=("Once",))
                       print(f"#{number}: added this failed run.")
@@ -410,7 +411,7 @@ jobs:
                   kept = []
                   for issue in tracking:
                       gh("-X", "POST", f"repos/{repo}/issues/{issue['number']}/comments",
-                         "-f", f"body={workflow} passes on {code(branch)} at {sha} only on a re-run, attempt {attempt} "
+                         "-f", f"body={workflow} passes on {code(branch)} at {at_commit} only on a re-run, attempt {attempt} "
                                f"of {run_link}. The same commit failed before, so a check may be flaky. "
                                "A re-run never fixes a failed check, so this issue stays open.")
                       sort(issue, "Sometimes", instead_of=("Once", "Every time"))
@@ -423,7 +424,7 @@ jobs:
               closed = []
               for issue in tracking:
                   gh("-X", "POST", f"repos/{repo}/issues/{issue['number']}/comments",
-                     "-f", f"body={workflow} passes again on {code(branch)} at {sha}, in {run_link}.")
+                     "-f", f"body={workflow} passes again on {code(branch)} at {at_commit}, in {run_link}.")
                   gh("-X", "PATCH", f"repos/{repo}/issues/{issue['number']}", "-f", "state=closed", "-f", "state_reason=completed")
                   if any(label["name"] == ready for label in issue.get("labels") or []):
                       gh("-X", "DELETE", f"repos/{repo}/issues/{issue['number']}/labels/{urllib.parse.quote(ready, safe='')}", check=False)

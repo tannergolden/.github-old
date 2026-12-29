@@ -24,6 +24,8 @@ ENV = {
 }
 TITLE = "🐛 Push is failing on `Development`"
 RUN = "https://github.com/owner/repo/actions/runs/100"
+# The commit as each text shows it.
+AT = f"[`{ENV['SHA'][:7]}`](https://github.com/owner/repo/commit/{ENV['SHA']})"
 NEWER = "https://github.com/owner/repo/actions/runs/101"
 
 
@@ -282,7 +284,7 @@ class CIFailure(unittest.TestCase):
             "someone else's comment names it": ("2", other, [someone], False),
         }
         flaky = (
-            f"body=Push passes on `Development` at {ENV['SHA']} only on a re-run, attempt 2 of "
+            f"body=Push passes on `Development` at {AT} only on a re-run, attempt 2 of "
             f"[run 41]({RUN}). The same commit failed before, so a check may be flaky. A re-run "
             "never fixes a failed check, so this issue stays open."
         )
@@ -439,7 +441,7 @@ class CIFailure(unittest.TestCase):
         failed = job(8, "baseline-checks / Gitleaks", "failure")
         start = (
             "body=### 🐛 What Happened?\n\n"
-            f"Push failed on `Development` at {ENV['SHA']}, in [run 41]({RUN}).\n\n"
+            f"Push failed on `Development` at {AT}, in [run 41]({RUN}).\n\n"
             "| Job | Result | Step that failed |\n| :-- | :-- | :-- |\n"
             f"| [`baseline-checks / Gitleaks`]({RUN}/job/8) | Failed | Not known |\n\n### "
         )
@@ -513,7 +515,7 @@ class CIFailure(unittest.TestCase):
         self.assertIn("- `content-checks / License check`: `success`", what)
         repo = "https://github.com/owner/repo"
         version = said["🔖 Which Version?"]
-        self.assertIn(f"[`{ENV['SHA'][:12]}`]({repo}/commit/{ENV['SHA']})", version)
+        self.assertIn(f"[`{ENV['SHA'][:7]}`]({repo}/commit/{ENV['SHA']})", version)
         self.assertIn(f"in [run 38]({repo}/actions/runs/90)", version)
         self.assertIn(f"({repo}/compare/{good}...{ENV['SHA']})", version)
         self.assertEqual(said["⏪ Did It Work Before?"], "Yes, in an earlier version")
@@ -593,7 +595,7 @@ class CIFailure(unittest.TestCase):
             r"graphql", {"data": {"repository": {"issueFields": {"nodes": nodes}}}}, method="POST"
         )
         broke = [job(8, "x / y", "failure")]
-        said = {"body": f"Push failed on `Development` at {ENV['SHA']}, in [run 1]({RUN}9)."}
+        said = {"body": f"Push failed on `Development` at {AT}, in [run 1]({RUN}9)."}
         for case, jobs, held, attempt, often in (
             ("it fails again", broke, "Once", "1", "Every time"),
             ("it fails again, and a person chose", broke, "Sometimes", "1", None),
@@ -677,7 +679,7 @@ class CIFailure(unittest.TestCase):
             result = self.track([failed], issues=[issue(3), issue(4)])
             self.assertEqual(result.code, 0, result.log)
             again = (
-                f"body=It failed again at {ENV['SHA']}, in [run 41]({RUN}):\n\n"
+                f"body=It failed again at {AT}, in [run 41]({RUN}):\n\n"
                 "- `baseline-checks / Gitleaks`\n"
             )
             self.assertEqual(
@@ -688,7 +690,7 @@ class CIFailure(unittest.TestCase):
         with self.subTest("passed"):
             result = self.track([PASSED], issues=[issue(3), issue(4)])
             self.assertEqual(result.code, 0, result.log)
-            passes = f"body=Push passes again on `Development` at {ENV['SHA']}, in [run 41]({RUN})."
+            passes = f"body=Push passes again on `Development` at {AT}, in [run 41]({RUN})."
             for number in (3, 4):
                 path = f"repos/owner/repo/issues/{number}"
                 self.assertEqual(fields(result, "POST", f"{path}/comments"), [[passes]])
