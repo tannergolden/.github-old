@@ -256,6 +256,9 @@ same owner, and keeps one issue that lists those that lead nowhere, laid out as 
 - **You mend each link by hand**, since only a person knows where it should lead now. The issue
   names the closest heading, or the one file elsewhere with the same name, where there is one. The
   run after you mend the last link closes the issue.
+- **A link can wait for a promotion.** The page or heading is on the repository's default branch, and
+  not yet on the branch the link names, such as `Release`. The issue says so, and there is nothing to
+  mend: the link leads there once that promotion merges.
 - **An address in code, or with a placeholder** such as `<name>`, is an example, so it is not
   followed. Neither is a link to an issue, a pull request or another of GitHub's own pages.
 - **In a private repository**, a link to a repository the run cannot read is passed over. It may be
@@ -373,7 +376,7 @@ jobs:
 | `README.md has the line that starts the license, but no '<line>' after it`   | The block's last line is gone. The job fails                                                        | Put the line back                                                                        |
 | `<page>: a status notice starts, but …`                                      | The notice's last line is gone. The job fails                                                       | Put the line back                                                                        |
 | `<page>: it has no title for a status notice to go under`                    | The page has a status and no title. The job fails                                                   | Give the page its title                                                                  |
-| `<number> links to other repositories lead nowhere.`                         | A page they lead to was moved, renamed or removed                                                   | Mend each link the issue lists                                                           |
+| `<number> links to other repositories lead nowhere.`                         | A page they lead to was moved, renamed or removed, or waits for a promotion                         | Mend each link the issue lists, but one that waits                                       |
 | `The branch <branch> ends in a commit this workflow did not make, …`         | A person committed to the job's branch                                                              | Merge the branch through a pull request, or delete it                                    |
 | `#<number> has no type, since GitHub did not take it: <answer>`              | A call to GitHub for the issue's [type][types-fields] failed. The issue is open, and the job passes | Read GitHub's answer, then set the type on the issue by hand                             |
 | `This repository has issues turned off, …`                                   | The job has no issue to keep the link in                                                            | Open the link from the run's summary, or turn issues on                                  |
