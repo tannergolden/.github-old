@@ -45,7 +45,7 @@ None yet.
 
 <!-- see also: picked from the pages, so write a link of your own above this block -->
 
-[Repository home](../../README.md) · [Documentation index](../README.md)
+[Repository home](https://github.com/tannergolden/.github) · [Documentation index](../README.md)
 
 <!-- end of generated block -->
 

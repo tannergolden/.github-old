@@ -227,7 +227,7 @@ each as one skipped check, which no ruleset requires.
 _Related pages in this repository, picked automatically. Up to four show at a time, and they
 change every three months._
 
-[Repository home](../../README.md) · [Distribution index](README.md)
+[Repository home](https://github.com/tannergolden/.github) · [Distribution index](README.md)
 
 - [Callers](../references/Callers.md): Each of this repository's callers.
 - [Labels](../references/Labels.md): Each shared label, with the form, workflow or script that sets,

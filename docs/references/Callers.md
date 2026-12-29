@@ -251,7 +251,7 @@ It runs on:
 _Related pages in this repository, picked automatically. Up to four show at a time, and they
 change every three months._
 
-[Repository home](../../README.md) · [References index](README.md)
+[Repository home](https://github.com/tannergolden/.github) · [References index](README.md)
 
 - [CI Failure](../distribution/CI-Failure.md): How the CI Failure workflow tracks a workflow failing
   on a long-lived branch in one...

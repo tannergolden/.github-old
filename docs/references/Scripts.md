@@ -173,7 +173,7 @@ workflow does, with a fake `gh`.
 _Related pages in this repository, picked automatically. Up to four show at a time, and they
 change every three months._
 
-[Repository home](../../README.md) · [References index](README.md)
+[Repository home](https://github.com/tannergolden/.github) · [References index](README.md)
 
 - [Documentation Upkeep](../operations/Documentation-Upkeep.md): How the Documentation Upkeep
   workflow keeps the index, the related links...

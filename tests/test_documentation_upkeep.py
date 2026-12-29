@@ -22,6 +22,7 @@ from test_forms import misfiled
 SCRIPT = Path(__file__).resolve().parents[1] / ".github" / "scripts" / "documentation-upkeep.py"
 REPO = "owner/repo"
 SERVER = "https://github.com"
+HOME = f"{SERVER}/{REPO}"
 
 
 def load():
@@ -538,13 +539,14 @@ class SeeAlso(Docs):
         self.assertEqual(index.related(self.root).fresh, {}, "a second pass changes nothing")
         return {path: (self.root / path).read_bytes().decode("utf-8") for path in files}
 
-    UP = "[Docs index](README.md)"
+    UP = f"[Repository home]({HOME}) · [Docs index](README.md)"
     FIRST = "<!-- picked for 2026, quarter 4: turn 0 -->"
 
     def setUp(self):
         super().setUp()
         day = mock.patch.object(index, "today", lambda: datetime.date(2026, 12, 28))
-        event = mock.patch.dict(os.environ, {"GITHUB_EVENT_NAME": "schedule"})
+        run = {"GITHUB_EVENT_NAME": "schedule", "REPOSITORY": REPO, "SERVER_URL": SERVER}
+        event = mock.patch.dict(os.environ, run)
         for each in (day, event):
             each.start()
             self.addCleanup(each.stop)
@@ -594,24 +596,53 @@ class SeeAlso(Docs):
         self.write(files)
         self.write(index.related(self.root).fresh)
         self.assertEqual(index.related(self.root).fresh, {})
-        docs, home = "[Documentation index]({}README.md)", "[Repository home]({}README.md)"
+        docs, home = "[Documentation index]({}README.md)", f"[Repository home]({HOME})"
         for path, ways in (
-            ("docs/README.md", home.format("../")),
-            ("docs/Top.md", f"{home.format('../')} · {docs.format('')}"),
-            ("docs/guides/README.md", f"{home.format('../../')} · {docs.format('../')}"),
+            ("docs/README.md", home),
+            ("docs/Top.md", f"{home} · {docs.format('')}"),
+            ("docs/guides/README.md", f"{home} · {docs.format('../')}"),
             (
                 "docs/guides/Start.md",
-                f"{home.format('../../')} · [User Guides index](README.md)",
+                f"{home} · [User Guides index](README.md)",
             ),
             (
                 "docs/guides/deep/Far.md",
-                f"{home.format('../../../')} · [User Guides index](../README.md)",
+                f"{home} · [User Guides index](../README.md)",
             ),
         ):
             with self.subTest(path):
                 text = (self.root / path).read_text("utf-8")
                 self.assertEqual(re.findall(r"^(.*\[Repository home\].*)$", text, re.M), [ways])
-        self.assertEqual((self.root / "README.md").read_text("utf-8"), "# Mine\n")
+        root = (self.root / "README.md").read_text("utf-8")
+        self.assertIn("\n\n[Documentation index](docs/README.md)\n", root)
+        self.assertNotIn("Repository home", root)
+
+    def test_the_root_readme_gets_picks_and_is_never_picked(self):
+        files = {"README.md": self.about("harbour"), "docs/Ships.md": self.about("harbour")}
+        texts = self.pages({**files, **self.crowd()})
+        self.assertIn("- [Ships](docs/Ships.md): About harbour.\n", texts["README.md"])
+        self.assertEqual(self.picks(texts["docs/Ships.md"]), [])
+
+    def test_the_home_comes_from_the_run_or_the_clone_and_holds_no_token(self):
+        self.assertEqual(index.home(self.root), HOME)
+        subprocess.run(["git", "init", "-q", str(self.root)], check=True)
+        add = ["git", "-C", str(self.root), "config", "remote.origin.url"]
+        with mock.patch.dict(os.environ):
+            del os.environ["REPOSITORY"], os.environ["SERVER_URL"]
+            self.assertEqual(index.home(self.root), "", "no origin")
+            for origin, wanted in (
+                ("https://github.com/me/.github", "me/.github"),
+                ("https://github.com/me/x.y.git", "me/x.y"),
+                ("https://me:secret@github.com/me/mine.git/", "me/mine"),
+                ("git@github.com:me/mine.git", "me/mine"),
+                ("ssh://git@github.com/me/mine", "me/mine"),
+                ("/home/me/mine", None),
+                ("https://example.com/a/b/c", None),
+            ):
+                with self.subTest(origin):
+                    subprocess.run([*add, origin], check=True)
+                    at = f"https://github.com/{wanted}" if wanted else ""
+                    self.assertEqual(index.home(self.root), at)
 
     def test_an_index_gets_picks_beside_its_own_links_and_is_never_picked(self):
         also = "\n---\n\n## 🔗 See Also\n\n- [X](https://example.com): why.\n"
@@ -625,7 +656,7 @@ class SeeAlso(Docs):
         )
         found = text["docs/deep/README.md"]
         self.assertEqual(sorted(self.picks(found)), ["Boats", "Ships"])
-        up = self.UP.replace("(", "(../")
+        up = self.UP.replace("(README", "(../README")
         self.assertIn(
             f": why.\n\n{index.PICKED}\n{self.FIRST}\n\n{index.TOLD}\n\n{up}\n\n- [", found
         )
@@ -1329,7 +1360,7 @@ class Offers(Docs):
         )
         for job, paths in (
             ("documentation-index", "docs/README.md"),
-            ("related-links", "docs/A.md\ndocs/B.md\ndocs/C.md\ndocs/README.md"),
+            ("related-links", "README.md\ndocs/A.md\ndocs/B.md\ndocs/C.md\ndocs/README.md"),
             ("license-section", "README.md"),
             ("status-notices", "docs/C.md"),
         ):
@@ -1353,7 +1384,8 @@ class Offers(Docs):
         others = [f"{a}{b}{a}{b}" for a in "abcdef" for b in "klmnop"]
         files |= {f"docs/{w}.md": page(w, keywords=f"[{w}]") for w in others}
         self.write(files)
-        self.write(index.related(self.root).fresh)
+        with mock.patch.dict(os.environ, {"REPOSITORY": REPO, "SERVER_URL": SERVER}):
+            self.write(index.related(self.root).fresh)
         files = {path: (self.root / path).read_text("utf-8") for path in files}
         github, job = self.github(files), index.JOBS["related-links"]
         self.go(github, job="related-links")

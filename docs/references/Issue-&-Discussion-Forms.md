@@ -399,7 +399,7 @@ How triage moves an issue from `status: needs triage` on is set out in
 _Related pages in this repository, picked automatically. Up to four show at a time, and they
 change every three months._
 
-[Repository home](../../README.md) · [References index](README.md)
+[Repository home](https://github.com/tannergolden/.github) · [References index](README.md)
 
 - [Community Health Files](Community-Health-Files.md): Each default file this repository serves to
   the account's repositories.

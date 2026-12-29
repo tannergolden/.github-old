@@ -418,7 +418,7 @@ one.
 _Related pages in this repository, picked automatically. Up to four show at a time, and they
 change every three months._
 
-[Repository home](../../README.md) · [Distribution index](README.md)
+[Repository home](https://github.com/tannergolden/.github) · [Distribution index](README.md)
 
 - [Versioning & Rollout](Versioning-&-Rollout.md): What a release of this repository holds and what
   reaches every repository...

@@ -1,12 +1,13 @@
 name: Documentation Upkeep
 
 # Keeps what follows from the pages in step with them. Documentation index writes the index in each
-# README under docs/ that holds the block for it, Related links fills the See Also section of each
-# other page, License section says in the root README what the license allows, and Status notices
-# says under a page's title when it does not hold. Whatever is out of date waits on a branch of its
-# own, and one issue holds a link that opens its pull request, filled in. A person opens it, so its
-# checks run at once. On a daily schedule the jobs do their work on Mondays, in UTC, and pass at
-# once on other days, so a page that changes often asks for one pull request a week.
+# README under docs/ that holds the block for it, Related links fills the See Also section of the
+# root README and each page under docs/, License section says in the root README what the license
+# allows, and Status notices says under a page's title when it does not hold. Whatever is out of
+# date waits on a branch of its own, and one issue holds a link that opens its pull request, filled
+# in. A person opens it, so its checks run at once. On a daily schedule the jobs do their work on
+# Mondays, in UTC, and pass at once on other days, so a page that changes often asks for one pull
+# request a week.
 # The related links change with each quarter of the year, or in a run a person starts.
 # docs/operations/Documentation-Upkeep.md sets out how the jobs work.
 
