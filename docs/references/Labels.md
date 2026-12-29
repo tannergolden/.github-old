@@ -277,7 +277,7 @@ which reads at 3.43:1 on the first, under the 4.5:1 that text needs, and at 5.61
 ## 🔗 See Also
 
 <!-- see also: picked from the pages, so write a link of your own above this block -->
-<!-- picked for 2026, quarter 4: turn 0 -->
+<!-- picked for 2026, quarter 4: turn 1 -->
 
 _Related pages in this repository, picked automatically. Up to four show at a time, and they
 change every three months._
@@ -286,11 +286,12 @@ change every three months._
 
 - [Pull Request Triage](../distribution/Pull-Request-Triage.md): How the Pull Request Triage
   workflow sizes and labels each pull request and...
-- [Daily Upkeep](../operations/Daily-Upkeep.md): How the Daily Upkeep workflow hands answered items
-  back to triage, warns about and...
-- [CI Failure](../distribution/CI-Failure.md): How the CI Failure workflow tracks a workflow failing
-  on a long-lived branch in one...
-- [Callers](Callers.md): Each of this repository's callers.
+- [Issue Status](../operations/Issue-Status.md): How the Issue Status workflow keeps each issue's
+  status label true as the pull...
+- [Content Checks](../distribution/Content-Checks.md): How the Content Checks workflow runs Prose
+  lint, License check and Merge conflict...
+- [Issue & Discussion Forms](Issue-&-Discussion-Forms.md): Each issue form, discussion category form
+  and the vulnerability report...
 
 <!-- end of generated block -->
 

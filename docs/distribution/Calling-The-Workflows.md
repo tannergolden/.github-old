@@ -402,21 +402,21 @@ settings workflow.
 ## 🔗 See Also
 
 <!-- see also: picked from the pages, so write a link of your own above this block -->
-<!-- picked for 2026, quarter 4: turn 0 -->
+<!-- picked for 2026, quarter 4: turn 1 -->
 
 _Related pages in this repository, picked automatically. Up to four show at a time, and they
 change every three months._
 
 [Repository home](../../README.md) · [Distribution index](README.md)
 
-- [Versioning & Rollout](Versioning-&-Rollout.md): What a release of this repository holds and what
-  reaches every repository...
-- [Release](Release.md): What the Release workflow checks on a pushed version tag, the GitHub
-  release it drafts...
-- [Dependency Review](Dependency-Review.md): What the Dependency Review workflow checks on a pull
-  request, what fails it...
-- [Branch Cleanup](../operations/Branch-Cleanup.md): How the Branch Cleanup workflow deletes the
-  branch of a pull request closed...
+- [Baseline Checks](Baseline-Checks.md): How the Baseline Checks workflow scans for credentials,
+  lints the workflows and...
+- [Content Checks](Content-Checks.md): How the Content Checks workflow runs Prose lint, License
+  check and Merge conflict...
+- [Daily Upkeep](../operations/Daily-Upkeep.md): How the Daily Upkeep workflow hands answered items
+  back to triage, warns about and...
+- [Documentation Upkeep](../operations/Documentation-Upkeep.md): How the Documentation Upkeep
+  workflow keeps the index, the related links...
 
 <!-- end of generated block -->
 

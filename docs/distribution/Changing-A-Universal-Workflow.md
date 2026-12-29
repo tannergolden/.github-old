@@ -413,7 +413,7 @@ one.
 ## 🔗 See Also
 
 <!-- see also: picked from the pages, so write a link of your own above this block -->
-<!-- picked for 2026, quarter 4: turn 0 -->
+<!-- picked for 2026, quarter 4: turn 1 -->
 
 _Related pages in this repository, picked automatically. Up to four show at a time, and they
 change every three months._
@@ -424,9 +424,10 @@ change every three months._
   reaches every repository...
 - [Calling The Workflows](Calling-The-Workflows.md): How another repository on the account calls the
   universal workflows.
-- [Callers](../references/Callers.md): Each of this repository's callers.
-- [Baseline Checks](Baseline-Checks.md): How the Baseline Checks workflow scans for credentials,
-  lints the workflows and...
+- [Repository Settings Workflow](../operations/Repository-Settings-Workflow.md): How the Settings
+  workflow brings every repository the account owns...
+- [Labels](../references/Labels.md): Each shared label, with the form, workflow or script that sets,
+  removes or reads it, on...
 
 <!-- end of generated block -->
 

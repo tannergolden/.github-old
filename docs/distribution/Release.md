@@ -402,7 +402,7 @@ release. After that, first move any pin already on it.
 ## 🔗 See Also
 
 <!-- see also: picked from the pages, so write a link of your own above this block -->
-<!-- picked for 2026, quarter 4: turn 0 -->
+<!-- picked for 2026, quarter 4: turn 1 -->
 
 _Related pages in this repository, picked automatically. Up to four show at a time, and they
 change every three months._
@@ -413,9 +413,10 @@ change every three months._
   removes or reads it, on...
 - [Versioning & Rollout](Versioning-&-Rollout.md): What a release of this repository holds and what
   reaches every repository...
-- [Pull Request Triage](Pull-Request-Triage.md): How the Pull Request Triage workflow sizes and
-  labels each pull request and...
-- [Scripts](../references/Scripts.md): Each script in .github/scripts.
+- [Discussion Posts](../operations/Discussion-Posts.md): How the Discussion Posts workflow announces
+  each release, points a question...
+- [Community Health Files](../references/Community-Health-Files.md): Each default file this
+  repository serves to the account's repositories.
 
 <!-- end of generated block -->
 

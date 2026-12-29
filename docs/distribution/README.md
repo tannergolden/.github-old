@@ -55,7 +55,7 @@ What keeps running between changes goes in `operations/`.
 ## 🔗 See Also
 
 <!-- see also: picked from the pages, so write a link of your own above this block -->
-<!-- picked for 2026, quarter 4: turn 0 -->
+<!-- picked for 2026, quarter 4: turn 1 -->
 
 _Related pages in this repository, picked automatically. Up to four show at a time, and they
 change every three months._
@@ -64,12 +64,12 @@ change every three months._
 
 - [Changing A Universal Workflow](Changing-A-Universal-Workflow.md): How to change a universal
   workflow in this repository.
-- [Content Checks](Content-Checks.md): How the Content Checks workflow runs Prose lint, License
-  check and Merge conflict...
-- [Versioning & Rollout](Versioning-&-Rollout.md): What a release of this repository holds and what
-  reaches every repository...
-- [Pull Request Checks](Pull-Request-Checks.md): How the Pull Request Checks workflow judges each
-  pull request.
+- [Calling The Workflows](Calling-The-Workflows.md): How another repository on the account calls the
+  universal workflows.
+- [CI Failure](CI-Failure.md): How the CI Failure workflow tracks a workflow failing on a long-lived
+  branch in one...
+- [Release](Release.md): What the Release workflow checks on a pushed version tag, the GitHub
+  release it drafts...
 
 <!-- end of generated block -->
 

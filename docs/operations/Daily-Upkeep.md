@@ -380,7 +380,7 @@ jobs:
 ## 🔗 See Also
 
 <!-- see also: picked from the pages, so write a link of your own above this block -->
-<!-- picked for 2026, quarter 4: turn 0 -->
+<!-- picked for 2026, quarter 4: turn 1 -->
 
 _Related pages in this repository, picked automatically. Up to four show at a time, and they
 change every three months._
@@ -389,11 +389,12 @@ change every three months._
 
 - [Labels](../references/Labels.md): Each shared label, with the form, workflow or script that sets,
   removes or reads it, on...
-- [Callers](../references/Callers.md): Each of this repository's callers.
-- [Issue & Discussion Forms](../references/Issue-&-Discussion-Forms.md): Each issue form, discussion
-  category form and the vulnerability report...
-- [Community Health Files](../references/Community-Health-Files.md): Each default file this
-  repository serves to the account's repositories.
+- [Calling The Workflows](../distribution/Calling-The-Workflows.md): How another repository on the
+  account calls the universal workflows.
+- [Pull Request Checks](../distribution/Pull-Request-Checks.md): How the Pull Request Checks
+  workflow judges each pull request.
+- [Branch Cleanup](Branch-Cleanup.md): How the Branch Cleanup workflow deletes the branch of a pull
+  request closed...
 
 <!-- end of generated block -->
 
