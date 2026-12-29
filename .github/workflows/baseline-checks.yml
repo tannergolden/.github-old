@@ -1343,6 +1343,47 @@ jobs:
               if index_eol in ("i/crlf", "i/mixed") and "eol=crlf" not in attrs and attrs.split() != ["-text"]:
                   problems.append((path, 0, f"is stored with {index_eol[2:].upper()} line endings; text files are stored with LF"))
 
+          # Pages: where docs/README.md holds the lines Documentation Upkeep writes its index between,
+          # each folder says what goes in it, and each page has the parts the index and its readers use.
+          def page(path):
+              return open(path, encoding="utf-8-sig", errors="replace").read() if os.path.isfile(path) else ""
+
+          if "docs/README.md" in tracked and re.search("^<!-- documentation index:", page("docs/README.md"), re.M):
+              folders = {path.split("/")[0] for path in tracked if "/" in path} - {".github"}
+              for path in tracked:
+                  parts = path.split("/")[:-1]
+                  if parts[:1] == ["docs"]:
+                      folders |= {"/".join(parts[:n]) for n in range(1, len(parts) + 1)}
+              for folder in sorted(folders):
+                  if f"{folder}/README.md" not in tracked:
+                      problems.append((f"{folder}/README.md", 0, f"{folder}/ needs a README.md that says what goes in it"))
+              for path in sorted(p for p in tracked if p.startswith("docs/") and p.endswith(".md") and page(p)):
+                  body = page(path)
+                  opening = re.match(r"\s*<!--\n(.*?)\n-->", body, re.S)
+                  if not opening:
+                      problems.append((path, 1, "needs its metadata first, in an HTML comment: title, description and type"))
+                  fields = {}
+                  for key, value in re.findall(r"^(\w+):[ \t]*(\S.*)$", opening[1] if opening else "", re.M):
+                      quoted = re.fullmatch(r"'(.*)'|\"(.*)\"", value.strip())
+                      fields[key] = " ".join((quoted[1] or quoted[2] or "").replace("''", "'").split()) if quoted else value.strip()
+                  for key in ("title", "description", "type") if opening else ():
+                      if not fields.get(key):
+                          problems.append((path, 1, f"its metadata needs a {key}"))
+                  # The heading, past the metadata and any code, whose lines can start with a # too.
+                  plain = re.sub(r"^(`{3,}|~{3,}).*?^\1|<!--.*?-->", lambda m: re.sub(r"[^\n]", " ", m[0]), body, flags=re.M | re.S)
+                  heading = re.search(r"^# +(.+?)\s*$", plain, re.M)
+                  if not heading:
+                      problems.append((path, 0, "needs a title, as its one '# ' heading"))
+                      continue
+                  at = plain.count("\n", 0, heading.start()) + 1
+                  if fields.get("title") and fields["title"] != " ".join(heading[1].split()):
+                      problems.append((path, at, "its heading and the title in its metadata differ"))
+                  center = '<div align="center">'
+                  if plain.rfind(center, 0, heading.start()) <= plain.rfind("</div>", 0, heading.start()):
+                      problems.append((path, at, f"its title goes in a centered header, in {center}"))
+                  if "](#top)" not in plain[max(plain.rfind(center), heading.end()):]:
+                      problems.append((path, 0, "needs its footer: a centered block at the end that links back to #top"))
+
           def esc(value):
               return str(value).replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A").replace(":", "%3A").replace(",", "%2C")
           for path, line, message in problems:

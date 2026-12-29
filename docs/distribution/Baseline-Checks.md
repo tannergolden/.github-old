@@ -273,6 +273,18 @@ error annotation on its file, and on its line where the check knows it. The job 
   rule covers text files only, so it leaves alone a file whose attributes unset `text`, as `binary`
   and `-text` do: Git keeps such a file's bytes as they are.
 
+Where `docs/README.md` holds the lines that [Documentation Upkeep][upkeep] writes its index between,
+it also checks the pages, and fails on:
+
+- A top-level folder, or a folder below `docs/` at any depth, without a `README.md` that says what
+  goes in it. `.github/` is the exception, since GitHub would show a README there in place of the
+  root's.
+- A page under `docs/` that does not open with its metadata, or whose metadata lacks a `title`, a
+  `description` or a `type`.
+- A page under `docs/` without a title, with one that differs from the `title` in its metadata, or
+  with one outside a centered header.
+- A page under `docs/` that does not end in a centered footer with a link back to `#top`.
+
 Which commit it checks depends on the event:
 
 - **On a pull request**, it checks the merge commit GitHub tests, not the pull request's head. A
@@ -392,6 +404,8 @@ In 🔀 Pull Request, add `if: github.event.pull_request.state == 'open'`, so it
 | `<file> is missing from the repository's root`                                                                                     | `required-files` lists a file the commit does not hold at its root                                                                | Add the file at the root, as [What Every Repository Holds][holds] lists                                                                                                       |
 | `CODEOWNERS belongs at the root alone; GitHub would read this copy first or ignore it`                                             | A `CODEOWNERS` sits in `.github/` or `docs/`                                                                                      | Keep one `CODEOWNERS`, at the root, as [Code Owners][code-owners] sets out                                                                                                    |
 | `a README belongs at the root; GitHub would show this one in place of the root's`                                                  | A file named `README`, in any case and with any extension or none, sits directly in `.github/`                                    | Keep the README at the root, and move or remove this one, as [The README][readme] sets out                                                                                    |
+| `<folder>/ needs a README.md that says what goes in it`                                                                            | The repository keeps a documentation index, and the folder has no `README.md`                                                     | Add one that says what belongs in the folder                                                                                                                                  |
+| `<page>` with `its metadata needs a <field>`, `its heading and the title in its metadata differ` and the like                      | A page under `docs/` lacks a part that the index or its readers use                                                               | Add or correct the part the message names                                                                                                                                     |
 | `the first rule must be '* text=auto eol=lf'`                                                                                      | Another rule comes first in `.gitattributes`                                                                                      | Make `* text=auto eol=lf` the first rule, as [Line Endings & File Types][line-endings] sets out                                                                               |
 | `it needs 'root = true' before its first section` or `its [*] section needs '<key> = <value>'`                                     | `.editorconfig` lacks a line that [Editor Settings][editor-settings] gives every repository                                       | Add the line the message quotes                                                                                                                                               |
 | `starts with a byte order mark; save it as UTF-8 without one`                                                                      | `.gitattributes` or `.editorconfig` holds a hidden mark before its first character, which some editors write                      | Save the file as UTF-8 without a byte order mark, sometimes called a BOM                                                                                                      |
@@ -431,6 +445,7 @@ change every three months._
 [tokens]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Continuous-Integration-&-Delivery.md#tokens--permissions
 [forks]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Continuous-Integration-&-Delivery.md#pull-requests-from-forks
 [runners]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Continuous-Integration-&-Delivery.md#runners-caches--provenance
+[upkeep]: ../operations/Documentation-Upkeep.md
 [hygiene]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Repository-Hygiene.md
 [holds]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Repository-Hygiene.md#-what-every-repository-holds
 [readme]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Repository-Hygiene.md#the-readme

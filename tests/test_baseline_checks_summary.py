@@ -1917,6 +1917,74 @@ class RepositoryHygiene(unittest.TestCase):
             result.summary,
         )
 
+    # A page in the layout, and a repository whose docs/ keeps the index.
+    PAGE = (
+        "<!--\ntitle: '🧪 IT''S {0}'\ndescription: 'What it covers.'\ntype: guide\n-->\n\n"
+        '<div align="center">\n\n# 🧪 IT\'S {0}\n\n**What it does.**\n\n</div>\n\n---\n\n'
+        "## 🧭 Steps\n\n```sh\n# a comment\n```\n\n---\n\n"
+        '<div align="center">\n\n[↑ Back to Top](#top)\n\n</div>\n'
+    )
+    INDEX = "\n<!-- documentation index: written from the pages, so change a page -->\n"
+
+    def pages(self, **more):
+        kept = {
+            "docs/README.md": self.PAGE.format("DOCS") + self.INDEX,
+            "docs/guides/README.md": self.PAGE.format("GUIDES"),
+            "docs/guides/Start.md": self.PAGE.format("START"),
+            "src/README.md": "# Source\n",
+            "src/deep/a.py": "",
+            ".github/workflows/a.yml": "on: push\n",
+        }
+        return {**GOOD, **kept, **more}
+
+    def test_pages_in_the_layout_pass(self):
+        marked = "\ufeff" + self.PAGE.format("W")
+        self.repo.commit(self.pages(**{"docs/guides/Windows.md": marked}))
+        result = self.check(MAX_BYTES="5000")
+        self.assertEqual((result.code, self.problems(result)), (0, []), result.log)
+
+    def test_each_folder_but_github_needs_a_readme_and_each_below_docs(self):
+        found = self.pages(**{"docs/a/b/x.png": "x", "tools/x.py": "", ".agents/skills/s": ""})
+        for path in ("docs/guides/README.md", "src/README.md"):
+            del found[path]
+        self.repo.commit(found)
+        result = self.check(MAX_BYTES="5000")
+        lacking = (".agents", "docs/a", "docs/a/b", "docs/guides", "src", "tools")
+        self.assertEqual(
+            [path for path, _ in self.problems(result)], [f"{f}/README.md" for f in lacking]
+        )
+        self.assertIn("src/ needs a README.md that says what goes in it", result.log)
+
+    def test_each_part_a_page_lacks_is_a_problem_of_its_own(self):
+        page, center = self.PAGE.format("X"), '<div align="center">'
+        below = page.split("\n-->\n", 1)[1]
+        title, footer = "# 🧪 IT'S X\n", "needs its footer: a centered block at the end"
+        for text, line, said in (
+            (below, ",line=1", "needs its metadata first, in an HTML comment"),
+            (page.replace("title: '🧪 IT''S X'\n", ""), ",line=1", "its metadata needs a title"),
+            (page.replace("'What it covers.'", "''"), ",line=1", "its metadata needs a desc"),
+            (page.replace("type: guide\n", ""), ",line=1", "its metadata needs a type"),
+            (page.replace(title, "\n"), "", "needs a title, as its one '# ' heading"),
+            (page.replace(title, "# X\n"), ",line=9", "its heading and the title in its metadata"),
+            (page.replace(center, "", 1), ",line=9", "its title goes in a centered header"),
+            (page.replace("(#top)", "(#up)"), "", footer),
+            (page.replace("(#top)", "(#up)").replace("## 🧭", "[a](#top)\n\n## 🧭"), "", footer),
+            (page[: page.rindex(center)], "", footer),
+        ):
+            with self.subTest(said):
+                self.repo.commit(self.pages(**{"docs/guides/X.md": text}))
+                result = self.check(MAX_BYTES="5000")
+                self.assertEqual(result.code, 1)
+                [annotation] = re.findall("^::error .*$", result.log, re.M)
+                start = f"::error file=docs/guides/X.md{line},title=Repository hygiene::{said}"
+                self.assertTrue(annotation.startswith(start), annotation)
+
+    def test_without_the_index_no_page_is_checked(self):
+        for text in ("# Docs\n", f"`{self.INDEX.strip()}`\n"):
+            with self.subTest(text):
+                self.repo.commit({**GOOD, "docs/README.md": text, "docs/a/x.md": "x\n"})
+                self.assertEqual(self.check().code, 0)
+
     def test_hostile_names_come_out_as_code(self):
         self.repo.commit({**GOOD, "node_modules/x](evil.example)|<img src=x>@someone`": "x\n"})
         result = self.check(REF_NAME=HOSTILE, REQUIRED=f"README.md\n{HOSTILE}")
