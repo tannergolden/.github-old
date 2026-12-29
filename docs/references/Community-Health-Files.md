@@ -77,7 +77,7 @@ each issue form sets.
 The form folders and `VULNERABILITY_REPORT.yml` shape what a person can post, not only what
 they read:
 
-- **Issue forms set labels.** Each sets its own `type:` label and `status: needs triage`, as
+- **Issue forms set a type and a label.** Each sets its own issue type and `status: needs triage`, as
   [Who Applies Which][labels-who] lists. GitHub needs a label a form sets to exist in this
   repository and in every repository that uses the form. The
   [settings workflow](../operations/Repository-Settings-Workflow.md) creates the shared labels in

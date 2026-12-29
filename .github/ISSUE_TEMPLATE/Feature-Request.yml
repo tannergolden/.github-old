@@ -1,6 +1,6 @@
 name: ✨ Feature Request
 description: A new capability, or a specific change to how something works.
-labels: ['type: feature', 'status: needs triage']
+labels: ['status: needs triage']
 type: Feature
 body:
   - type: markdown

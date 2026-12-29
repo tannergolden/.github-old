@@ -444,13 +444,13 @@ class CIFailure(unittest.TestCase):
             f"| [`baseline-checks / Gitleaks`]({RUN}/job/8) | Failed | Not known |\n\n### "
         )
         gone = {"status": 1, "stderr": "gh: Not Found (HTTP 404)"}
-        ours, forms = "labels[]=ci: failure", "labels[]=type: bug"
+        ours = "labels[]=ci: failure"
         triaged = ["labels[]=priority: high", "labels[]=status: ready"]
         cases = {
-            "every label": ([], [forms, *triaged, ours]),
+            "every label": ([], [*triaged, ours]),
             "neither label": ([MISSING], []),
-            "no form's label": ([route(r"/labels/type", **gone)], [*triaged, ours]),
-            "no label of its own": ([route(r"/labels/ci", **gone)], [forms, *triaged]),
+            "one of triage's": ([route(r"/labels/priority", **gone)], [triaged[1], ours]),
+            "no label of its own": ([route(r"/labels/ci", **gone)], triaged),
         }
         for case, (routes, labels) in cases.items():
             with self.subTest(case):
@@ -626,12 +626,12 @@ class CIFailure(unittest.TestCase):
         self.assertIn("…and 70 more", said["🐛 What Happened?"])
         self.assertLess(len(body), 65_536)
 
-    def test_a_form_s_label_that_cannot_be_looked_up_fails_the_job(self):
-        broken = route(r"/labels/type", status=1, stderr="gh: Bad Gateway (HTTP 502)")
+    def test_a_triage_label_that_cannot_be_looked_up_fails_the_job(self):
+        broken = route(r"/labels/priority", status=1, stderr="gh: Bad Gateway (HTTP 502)")
         result = self.track([job(8, "x / y", "failure")], routes=[broken])
         self.assertEqual(result.code, 1, result.log)
         self.assertFalse(result.called("POST", "repos/owner/repo/issues"))
-        self.assertIn("labels/type%3A%20bug failed: gh: Bad Gateway", result.log)
+        self.assertIn("labels/priority%3A%20high failed: gh: Bad Gateway", result.log)
 
     def test_two_tracking_issues_get_one_comment_on_a_failure_and_both_close_on_a_pass(self):
         """A failure adds itself to the first issue listed alone. A pass comments on each issue,
@@ -664,7 +664,7 @@ class CIFailure(unittest.TestCase):
             self.assertIn("#4: closed, since the branch passes again.", result.log)
 
     def test_an_issue_that_closes_is_no_longer_ready_to_pick_up(self):
-        there = {**issue(3), "labels": [{"name": "type: bug"}, {"name": "status: ready"}]}
+        there = {**issue(3), "labels": [{"name": "priority: high"}, {"name": "status: ready"}]}
         path = "repos/owner/repo/issues/3/labels/status%3A%20ready"
         result = self.track([PASSED], issues=[there, issue(4)])
         self.assertEqual(result.code, 0, result.log)

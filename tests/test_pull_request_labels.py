@@ -378,12 +378,16 @@ def open_pull(number, title, labels, head="fix/x", repo="owner/repo"):
     }
 
 
-def closing(*labels):
-    """The answer to the query for the issues a pull request closes: one issue with these labels,
-    or none without any."""
+def closing(*labels, kind=None):
+    """The answer to the query for the issues a pull request closes: one issue with these labels and
+    of the type KIND, or none without any."""
     nodes = [{"name": name} for name in labels]
-    issue = {"repository": {"nameWithOwner": "owner/repo"}, "labels": {"nodes": nodes}}
-    issues = [issue] if labels else []
+    issue = {
+        "repository": {"nameWithOwner": "owner/repo"},
+        "issueType": {"name": kind} if kind else None,
+        "labels": {"nodes": nodes},
+    }
+    issues = [issue] if labels or kind else []
     return {"data": {"repository": {"pullRequest": {"closingIssuesReferences": {"nodes": issues}}}}}
 
 
@@ -543,6 +547,23 @@ class ClosingIssues(unittest.TestCase):
         self.assertEqual(result.code, 0, result.log)
         added = changed(result)[0]["7"]
         self.assertEqual(added, {"type: bug", "semver: patch", "area: forms", "type: security"})
+
+    def test_an_issue_s_type_counts_as_the_label_of_its_name(self):
+        script, _ = step("pull-request-triage.yml", "pr-labels", "Label by the title")
+        by_title = {"type: bug", "semver: patch"}
+        for kind, inherited, taken in (
+            ("Accessibility", "type: accessibility, area:", {"type: accessibility"}),
+            ("Documentation", "type: accessibility, area:", set()),
+            ("Accessibility", "area:", set()),
+            (None, "type: accessibility", set()),
+        ):
+            with self.subTest(kind=kind, inherited=inherited):
+                answer = closing("area: x", kind=kind)
+                routes = [route(r"^graphql$", answer, method="POST"), *label_routes()]
+                result = run(script, {**LABEL_ENV, "INHERITED": inherited}, routes)
+                self.assertEqual(result.code, 0, result.log)
+                area = {"area: x"} if "area:" in inherited else set()
+                self.assertEqual(changed(result)[0]["7"], by_title | taken | area)
 
 
 SIZE_ENV = {

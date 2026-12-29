@@ -348,9 +348,9 @@ jobs:
                       lead = f"Added this run to {link}, which tracks the failure."
               else:
                   args = ["-X", "POST", f"repos/{repo}/issues", "-f", f"title={title}", "-f", f"body={details()}"]
-                  # The form's own label, then what triage would add. GitHub makes a label it is
-                  # given and lacks, so a label that is missing here is left off, as a form does.
-                  for own in ("type: bug", "priority: high", ready):
+                  # What triage would add. GitHub makes a label it is given and lacks, so a label
+                  # that is missing here is left off, as a form does.
+                  for own in ("priority: high", ready):
                       path = f"repos/{repo}/labels/{urllib.parse.quote(own, safe='')}"
                       r = gh(path, check=False)
                       if r.returncode and "(HTTP 404)" not in r.stderr:

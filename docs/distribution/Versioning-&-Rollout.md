@@ -123,8 +123,7 @@ Each pull request's `semver:` label says how far it moves the version:
     `chore(<scope>): <emoji> <subject>, taken back by #12`, and take out its `BREAKING CHANGE:`
     footer. Pull Request Triage then sets the `semver:` label anew, and sets back one changed by
     hand.
-  - Take off `type: security` or `type: deprecation` where it stays, first from the issue that pull
-    request closed.
+  - Take off `type: security` or `type: deprecation` where it stays.
   - Reopen that issue. The release would otherwise mark it as shipped, since it holds the commit
     that closed it.
 
