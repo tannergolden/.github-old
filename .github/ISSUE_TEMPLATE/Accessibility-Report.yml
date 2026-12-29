@@ -1,6 +1,7 @@
 name: ♿ Accessibility Report
 description: Something you can't use, read or reach the way you work, such as with a screen reader or a keyboard alone.
 labels: ['type: accessibility', 'status: needs triage']
+type: Accessibility
 body:
   - type: markdown
     attributes:

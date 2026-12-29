@@ -1043,7 +1043,22 @@ JOBS = {
 BOT = "github-actions[bot]"
 # The label the Documentation Report form sets, and its fields an issue here answers, by their
 # headings. The rest ask what only a person can answer.
-REPORT_LABEL = "type: documentation"
+# The form's own label, then what triage would add: nobody has to sort out this issue first.
+READY = "status: ready"
+REPORT_LABELS = ("type: documentation", "priority: low", READY)
+REPORT_TYPE = "Documentation"
+# The owner's issue fields this issue answers, beside the commit it was found in.
+REPORT_FIELDS = {"Priority": "Low", "Effort": "Low"}
+FIELDS = """query($owner: String!, $name: String!) {
+  repository(owner: $owner, name: $name) {
+    issueFields(first: 25) {
+      nodes {
+        ... on IssueFieldSingleSelect { fullDatabaseId name options { name } }
+        ... on IssueFieldText { fullDatabaseId name }
+      }
+    }
+  }
+}"""
 WHERE = "📍 Where Is It?"
 VERSION = "🔖 Which Version Of The Docs?"
 KIND = "🏷️ What's Wrong With It?"
@@ -1204,6 +1219,9 @@ class Offer:
         about = api(self.path)
         self.default = about["default_branch"]
         self.has_issues = about.get("has_issues") is not False
+        owner = about.get("owner") or {}
+        # An organization cannot be assigned an issue.
+        self.assignees = [owner["login"]] if owner.get("type") == "User" else []
 
     def numbered(self, kind, number):
         return f"[#{number}]({self.server}/{self.repo}/{kind}/{number})"
@@ -1291,13 +1309,61 @@ class Offer:
         by = f", in [this run]({self.server}/{self.repo}/actions/runs/{run})" if run else ""
         return f"{code(self.default)} at {at}, read on {day.day} {day:%B %Y}{by}."
 
+    def labels(self):
+        """The labels of an open issue. GitHub makes a label it is given and lacks, so a label that
+        is missing here is left off."""
+        path = f"{self.path}/labels/"
+        return [n for n in REPORT_LABELS if api(path + urllib.parse.quote(n, safe=""), missing={})]
+
+    def reopened(self, issue):
+        """What opens ISSUE again: its state, and its labels with the status it closed with gone."""
+        if issue["state"] == "open":
+            return {"state": "open"}
+        kept = [
+            name for label in issue["labels"] if not (name := label["name"]).startswith("status:")
+        ]
+        return {"state": "open", "labels": list(dict.fromkeys(kept + self.labels()))}
+
     def opened(self, body):
-        """The issue, opened with BODY and the form's label. GitHub makes a label it is given and
-        lacks, so a label that is missing here is left off."""
-        label = urllib.parse.quote(REPORT_LABEL, safe="")
-        labels = [REPORT_LABEL] if api(f"{self.path}/labels/{label}", missing={}) else []
-        given = {"title": self.job.issue, "body": body, "labels": labels}
-        return api(f"{self.path}/issues", "POST", given)
+        """The issue, opened with BODY, its labels and the person who owns the repository."""
+        given = {"title": self.job.issue, "body": body, "labels": self.labels()}
+        return api(f"{self.path}/issues", "POST", {**given, "assignees": self.assignees})
+
+    def sort(self, issue):
+        """Gives ISSUE the form's type, and a value for each field its owner has. A form can set the
+        type alone. What the issue holds already may be a person's choice, so it stays, except the
+        commit, which moves with the text. The fields are optional, so one left empty is no
+        warning. No failed call here fails the job."""
+        number = issue["number"]
+        path = f"{self.path}/issues/{number}"
+        held = {value.get("issue_field_name") for value in issue.get("issue_field_values") or []}
+        try:
+            types = {t["name"] for t in api(f"{self.path}/issue-types", missing=[])}
+            if REPORT_TYPE in types and not issue.get("type"):
+                api(path, "PATCH", {"type": REPORT_TYPE})
+        except (CallFailed, LookupError, TypeError) as error:
+            message = f"#{number} has no type, since GitHub did not take it: {error}"
+            print(f"::warning title={self.job.name}::{escaped(message)}")
+        try:
+            owner, name = self.repo.split("/")
+            asked = {"query": FIELDS, "variables": {"owner": owner, "name": name}}
+            found = api("graphql", "POST", asked)["data"]["repository"]["issueFields"] or {}
+            wanted = {name: value for name, value in REPORT_FIELDS.items() if name not in held}
+            wanted["Found"] = f"{self.default} at {self.base[:12]}"
+            values = [
+                {"field_id": int(field["fullDatabaseId"]), "value": value}
+                for field in found.get("nodes") or []
+                if field
+                and (value := wanted.get(field.get("name")))
+                and ("options" not in field or value in {o["name"] for o in field["options"]})
+            ]
+            # An empty list would clear every value the issue has.
+            if values:
+                api(f"{path}/issue-field-values", "POST", {"issue_field_values": values})
+        except (CallFailed, LookupError, TypeError, ValueError) as error:
+            print(
+                f"#{number}: its optional fields stay as they are ({' '.join(str(error).split())})."
+            )
 
     def said(self, index, url):
         """The issue's text."""
@@ -1348,7 +1414,9 @@ class Offer:
         issue = self.issue() if self.has_issues else None
         if issue and issue["state"] == "open":
             path = f"{self.path}/issues/{issue['number']}"
-            api(path, "PATCH", {"state": "closed", "state_reason": "completed"})
+            kept = [label["name"] for label in issue["labels"] if label["name"] != READY]
+            given = {"state": "closed", "state_reason": "completed", "labels": kept}
+            api(path, "PATCH", given)
         tip = self.tip() if self.job.branch else None
         if tip and is_ours(tip) and not self.pull():
             api(f"{self.path}/git/refs/heads/{self.job.branch}", "DELETE", missing={})
@@ -1405,7 +1473,8 @@ class Offer:
             issue = self.opened("Being written.")
         number = issue["number"]
         body = self.said(index, self.compare(index.fresh, sha, title, number))
-        api(f"{self.path}/issues/{number}", "PATCH", {"state": "open", "body": body})
+        api(f"{self.path}/issues/{number}", "PATCH", {**self.reopened(issue), "body": body})
+        self.sort(issue)
         print(f"#{number} holds the link that opens the pull request.")
         lead = f"{self.numbered('issues', number)} holds the link that opens the pull request."
         summary(self.job, "📬", "out of date", lead, index)
@@ -1439,7 +1508,8 @@ class Offer:
                 KIND: "A link or example is broken",
                 PROBLEM: f"{what} on {pages} {leads} nowhere. {self.job.stale}\n\n{self.job.why}",
                 COST: self.job.cost,
-                FIX: "Mend each link in the table, in one pull request:\n\n"
+                FIX: "Mend each link in the table, in one pull request that says `Closes: #` with "
+                "this issue's number:\n\n"
                 "- **The path is gone:** find where the page went, and point the link there. "
                 "The table names the file where just one other has the same name.\n"
                 "- **The heading is gone:** open the page, and link the heading that says it now. "
@@ -1456,12 +1526,14 @@ class Offer:
             issue = self.issue()
             if not issue:
                 issue = self.opened(body)
+                self.sort(issue)
             elif (issue["state"], issue.get("body")) != ("open", body):
                 api(
                     f"{self.path}/issues/{issue['number']}",
                     "PATCH",
-                    {"state": "open", "body": body},
+                    {**self.reopened(issue), "body": body},
                 )
+                self.sort(issue)
         where = f"{self.numbered('issues', issue['number'])} lists them.\n\n" if issue else ""
         print(f"::warning title={self.job.name}::{what} to other repositories {leads} nowhere.")
         summary(self.job, "⚠️", f"{what} to mend", f"{where}{self.job.stale}\n\n{links}")

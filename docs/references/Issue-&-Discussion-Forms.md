@@ -63,19 +63,20 @@ form schema_ says.
 
 ## 🐛 Issue Forms
 
-Every issue form sets its own `type:` label and `status: needs triage`, and nothing else: no `title`
-prefix, no `type`, no `assignees`. GitHub adds a form's labels to each issue opened with it, and
-leaves off any label the repository lacks, as its page _Syntax for issue forms_ says.
-[Labels](Labels.md) says what each label means to the workflows.
+Every issue form sets its own `type:` label, `status: needs triage` and one of the owner's
+[issue types](#-issue-types--fields), and nothing else: no `title` prefix, no `assignees`. GitHub
+adds a form's labels to each issue opened with it, and leaves off any label the repository lacks, as
+its page _Syntax for issue forms_ says. [Labels](Labels.md) says what each label means to the
+workflows.
 
-| Form                    | File                                                                                | Labels it sets                                | Title prefix, type, assignees |
-| :---------------------- | :---------------------------------------------------------------------------------- | :-------------------------------------------- | :---------------------------- |
-| ♿ Accessibility Report | [`Accessibility-Report.yml`](../../.github/ISSUE_TEMPLATE/Accessibility-Report.yml) | `type: accessibility`, `status: needs triage` | None                          |
-| 🐛 Bug Report           | [`Bug-Report.yml`](../../.github/ISSUE_TEMPLATE/Bug-Report.yml)                     | `type: bug`, `status: needs triage`           | None                          |
-| 📚 Documentation Report | [`Documentation-Report.yml`](../../.github/ISSUE_TEMPLATE/Documentation-Report.yml) | `type: documentation`, `status: needs triage` | None                          |
-| ✨ Feature Request      | [`Feature-Request.yml`](../../.github/ISSUE_TEMPLATE/Feature-Request.yml)           | `type: feature`, `status: needs triage`       | None                          |
-| 💡 Feedback Report      | [`Feedback-Report.yml`](../../.github/ISSUE_TEMPLATE/Feedback-Report.yml)           | `type: feedback`, `status: needs triage`      | None                          |
-| ⚡ Performance Report   | [`Performance-Report.yml`](../../.github/ISSUE_TEMPLATE/Performance-Report.yml)     | `type: performance`, `status: needs triage`   | None                          |
+| Form                    | File                                                                                | Labels it sets                                | Type it sets  | Title prefix, assignees |
+| :---------------------- | :---------------------------------------------------------------------------------- | :-------------------------------------------- | :------------ | :---------------------- |
+| ♿ Accessibility Report | [`Accessibility-Report.yml`](../../.github/ISSUE_TEMPLATE/Accessibility-Report.yml) | `type: accessibility`, `status: needs triage` | Accessibility | None                    |
+| 🐛 Bug Report           | [`Bug-Report.yml`](../../.github/ISSUE_TEMPLATE/Bug-Report.yml)                     | `type: bug`, `status: needs triage`           | Bug           | None                    |
+| 📚 Documentation Report | [`Documentation-Report.yml`](../../.github/ISSUE_TEMPLATE/Documentation-Report.yml) | `type: documentation`, `status: needs triage` | Documentation | None                    |
+| ✨ Feature Request      | [`Feature-Request.yml`](../../.github/ISSUE_TEMPLATE/Feature-Request.yml)           | `type: feature`, `status: needs triage`       | Feature       | None                    |
+| 💡 Feedback Report      | [`Feedback-Report.yml`](../../.github/ISSUE_TEMPLATE/Feedback-Report.yml)           | `type: feedback`, `status: needs triage`      | Feedback      | None                    |
+| ⚡ Performance Report   | [`Performance-Report.yml`](../../.github/ISSUE_TEMPLATE/Performance-Report.yml)     | `type: performance`, `status: needs triage`   | Performance   | None                    |
 
 Each form opens by naming the forms that fit other reports better, and sends a security
 vulnerability to the [security policy](../../.github/SECURITY.md). Every form ends with
@@ -306,6 +307,7 @@ asks a reporter to name the repository when reporting here for another of the ow
 
 | Need                     | Where it comes from                                                                                                                                                                              |
 | :----------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The types and fields     | By hand, once for the account, from [Issue Types & Fields](#-issue-types--fields)                                                                                                                |
 | The labels the forms set | `LABELS` in [`repository-settings.py`](../../.github/scripts/repository-settings.py): the [settings workflow](../operations/Repository-Settings-Workflow.md) creates each one a repository lacks |
 | Discussions turned on    | The same script turns Discussions on in every repository it applies the settings to                                                                                                              |
 | A category for each form | GitHub's default categories: Announcements, General, Ideas, Polls, Q&A and Show and tell, as its page _Managing categories for discussions_ lists. The script creates none                       |
@@ -322,15 +324,72 @@ asks a reporter to name the repository when reporting here for another of the ow
 
 ---
 
+## 🧬 Issue Types & Fields
+
+A type says what kind of issue it is, and a field holds one fact about it, such as its priority. The
+owner makes both once, under **Settings > Planning** of the account, and every repository of theirs
+has them. **An issue's type is required, and its fields are optional**, for workflows and people
+alike. Make the types first, since a field asks which types show it. An issue without a type
+shows Priority alone.
+
+| Type            | Description                                              | Color  | Fields it shows, in order                  |
+| :-------------- | :------------------------------------------------------- | :----- | :----------------------------------------- |
+| `Bug`           | An unexpected problem or behavior                        | Red    | Priority, Impact, Frequency, Effort, Found |
+| `Feature`       | A request, idea, or new functionality                    | Blue   | Priority, Effort, Start date, Target date  |
+| `Task`          | A specific piece of work                                 | Yellow | Priority, Effort, Start date, Target date  |
+| `Accessibility` | A barrier for people who use assistive technology        | Green  | Priority, Impact, Effort, Found            |
+| `Documentation` | Docs that are wrong, unclear, missing or out of date     | Purple | Priority, Effort, Found                    |
+| `Feedback`      | Something that works but is confusing or tiring to use   | Pink   | Priority, Impact, Frequency                |
+| `Performance`   | Something slow, or heavy on memory, processor or battery | Orange | Priority, Impact, Frequency, Effort, Found |
+
+GitHub gives each account the first three. No form sets `Task`: it is for work the owner plans.
+
+| Field         | Kind          | Description                                                 | Who sees it   |
+| :------------ | :------------ | :---------------------------------------------------------- | :------------ |
+| `Priority`    | Single-select | How soon this needs attention                               | Everyone      |
+| `Effort`      | Single-select | How much work this is likely to take                        | Everyone      |
+| `Impact`      | Single-select | How much this gets in the way of the person who reported it | Everyone      |
+| `Frequency`   | Single-select | How often this happens                                      | Everyone      |
+| `Found`       | Text          | The version or commit where this was seen                   | Everyone      |
+| `Start date`  | Date          | When work on this is planned to start                       | Collaborators |
+| `Target date` | Date          | When this is planned to be done                             | Collaborators |
+
+Each single-select field offers these options, in this order:
+
+| Field       | Option             | Description                                                    | Color  |
+| :---------- | :----------------- | :------------------------------------------------------------- | :----- |
+| `Priority`  | `Critical`         | Production is down, or data or security is at risk: fix it now | Red    |
+| `Priority`  | `High`             | Blocks a release or a main function: fix it next               | Orange |
+| `Priority`  | `Medium`           | Planned work that blocks nothing                               | Yellow |
+| `Priority`  | `Low`              | Nice to have, when time allows                                 | Green  |
+| `Effort`    | `High`             | Several pull requests, or a design first                       | Red    |
+| `Effort`    | `Medium`           | One full pull request                                          | Yellow |
+| `Effort`    | `Low`              | One small pull request                                         | Green  |
+| `Impact`    | `Blocked`          | The task cannot be done, and nothing gets around it            | Red    |
+| `Impact`    | `Has a workaround` | The usual way fails, but another way works                     | Orange |
+| `Impact`    | `Slowed down`      | The task can be done, but takes longer or more effort          | Yellow |
+| `Impact`    | `Minor`            | Barely gets in the way, such as a cosmetic flaw                | Gray   |
+| `Frequency` | `Every time`       | It happens on every try                                        | Red    |
+| `Frequency` | `Often`            | It happens on most tries                                       | Orange |
+| `Frequency` | `Sometimes`        | It happens now and then                                        | Yellow |
+| `Frequency` | `Once`             | It has been seen one time so far                               | Gray   |
+
+- **The names must match.** A form finds a type by its name, and a workflow each type, field and
+  option by its own. One that is renamed is left off, not made again.
+- **The labels stay.** Types and fields mark issues alone, and pull requests, the release notes and
+  Daily Upkeep read the `type:` and `priority:` labels. So give an issue its `priority:` label too.
+
+---
+
 ## 🤖 Issues A Workflow Opens
 
 An issue a workflow opens reads like one a person opens with the form that fits it. The workflow
 answers each required question, and any other it can, under the form's own headings:
 
-| Workflow                                                      | Opens an issue when                                                                        | Form                    | Labels it sets                 |
-| :------------------------------------------------------------ | :----------------------------------------------------------------------------------------- | :---------------------- | :----------------------------- |
-| [CI Failure](../distribution/CI-Failure.md)                   | A workflow starts to fail on a long-lived branch                                           | 🐛 Bug Report           | `type: bug`, and `ci: failure` |
-| [Documentation Upkeep](../operations/Documentation-Upkeep.md) | A part of the pages it keeps is out of date, or a link to another repository leads nowhere | 📚 Documentation Report | `type: documentation`          |
+| Workflow                                                      | Opens an issue when                                                                        | Form                    | Labels it sets                                                   |
+| :------------------------------------------------------------ | :----------------------------------------------------------------------------------------- | :---------------------- | :--------------------------------------------------------------- |
+| [CI Failure](../distribution/CI-Failure.md)                   | A workflow starts to fail on a long-lived branch                                           | 🐛 Bug Report           | `type: bug`, `priority: high`, `status: ready` and `ci: failure` |
+| [Documentation Upkeep](../operations/Documentation-Upkeep.md) | A part of the pages it keeps is out of date, or a link to another repository leads nowhere | 📚 Documentation Report | `type: documentation`, `priority: low` and `status: ready`       |
 
 - **Its title names what is wrong and where**, after the form's emoji, such as
   ``🐛 Push is failing on `Development` ``. The title stays the same from run to run, since the
@@ -339,10 +398,28 @@ answers each required question, and any other it can, under the form's own headi
   what went wrong and what it costs, numbered steps to put it right, and the lines or the end of the
   log to judge by. A long list is cut, and says how many it leaves out.
 - **It leaves out the boxes to tick**, since each one is a promise a person makes.
-- **It sets no `status: needs triage`.** The issue says what to do next, and the workflow closes it
-  once that is done, so there is nothing to sort out first.
+- **It skips triage.** The issue says what to do next, so it opens with the `priority:` label and the
+  `status: ready` that triage would give it. Both workflows take `status: ready` off as they close
+  their issue.
 - **It leaves off a label the repository lacks**, as a form does.
+- **It fills in the issue's sidebar too**, as the table below shows. Its assignee, labels, type and
+  the pull request that closes it are required, and its fields are optional.
+- **It keeps what a person chose.** A later run fills in only a type or field that is empty, and
+  changes a value only where the run shows it is wrong.
 - **A repository's own forms do not change it.** The headings come from the forms here.
+
+| Part of the sidebar                   | Required | CI Failure                                                                     | Documentation Upkeep                                                         |
+| :------------------------------------ | :------- | :----------------------------------------------------------------------------- | :--------------------------------------------------------------------------- |
+| Assignees                             | Yes      | The repository's owner, unless an organization owns it                         | The same                                                                     |
+| Labels                                | Yes      | Those in the table above                                                       | The same                                                                     |
+| Type                                  | Yes      | Bug                                                                            | Documentation                                                                |
+| Priority                              | No       | High                                                                           | Low                                                                          |
+| Effort                                | No       | Left empty, since it depends on the cause                                      | Low                                                                          |
+| Impact                                | No       | Has a workaround                                                               | Not shown for this type                                                      |
+| Frequency                             | No       | Once, then Every time if it fails again, or Sometimes if a re-run alone passes | Not shown for this type                                                      |
+| Found                                 | No       | The branch and the first commit that failed                                    | The branch and the commit it read, which a later run moves on                |
+| Projects, Milestone and Relationships | No       | Left to a person                                                               | The same                                                                     |
+| Development                           | Yes      | The pull request that fixes it, by its line `Closes: #<number>`                | The same, and the issue names the branch where the workflow wrote the change |
 
 ---
 
