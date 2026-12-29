@@ -407,18 +407,23 @@ or description by editing the pull request, and its checks run again.
 
 ## 🔗 See Also
 
-- [Conventional Commits][conventional]: the form of each title, body and trailer, and the sign-off.
-- [Branching Strategy & Workflow][branching]: the long-lived branches, how topic branches are
-  named, and the paths work takes between them.
-- [Pull Requests & Code Reviews][pull-requests]: the title and description a squash merge makes
-  into a commit.
-- [Continuous Integration & Delivery][ci]: the checks a merge needs, and what a run for a fork
-  holds.
-- [Universal Workflows][universal]: how a repository calls and pins this workflow.
-- [Dependency Management][dependency-management]: the settings that name Dependabot's branches.
-- [Callers](../references/Callers.md): which of this repository's callers run it, and what each
-  grants.
-- [Documentation](../README.md): every page about what this repository provides.
+<!-- see also: picked from the pages, so write a link of your own above this block -->
+<!-- turn 2: a run a person starts moves to the next -->
+
+_Related pages, picked automatically, up to four at a time._
+
+[Repository home](https://github.com/tannergolden/.github) · [Distribution index](README.md)
+
+- [Versioning & Rollout](Versioning-&-Rollout.md): What a release of this repository holds and what
+  reaches every repository...
+- [Pull Request Triage](Pull-Request-Triage.md): How the Pull Request Triage workflow sizes and
+  labels each pull request and...
+- [Changing A Universal Workflow](Changing-A-Universal-Workflow.md): How to change a universal
+  workflow in this repository.
+- [Calling The Workflows](Calling-The-Workflows.md): How another repository on the account calls the
+  universal workflows.
+
+<!-- end of generated block -->
 
 [conventional]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Conventional-Commits.md
 [title]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Conventional-Commits.md#-the-title
@@ -431,14 +436,11 @@ or description by editing the pull request, and its checks run again.
 [phases]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Branching-Strategy-&-Workflow.md#-the-default-branch-by-phase
 [hotfixes]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Branching-Strategy-&-Workflow.md#-hotfixes
 [naming]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Branching-Strategy-&-Workflow.md#naming
-[pull-requests]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Pull-Requests-&-Code-Reviews.md
 [sizing]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Pull-Requests-&-Code-Reviews.md#-sizing-a-pull-request
 [title-body]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Pull-Requests-&-Code-Reviews.md#-the-title--body
 [validation]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Pull-Requests-&-Code-Reviews.md#validation
-[ci]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Continuous-Integration-&-Delivery.md
 [required-checks]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Continuous-Integration-&-Delivery.md#required-checks
 [forks]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Continuous-Integration-&-Delivery.md#pull-requests-from-forks
-[universal]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md
 [grouping]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#grouping-shared-jobs-by-event
 [calling]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#-calling-the-universal-workflows
 [pinning]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#pinning-a-release

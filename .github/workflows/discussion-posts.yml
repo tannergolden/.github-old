@@ -123,6 +123,6 @@ jobs:
             if [ "$FOUND" = "failure" ]; then
               echo "Finding the commit this workflow runs from failed, so the script did not run, and nothing was posted or closed. That step's log says why."
             else
-              echo "Checking out the script from \`${SOURCE}\` at \`${SHA:0:12}\` failed, so nothing was posted or closed. The checkout step's log says why."
+              echo "Checking out the script from \`${SOURCE}\` at \`${SHA:0:7}\` failed, so nothing was posted or closed. The checkout step's log says why."
             fi
           } >> "$GITHUB_STEP_SUMMARY"

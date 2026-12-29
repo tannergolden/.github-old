@@ -76,7 +76,7 @@ jobs:
               with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
                   out.write(f"### {icon} Branch cleanup: {outcome}\n\n{lead}\n\n"
                             f"- **Pull request:** [#{number}]({server}/{repo}/pull/{number}), {state}\n"
-                            f"- **Branch:** {code(branch)}{where} at `{head_sha[:12]}`\n"
+                            f"- **Branch:** {code(branch)}{where} at `{head_sha[:7]}`\n"
                             f"- **Closed by:** {person(os.environ['ACTOR'])}\n")
 
           def gh(*args, check=True):

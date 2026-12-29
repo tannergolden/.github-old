@@ -21,7 +21,7 @@ ENV = {
     "LABEL": "ci: failure",
     "LONG_LIVED": "Experimental, Development, Preview, Release",
 }
-TITLE = "📤 Push is failing on Development"
+TITLE = "🐛 Push is failing on `Development`"
 ISSUE_5 = "[#5](https://github.com/owner/repo/issues/5)"
 # The open issue that tracks the failure, opened by the account the run's token acts as.
 TRACKING = {"number": 5, "title": TITLE, "user": {"login": "github-actions[bot]", "type": "Bot"}}
@@ -30,6 +30,7 @@ TRACKING = {"number": 5, "title": TITLE, "user": {"login": "github-actions[bot]"
 def job(name, conclusion, check_run=1, status="completed"):
     """A job of the run, as the jobs API lists it."""
     return {
+        "id": check_run,
         "name": name,
         "status": status,
         "conclusion": conclusion,
@@ -47,6 +48,7 @@ def routes(jobs, issues=(), has_issues=True, label=True, newest=1, comments=()):
         route(r"actions/runs/1/attempts/1/jobs", [{"jobs": [*jobs, ITSELF]}]),
         route(r"^repos/owner/repo$", {"has_issues": has_issues}),
         route(r"/actions/runs/1$", {"id": 1, "workflow_id": 5}),
+        route(r"/runs\?.*&status=success", {"workflow_runs": []}),
         route(
             r"/actions/workflows/5/runs\?",
             {
@@ -113,7 +115,7 @@ class CIFailureSummary(unittest.TestCase):
             result.summary,
         )
         self.assertIn(
-            f"- **Commit:** [`{SHA[:12]}`](https://github.com/owner/repo/commit/{SHA})",
+            f"- **Commit:** [`{SHA[:7]}`](https://github.com/owner/repo/commit/{SHA})",
             result.summary,
         )
         self.assertIn("#### Jobs (3)", result.summary)
@@ -124,7 +126,8 @@ class CIFailureSummary(unittest.TestCase):
     def test_a_missing_label_is_named(self):
         result = self.track(routes(FAILED, label=False))
         self.assertIn(
-            "to track the failure; the label `ci: failure` does not exist here, so it has none.",
+            "to track the failure; the label `ci: failure` does not exist here, so it opened "
+            "without it.",
             result.summary,
         )
 
@@ -157,7 +160,7 @@ class CIFailureSummary(unittest.TestCase):
     def test_a_pass_only_on_a_rerun_leaves_the_issue_open_and_says_why(self):
         failure = {
             "body": (
-                f"It failed again at {SHA}, in "
+                f"It failed again at [`{SHA[:7]}`](https://github.com/owner/repo/commit/{SHA}), in "
                 "[this run](https://github.com/owner/repo/actions/runs/1)."
             ),
             "user": TRACKING["user"],

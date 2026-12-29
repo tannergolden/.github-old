@@ -48,7 +48,7 @@ Read the page for each kind of change before you make it. Each page links the st
 | An issue form, a discussion form or `VULNERABILITY_REPORT.yml`                          | [Issue & Discussion Forms](docs/references/Issue-&-Discussion-Forms.md)                                                                                                  |
 | The settings script, `repository-settings.py`, or `.github-settings.yml`                | [Repository Settings Workflow](docs/operations/Repository-Settings-Workflow.md)                                                                                          |
 | A label, in `LABELS` or set by a form, workflow or script                               | [Labels](docs/references/Labels.md)                                                                                                                                      |
-| A page in `docs/`, or the README                                                        | [Documentation](docs/README.md), [Updating The Docs](docs/distribution/Changing-A-Universal-Workflow.md#-updating-the-docs) and [Document Styling & Formatting][styling] |
+| A page in `docs/`, `.agents/PROMPTS.md` or the README                                   | [Documentation](docs/README.md), [Updating The Docs](docs/distribution/Changing-A-Universal-Workflow.md#-updating-the-docs) and [Document Styling & Formatting][styling] |
 | This file                                                                               | [Agent Instruction Files][agent-files]                                                                                                                                   |
 | A release: a promotion, a version tag or a rollback                                     | [Versioning & Rollout](docs/distribution/Versioning-&-Rollout.md)                                                                                                        |
 
@@ -118,11 +118,11 @@ A change is done when:
   with a row in its Troubleshooting table for each failure or warning you add or reword.
 - **Run `python3 tests/doc_blocks.py` after any change to `.github/workflows/`**, and commit the
   pages it writes in the same commit. Never edit between its markers by hand.
-- **Write each permission on a line of its own, as `scope: level # why`**, in a universal workflow's
-  job and on each calling job here that grants it. `doc_blocks.py` reads the reason from that
-  comment, and fails on a block laid out another way, such as on one line.
-- **Keep each script in `.github/scripts/` to Python's standard library**: no workflow installs a
-  package for one.
+- **Write each permission on a line of its own, as `scope: level # why`**, in universal workflows and
+  callers alike: `doc_blocks.py` reads the reason from that comment, and fails on any other layout.
+- **Keep each file shared with [`template`](https://github.com/tannergolden/template) the same as its
+  copy there**, except where only this repository needs a line, and propose any other change in both.
+- **Keep each script in `.github/scripts/` to Python's standard library.**
 - **Answer GitHub's API from a fake in every test**, as [`tests/fake_gh.py`](tests/fake_gh.py) and
   [`tests/fake_api.py`](tests/fake_api.py) do, so the tests need no network and no token.
 - **Link one community health file from another by its full address**, under
@@ -161,9 +161,8 @@ Beyond the approvals [Keeping Agents Safe][safe] requires, ask the owner before:
   or start the ⚙️ Settings workflow. The settings script needs the owner's token, which can change
   every repository's settings, and the other two have no mode that only reports. Try a change to
   any of them through its tests.
-- **Name a private repository of the account** in a file, branch, commit, issue or pull request
-  here, since everything here is public. Name one by the label a settings run gives it, such as
-  `private repository 2`.
+- **Name a private repository of the account** in anything here, branches and commits included: all
+  of it is public. Use the label a settings run gives it, such as `private repository 2`.
 - **Add a `LICENSE` or `COPYING` file**: this repository grants no license, and License check runs
   here with `expected-license: none`.
 

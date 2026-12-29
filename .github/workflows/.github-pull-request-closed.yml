@@ -1,9 +1,9 @@
 name: 🏁 Pull Request Closed
 
-# Deletes the branch of a pull request closed unmerged, once nothing else uses it. A merged
-# pull request's branch is left to GitHub's automatic deletion.
-# It calls the reusable workflows beside it by local path, which GitHub resolves to the
-# same commit, so a change is checked by the versions it changes.
+# Deletes the branch of a pull request closed unmerged, once nothing else uses it. A merged pull
+# request's branch is left to GitHub's automatic deletion.
+# It calls the reusable workflows beside it by local path, which GitHub resolves to the same commit,
+# so a change is checked by the versions it changes.
 
 on:
   pull_request:

@@ -1,17 +1,13 @@
 name: 🔀 Pull Request
 
-# Every gate a pull request passes before it merges, as Continuous Integration & Delivery sets: the
-# shared checks, its commits and title, the path its branch takes, its labels, and whether it
-# conflicts with its base. It runs on 'edited' too, so a title or base changed after the last push
-# is checked again before the squash merge, and on label changes, since 'type: deprecation' moves
-# the semver label. Every job runs on every event of an open pull request, so no check shows as
-# skipped. A label or an edit on a closed pull request can start a run too, such as a label added
-# by hand after the merge for the release notes. There each job that gates the merge skips, since
-# no merge is left to gate, and pull-request-triage still runs, so a label such as
-# 'type: deprecation' moves the semver label at once. A caller holds only calling jobs, so this
-# repository's own lint and test run in .github-integration.yml.
-# It calls the reusable workflows beside it by local path, which GitHub resolves to the
-# same commit, so a change is checked by the versions it changes.
+# Every gate a pull request passes before it merges: the shared checks, its commits and title, the
+# path its branch takes, its labels, and whether it conflicts with its base. It runs on 'edited'
+# too, so a title or base changed after the last push is checked again, and on label changes, since
+# a label can move the semver label. On a closed pull request no merge is left to gate, so each job
+# that gates one skips there, and pull-request-triage still runs. A caller holds only calling jobs:
+# this repository's own lint and test run in .github-integration.yml.
+# It calls the reusable workflows beside it by local path, which GitHub resolves to the same commit,
+# so a change is checked by the versions it changes.
 
 on:
   pull_request:

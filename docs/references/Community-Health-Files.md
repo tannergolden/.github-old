@@ -77,7 +77,7 @@ each issue form sets.
 The form folders and `VULNERABILITY_REPORT.yml` shape what a person can post, not only what
 they read:
 
-- **Issue forms set labels.** Each sets its own `type:` label and `status: needs triage`, as
+- **Issue forms set a type and a label.** Each sets its own issue type and `status: needs triage`, as
   [Who Applies Which][labels-who] lists. GitHub needs a label a form sets to exist in this
   repository and in every repository that uses the form. The
   [settings workflow](../operations/Repository-Settings-Workflow.md) creates the shared labels in
@@ -186,14 +186,23 @@ repository, so each repository that wants one holds its own:
 
 ## 🔗 See Also
 
-- [Repository Hygiene][hygiene-health]: which files every repository holds, and which come from
-  here.
-- [Issue & Discussion Forms](Issue-&-Discussion-Forms.md): the fields of each form.
-- [Versioning & Rollout](../distribution/Versioning-&-Rollout.md): what reaches a repository when.
-- [Security & Secrets][taking-reports]: how vulnerability reports arrive and are handled.
-- [Pull Requests & Code Reviews][pr-body]: the parts every pull request description holds.
-- [Repository Labels][labels-who]: the labels the issue forms set.
-- [Documentation](../README.md): every page about what this repository provides.
+<!-- see also: picked from the pages, so write a link of your own above this block -->
+<!-- turn 2: a run a person starts moves to the next -->
+
+_Related pages, picked automatically, up to four at a time._
+
+[Repository home](https://github.com/tannergolden/.github) · [References index](README.md)
+
+- [Issue & Discussion Forms](Issue-&-Discussion-Forms.md): Each issue form, discussion category form
+  and the vulnerability report...
+- [Baseline Checks](../distribution/Baseline-Checks.md): How the Baseline Checks workflow scans for
+  credentials, lints the workflows and...
+- [Discussion Posts](../operations/Discussion-Posts.md): How the Discussion Posts workflow announces
+  each release, points a question...
+- [Calling The Workflows](../distribution/Calling-The-Workflows.md): How another repository on the
+  account calls the universal workflows.
+
+<!-- end of generated block -->
 
 [hygiene-health]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Repository-Hygiene.md#community-health-files
 [hygiene-license]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Repository-Hygiene.md#the-license
@@ -201,8 +210,6 @@ repository, so each repository that wants one holds its own:
 [a11y-reports]: https://github.com/tannergolden/standards/blob/HEAD/docs/technical/Accessibility.md#-reports--fixes
 [labels-who]: https://github.com/tannergolden/standards/blob/HEAD/docs/references/Repository-Labels.md#-who-applies-which
 [labels-changing]: https://github.com/tannergolden/standards/blob/HEAD/docs/references/Repository-Labels.md#-adding--changing-labels
-[taking-reports]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Security-&-Secrets.md#taking-reports
-[pr-body]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Pull-Requests-&-Code-Reviews.md#-the-title--body
 [dependabot]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Dependency-Management.md#version-updates
 
 ---

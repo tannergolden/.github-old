@@ -1,0 +1,80 @@
+<!--
+title: '🔬 RESEARCH'
+description: 'The index of the research reports this repository keeps, and how to write and recheck one. Read it before you research anything here, since a report may already answer the question.'
+type: index
+keywords: [research reports, findings, sources, verified date, recheck]
+-->
+
+<!-- markdownlint-disable MD041 -->
+
+<div align="center">
+
+# 🔬 RESEARCH
+
+<a name="top"></a>
+
+**What was looked into, what was found, and when it was last checked.**
+
+_Look here before you research anything._
+
+</div>
+
+---
+
+## 💡 How It Works
+
+1. **Look for a report that fits** before any research, and build on it.
+2. **Check its date.** If `verified` is missing or over three months old, recheck every claim and update it first.
+3. **Save all research as a report here**, by a person or an agent. Update the one that fits before adding another.
+4. **Leave out what is private**: personal details, credentials, and the name or contents of any
+   private repository.
+
+---
+
+## 📝 What A Report Holds
+
+One Markdown file for each question, named for it, such as `Image-Formats-For-Banners.md`. Its
+frontmatter has `type: record`, and the day its claims were last checked:
+
+```yaml
+verified: 2026-12-26
+```
+
+- **The question**, and its answer first.
+- **The findings**, each with its source beside it. Cite only a source you opened.
+- **What is your own inference**, marked as such.
+- **What stays unknown**, or could not be checked.
+
+---
+
+## 🗂️ Reports
+
+<!-- documentation index: written from the pages, so change a page and not this block -->
+
+None yet.
+
+<!-- end of generated block -->
+
+---
+
+## 🔗 See Also
+
+<!-- see also: picked from the pages, so write a link of your own above this block -->
+
+[Repository home](https://github.com/tannergolden/.github) · [Documentation index](../README.md)
+
+<!-- end of generated block -->
+
+---
+
+<div align="center">
+
+**Check the date before you trust the answer.**
+
+[↑ Back to Top](#top)
+
+<br />
+
+Built with ❤️ by [@tannergolden](https://github.com/tannergolden).
+
+</div>

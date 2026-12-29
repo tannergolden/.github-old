@@ -1119,7 +1119,7 @@ class LicenseCheck(unittest.TestCase):
             result.summary,
         )
         self.assertIn(
-            f"- **Checked:** [`{'c' * 12}`](https://github.com/owner/repo/commit/{'c' * 40})",
+            f"- **Checked:** [`{'c' * 7}`](https://github.com/owner/repo/commit/{'c' * 40})",
             result.summary,
         )
         # An error over two lines stays on the annotation's one line, its % escaped.

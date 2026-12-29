@@ -1,6 +1,7 @@
 name: 💡 Feedback Report
 description: Something that works but is confusing, tiring or harder to use than it should be.
-labels: ['type: feedback', 'status: needs triage']
+labels: ['status: needs triage']
+type: Feedback
 body:
   - type: markdown
     attributes:

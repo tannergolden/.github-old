@@ -30,7 +30,7 @@ ENV = {
 }
 PULL = (
     "pull request [#12](https://github.com/owner/repo/pull/12), "
-    f"[`{'a' * 12}...{'b' * 12}`](https://github.com/owner/repo/compare/{BASE}...{HEAD})"
+    f"[`{'a' * 7}...{'b' * 7}`](https://github.com/owner/repo/compare/{BASE}...{HEAD})"
 )
 SCOPE = f"the dependency changes of {PULL}"
 REVIEWED = f"Reviewed {SCOPE}, for known vulnerabilities and licenses outside the allowlist."

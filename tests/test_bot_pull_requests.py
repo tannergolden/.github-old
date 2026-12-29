@@ -270,8 +270,8 @@ class Validation(BotRun):
             text,
             "These checks run against it on this pull request, and its checks list\n"
             "shows each result.\n\n"
-            "- Pending on `ffffffffffff`: `lint`, its checks list shows the result\n"
-            "- Pending on `ffffffffffff`: `test`, its checks list shows the result\n\n"
+            "- Pending on `fffffff`: `lint`, its checks list shows the result\n"
+            "- Pending on `fffffff`: `test`, its checks list shows the result\n\n"
             "Dependabot's notes below hold its release notes.\n\n"
             "Not verified: whatever these checks do not cover. Dependabot reports no test of its "
             "own, so the reviewer judges the rest from the diff.",
@@ -282,10 +282,10 @@ class Validation(BotRun):
         text = self.validation(checks=("test (a | b)", "a `b` c"))
         self.assertIn("These checks run against it", text)
         self.assertIn(
-            "- Pending on `ffffffffffff`: `test (a | b)`, its checks list shows the result\n", text
+            "- Pending on `fffffff`: `test (a | b)`, its checks list shows the result\n", text
         )
         self.assertIn(
-            "- Pending on `ffffffffffff`: ``a `b` c``, its checks list shows the result\n", text
+            "- Pending on `fffffff`: ``a `b` c``, its checks list shows the result\n", text
         )
 
     def test_with_no_check_all_of_it_is_unverified(self):
@@ -494,11 +494,11 @@ class LaidOutAgain(unittest.TestCase):
         self.assertTrue(result.called("GET", "--paginate"), result.calls)
         text = written(result, 5)
         self.assertIn(
-            "\n- Pending on `aaaaaaaaaaaa`: `check 000`, its checks list shows the result\n", text
+            "\n- Pending on `aaaaaaa`: `check 000`, its checks list shows the result\n", text
         )
-        self.assertIn("\n- Pending on `aaaaaaaaaaaa`: `on the second page`, ", text)
+        self.assertIn("\n- Pending on `aaaaaaa`: `on the second page`, ", text)
         # A line for each: 99 on the first page but its own, and two more. Its own would make 102.
-        self.assertEqual(text.count("\n- Pending on `aaaaaaaaaaaa`: "), 101)
+        self.assertEqual(text.count("\n- Pending on `aaaaaaa`: "), 101)
         self.assertNotIn("upkeep / Bot pull requests", text)
 
     def test_new_commits_keep_what_a_person_wrote_above_and_below_the_layout(self):
@@ -548,7 +548,7 @@ class LaidOutAgain(unittest.TestCase):
         result = self.lay_out(dependabot_pull(5, first, "a" * 64))
         self.assertEqual(result.code, 0, result.log)
         self.assertIsNone(written(result, 5))
-        self.assertIn("#5: laid out already at aaaaaaaaaaaa, so it stays.", result.log)
+        self.assertIn("#5: laid out already at aaaaaaa, so it stays.", result.log)
 
     def test_a_layout_from_before_the_validation_list_is_laid_out_again(self):
         # Laid out at its head commit, but with the checks as bullets, as before the table, or
@@ -586,7 +586,7 @@ class LaidOutAgain(unittest.TestCase):
                 again = written(result, 5)
                 self.assertTrue(again.startswith(f"{START}{'a' * 64}. -->"), again[:200])
                 self.assertIn(
-                    "\n- Pending on `aaaaaaaaaaaa`: `lint`, its checks list shows the result\n",
+                    "\n- Pending on `aaaaaaa`: `lint`, its checks list shows the result\n",
                     again,
                 )
                 self.assertNotIn("- This check runs", again)

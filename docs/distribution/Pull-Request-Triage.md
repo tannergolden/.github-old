@@ -126,7 +126,7 @@ Commits title, it sets these labels, and removes any other `semver:` label:
 | The pull request                                                                                                                                          | Takes           |
 | :-------------------------------------------------------------------------------------------------------------------------------------------------------- | :-------------- |
 | Has a `!` before its title's colon, or a description line that starts `BREAKING CHANGE:` or `BREAKING-CHANGE:`, its text on the same line after one space | `semver: major` |
-| Has a `feat` title, or carries `type: deprecation` or takes it from an issue                                                                              | `semver: minor` |
+| Has a `feat` title, or carries `type: deprecation`                                                                                                        | `semver: minor` |
 | Has a title whose type `no-release-types` names, and changes no file `shipped-paths` matches                                                              | `semver: none`  |
 | Has any other title, a `no-release-types` one that changes such a file included                                                                           | `semver: patch` |
 
@@ -147,8 +147,9 @@ It also adds labels from places a title cannot show:
 
 - **The issues it closes.** It takes each label `inherited-labels` names from the issues the pull
   request closes in this repository. An entry that ends in a colon, such as `area:`, takes every
-  label that starts with it. That is how `type: accessibility` reaches a pull request. When the
-  issues cannot be read, the job warns and takes no label from them. A label taken from an issue
+  label that starts with it. An issue carries no `type:` label, so its type counts as the one of
+  that name. That is how a fix for an issue of type Accessibility gets `type: accessibility`. When
+  the issues cannot be read, the job warns and takes no label from them. A label taken from an issue
   the pull request no longer closes stays until a person removes it.
 - **Dependabot's alerts.** A pull request Dependabot opens takes the label `type-labels` pairs with
   `security` when it fixes a Dependabot alert. The job reads the packages and versions it moves from
@@ -351,7 +352,7 @@ job.
 | `type-labels`         | string  | The list in [`pull-request-triage.yml`](../../.github/workflows/pull-request-triage.yml) | Newline-separated 'type=label' pairs: the label each title type adds. A type left out adds none, and empty adds none for any title. A Dependabot fix of an alert takes the label security pairs with, or type: security if security is left out.                                                                                                               |
 | `no-release-types`    | string  | `docs, test, ci`                                                                         | Comma-separated title types that change nothing that ships, so take 'semver: none'. Release preview counts a commit with one, and no 'semver:' label, as no step, as Release's input of this name does. Pass both the same list. Empty for none.                                                                                                               |
 | `promotion-label`     | string  | `type: release`                                                                          | The one label a promotion or a back-merge takes, which the release notes leave out. Discussion Posts knows one by 'type: release' alone. Empty for none.                                                                                                                                                                                                       |
-| `inherited-labels`    | string  | `type: accessibility, type: security, type: deprecation, area:`                          | Comma-separated labels a pull request takes from the issues it closes. One that ends in a colon, such as 'area:', takes every label that starts with it. Empty for none.                                                                                                                                                                                       |
+| `inherited-labels`    | string  | `type: accessibility, area:`                                                             | Comma-separated labels a pull request takes from the issues it closes. One that ends in a colon, such as 'area:', takes every label that starts with it. An issue's type counts as the label of its name, so one of type Accessibility gives 'type: accessibility'. Empty for none.                                                                            |
 | `development-branch`  | string  | Empty                                                                                    | The branch topic pull requests merge into, which a promotion to the pre-release branch comes from. Empty uses the repository's default branch.                                                                                                                                                                                                                 |
 | `prerelease-branch`   | string  | `Preview`                                                                                | The branch release candidates are tagged on. Empty, like an empty release-branch, puts no version note on any pull request.                                                                                                                                                                                                                                    |
 | `release-branch`      | string  | `Release`                                                                                | The branch releases are tagged on, which hotfixes merge into.                                                                                                                                                                                                                                                                                                  |
@@ -454,30 +455,32 @@ jobs:
 
 ## 🔗 See Also
 
-- [Pull Requests & Code Reviews][pull-requests]: how big a pull request may be, and when to split
-  one.
-- [Repository Labels][labels]: the size, type and semver labels, and who applies each.
-- [Releases & Versioning][releases]: version numbers, tags, hotfixes and cutting a release.
-- [Versioning & Rollout](Versioning-&-Rollout.md): how this repository chooses its version and cuts
-  a release.
-- [Universal Workflows][universal]: why these jobs share one file, and how a repository calls them.
-- [Repository Settings Workflow](../operations/Repository-Settings-Workflow.md): how the shared
-  labels reach every repository.
-- [Callers](../references/Callers.md): which of this repository's callers run it, and what each
-  grants.
-- [Documentation](../README.md): every page about what this repository provides.
+<!-- see also: picked from the pages, so write a link of your own above this block -->
+<!-- turn 2: a run a person starts moves to the next -->
+
+_Related pages, picked automatically, up to four at a time._
+
+[Repository home](https://github.com/tannergolden/.github) · [Distribution index](README.md)
+
+- [Labels](../references/Labels.md): Each shared label, with the form, workflow or script that sets,
+  removes or reads it, on...
+- [Release](Release.md): What the Release workflow checks on a pushed version tag, the GitHub
+  release it drafts...
+- [Calling The Workflows](Calling-The-Workflows.md): How another repository on the account calls the
+  universal workflows.
+- [Versioning & Rollout](Versioning-&-Rollout.md): What a release of this repository holds and what
+  reaches every repository...
+
+<!-- end of generated block -->
 
 [hotfixes]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Branching-Strategy-&-Workflow.md#-hotfixes
-[pull-requests]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Pull-Requests-&-Code-Reviews.md
 [sizing]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Pull-Requests-&-Code-Reviews.md#-sizing-a-pull-request
-[labels]: https://github.com/tannergolden/standards/blob/HEAD/docs/references/Repository-Labels.md
 [labels-pull-request]: https://github.com/tannergolden/standards/blob/HEAD/docs/references/Repository-Labels.md#labeling-a-pull-request
 [labels-size]: https://github.com/tannergolden/standards/blob/HEAD/docs/references/Repository-Labels.md#size
 [releases]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Releases-&-Versioning.md
 [version-numbers]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Releases-&-Versioning.md#-version-numbers
 [initial]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Releases-&-Versioning.md#initial-development
 [cutting]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Releases-&-Versioning.md#-cutting-a-release
-[universal]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md
 [grouping]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#grouping-shared-jobs-by-event
 [coping]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#coping-with-every-repository
 [rules]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#-the-universal-rules

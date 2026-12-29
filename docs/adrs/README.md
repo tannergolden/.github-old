@@ -1,0 +1,66 @@
+<!--
+title: '⚖️ DECISION RECORDS'
+description: 'What the adrs folder holds, and every decision recorded in it. Read it before you change a design, or record a decision.'
+type: index
+keywords: [architecture decision records, ADR, design decisions, folder index]
+-->
+
+<!-- markdownlint-disable MD041 -->
+
+<div align="center">
+
+# ⚖️ DECISION RECORDS
+
+<a name="top"></a>
+
+**The decisions that shaped this repository, and why each was made.**
+
+_One record for each, kept even once it is replaced._
+
+</div>
+
+---
+
+## 📂 What Goes Here
+
+- **One record for each decision that is hard to undo or will be asked about**, with the options and effects.
+- **Named by its number and title**, such as `ADR-0001-Record-Architecture-Decisions.md`. A number
+  is never used twice.
+- **Never rewritten once accepted.** A later record replaces it, and each links the other.
+
+The [standards](https://github.com/tannergolden/standards/blob/HEAD/docs/README.md) say when to
+write one, and what it holds. How something works today goes in `technical/`.
+
+---
+
+## 🗂️ Pages
+
+<!-- documentation index: written from the pages, so change a page and not this block -->
+
+None yet.
+
+<!-- end of generated block -->
+
+---
+
+## 🔗 See Also
+
+<!-- see also: picked from the pages, so write a link of your own above this block -->
+
+[Repository home](https://github.com/tannergolden/.github) · [Documentation index](../README.md)
+
+<!-- end of generated block -->
+
+---
+
+<div align="center">
+
+**The reason outlives the people who remember it.**
+
+[↑ Back to Top](#top)
+
+<br />
+
+Built with ❤️ by [@tannergolden](https://github.com/tannergolden).
+
+</div>

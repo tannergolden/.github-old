@@ -789,7 +789,7 @@ class BotPullRequests(unittest.TestCase):
             "Laid out in the template |",
             f"| [#6](https://github.com/owner/repo/pull/6) {title.format(6)} | "
             "[renovate\\[bot\\]](https://github.com/apps/renovate) | Left alone: laid out already "
-            "at its latest commit, `060606060606` |",
+            "at its latest commit, `0606060` |",
             f"| [#7](https://github.com/owner/repo/pull/7) {title.format(7)} | "
             "[some-bot\\[bot\\]](https://github.com/apps/some-bot) | Left alone: its bot filled in "
             "the template itself |",

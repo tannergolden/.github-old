@@ -53,15 +53,15 @@ asks for.
 
 Then copy each caller from this repository's caller of the same name:
 
-| Caller                 | File in the repository    | Copy from                                                                                    | Calls                                                                                                                                                                                                                                     |
-| :--------------------- | :------------------------ | :------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 🔀 Pull Request        | `pull-request.yml`        | [`.github-pull-request.yml`](../../.github/workflows/.github-pull-request.yml)               | [Baseline Checks](Baseline-Checks.md), [Dependency Review](Dependency-Review.md), [Pull Request Checks](Pull-Request-Checks.md), [Content Checks](Content-Checks.md), [Pull Request Triage](Pull-Request-Triage.md)                       |
-| 🏁 Pull Request Closed | `pull-request-closed.yml` | [`.github-pull-request-closed.yml`](../../.github/workflows/.github-pull-request-closed.yml) | [Branch Cleanup](../operations/Branch-Cleanup.md)                                                                                                                                                                                         |
-| 📤 Push                | `push.yml`                | [`.github-push.yml`](../../.github/workflows/.github-push.yml)                               | [Baseline Checks](Baseline-Checks.md), [Content Checks](Content-Checks.md), [CI Failure](CI-Failure.md)                                                                                                                                   |
-| ⏰ Schedule            | `schedule.yml`            | [`.github-schedule.yml`](../../.github/workflows/.github-schedule.yml)                       | [Baseline Checks](Baseline-Checks.md), [Daily Upkeep](../operations/Daily-Upkeep.md), [Issue Status](../operations/Issue-Status.md), [Pull Request Triage](Pull-Request-Triage.md), [Discussion Posts](../operations/Discussion-Posts.md) |
-| 🔔 Tracking            | `tracking.yml`            | [`.github-tracking.yml`](../../.github/workflows/.github-tracking.yml)                       | [Issue Status](../operations/Issue-Status.md)                                                                                                                                                                                             |
-| 💬 Issue Labeled       | `issue-labeled.yml`       | [`.github-issue-labeled.yml`](../../.github/workflows/.github-issue-labeled.yml)             | [Discussion Posts](../operations/Discussion-Posts.md)                                                                                                                                                                                     |
-| 🏷️ Release Tag         | `release-tag.yml`         | [`.github-release-tag.yml`](../../.github/workflows/.github-release-tag.yml)                 | [Release](Release.md), [Discussion Posts](../operations/Discussion-Posts.md), [Issue Status](../operations/Issue-Status.md)                                                                                                               |
+| Caller                 | File in the repository    | Copy from                                                                                    | Calls                                                                                                                                                                                                                                                                                      |
+| :--------------------- | :------------------------ | :------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 🔀 Pull Request        | `pull-request.yml`        | [`.github-pull-request.yml`](../../.github/workflows/.github-pull-request.yml)               | [Baseline Checks](Baseline-Checks.md), [Dependency Review](Dependency-Review.md), [Pull Request Checks](Pull-Request-Checks.md), [Content Checks](Content-Checks.md), [Pull Request Triage](Pull-Request-Triage.md)                                                                        |
+| 🏁 Pull Request Closed | `pull-request-closed.yml` | [`.github-pull-request-closed.yml`](../../.github/workflows/.github-pull-request-closed.yml) | [Branch Cleanup](../operations/Branch-Cleanup.md)                                                                                                                                                                                                                                          |
+| 📤 Push                | `push.yml`                | [`.github-push.yml`](../../.github/workflows/.github-push.yml)                               | [Baseline Checks](Baseline-Checks.md), [Content Checks](Content-Checks.md), [CI Failure](CI-Failure.md)                                                                                                                                                                                    |
+| ⏰ Schedule            | `schedule.yml`            | [`.github-schedule.yml`](../../.github/workflows/.github-schedule.yml)                       | [Baseline Checks](Baseline-Checks.md), [Daily Upkeep](../operations/Daily-Upkeep.md), [Issue Status](../operations/Issue-Status.md), [Pull Request Triage](Pull-Request-Triage.md), [Discussion Posts](../operations/Discussion-Posts.md), [Weekly Upkeep](../operations/Weekly-Upkeep.md) |
+| 🔔 Tracking            | `tracking.yml`            | [`.github-tracking.yml`](../../.github/workflows/.github-tracking.yml)                       | [Issue Status](../operations/Issue-Status.md)                                                                                                                                                                                                                                              |
+| 💬 Issue Labeled       | `issue-labeled.yml`       | [`.github-issue-labeled.yml`](../../.github/workflows/.github-issue-labeled.yml)             | [Discussion Posts](../operations/Discussion-Posts.md)                                                                                                                                                                                                                                      |
+| 🏷️ Release Tag         | `release-tag.yml`         | [`.github-release-tag.yml`](../../.github/workflows/.github-release-tag.yml)                 | [Release](Release.md), [Discussion Posts](../operations/Discussion-Posts.md), [Issue Status](../operations/Issue-Status.md)                                                                                                                                                                |
 
 1. **Create** each file in the repository's `.github/workflows/`, named as the second column,
    without the `.github-` prefix this repository's callers carry.
@@ -96,8 +96,8 @@ Then copy each caller from this repository's caller of the same name:
 
    A private repository's runs draw on the account's Actions minutes, and GitHub bills each job at
    least one whole minute. So a pull request costs it about 13 minutes when it opens, and 12 for
-   each later push or edit. Each push to a long-lived branch costs 7, and each scheduled run 11. A
-   daily cron alone comes to about 335 minutes a month, and a weekly one to about 48.
+   each later push or edit. Each push to a long-lived branch costs 7, and each scheduled run 15. A
+   daily cron alone comes to about 487 minutes a month, and a weekly one to about 70.
 
    All the account's private repositories share one monthly allowance, which GitHub's page _GitHub
    Actions billing_ gives, so prefer the weekly cron where there are several. Once it is used up,
@@ -147,10 +147,10 @@ Then copy each caller from this repository's caller of the same name:
 
 Each call names the version tag of a published release of this repository, such as `v1.0.0`, as
 [Pinning A Release][pinning] sets out. [Actions From Other Repositories][actions-pins] requires a
-full commit SHA, and the tag is an exception to it that only the account's owner grants, and only
-for this repository. This repository is a SHA-256 repository, so its commit IDs are 64 characters,
-and Dependabot moves a commit pin of at most 40 characters, so it cannot move one of them. A
-release's tag never moves, so the pin still names one release.
+full commit SHA, and the tag is an exception to it that only the account's owner grants, for the
+reusable workflows of the account's own repositories alone. This repository is a SHA-256 repository,
+so its commit IDs are 64 characters, and Dependabot moves a commit pin of at most 40 characters, so
+it cannot move one of them. A release's tag never moves, so the pin still names one release.
 
 1. **Choose** a published release on this repository's **Releases** page, and take its tag, such as
    `v1.0.0`, or a candidate's, such as `v1.0.0-rc.4`, to try a version before its release. Never
@@ -303,6 +303,8 @@ request that adds the callers, or before it:
   - `.gitattributes`, whose first rule is `* text=auto eol=lf`.
   - `.editorconfig`, with `root = true` and the `[*]` settings that section names.
   - `CODEOWNERS`, at the root alone, not in `.github/` or `docs/`.
+  - Where `docs/README.md` keeps a documentation index, a README in each folder that needs one, and
+    each page of `docs/` with its metadata, header and footer.
 - **A license, or the words that grant none.** A licensed repository holds `LICENSE` at its root
   and passes the license's SPDX identifier, such as `MIT`, as `expected-license` to Content Checks.
   One without a license holds no license file, passes `expected-license: none`, and says
@@ -401,21 +403,25 @@ settings workflow.
 
 ## 🔗 See Also
 
-- [Universal Workflows][universal]: which workflows every repository calls, and the rules a caller
-  meets.
-- [Callers](../references/Callers.md): each of this repository's callers, what it calls, and what
-  each calling job grants and passes.
-- [Versioning & Rollout](Versioning-&-Rollout.md): what a release holds, how one is cut, and how a
-  repository moves its pins to one or back.
-- [Branch Protection][branch-protection]: the rulesets that require the checks callers report.
-- [Dependency Management][dm-actions]: how Dependabot keeps every pin current.
-- [Repository Settings Workflow](../operations/Repository-Settings-Workflow.md): how a run names
-  the checks each ruleset requires.
-- [Documentation](../README.md): every page about what this repository provides.
+<!-- see also: picked from the pages, so write a link of your own above this block -->
+<!-- turn 2: a run a person starts moves to the next -->
+
+_Related pages, picked automatically, up to four at a time._
+
+[Repository home](https://github.com/tannergolden/.github) · [Distribution index](README.md)
+
+- [Versioning & Rollout](Versioning-&-Rollout.md): What a release of this repository holds and what
+  reaches every repository...
+- [Issue Status](../operations/Issue-Status.md): How the Issue Status workflow keeps each issue's
+  status label true as the pull...
+- [Callers](../references/Callers.md): Each of this repository's callers.
+- [Pull Request Triage](Pull-Request-Triage.md): How the Pull Request Triage workflow sizes and
+  labels each pull request and...
+
+<!-- end of generated block -->
 
 [settings-checks]: ../operations/Repository-Settings-Workflow.md#required-checks
 [outside-actions]: ../operations/Repository-Settings-Workflow.md#read-from-the-repository
-[universal]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md
 [universal-rules]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#-the-universal-rules
 [calling]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#-calling-the-universal-workflows
 [grouping]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#grouping-shared-jobs-by-event
@@ -427,7 +433,6 @@ settings workflow.
 [ci-tracking]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Continuous-Integration-&-Delivery.md#required-checks
 [actions-pins]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Continuous-Integration-&-Delivery.md#actions-from-other-repositories
 [tokens]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Continuous-Integration-&-Delivery.md#tokens--permissions
-[branch-protection]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Branch-Protection.md
 [required-checks]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Branch-Protection.md#-required-checks
 [dm-actions]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Dependency-Management.md#github-actions
 [version-updates]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Dependency-Management.md#version-updates

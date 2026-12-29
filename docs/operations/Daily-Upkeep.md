@@ -27,8 +27,9 @@ Daily Upkeep, [`daily-upkeep.yml`](../../.github/workflows/daily-upkeep.yml), ho
 caller runs on its schedule, daily unless a private repository
 [chooses once a week](../distribution/Calling-The-Workflows.md#-adding-the-callers). They run on the same
 events, so they share one file and keep the Actions list short, as
-[Grouping Shared Jobs By Event][grouping] sets out. Each job keeps its own permissions and inputs,
-and none lists as skipped on a scheduled or manual run.
+[Grouping Shared Jobs By Event][grouping] sets out. A job that works once a week goes in
+[Weekly Upkeep](Weekly-Upkeep.md) instead. Each job keeps its own permissions and inputs, and none
+lists as skipped on a scheduled or manual run.
 
 - **Author answered** hands an item that waits on its author back to triage once its author
   comments, as [Repository Labels][who-applies] sets.
@@ -174,8 +175,8 @@ section by its heading's words:
   in [Pull Request Checks](../distribution/Pull-Request-Checks.md). A sentence says the checks run
   on the pull request and its checks list shows each result. A list then gives a line to each check
   on the head commit, all but its own, such as
-  ``- Pending on `1a2b3c4d5e6f`: `lint`, its checks list shows the result``: `Pending`, since
-  results change after it writes, on the head commit's first 12 characters, then the check's name
+  ``- Pending on `1a2b3c4`: `lint`, its checks list shows the result``: `Pending`, since
+  results change after it writes, on the head commit's first 7 characters, then the check's name
   as code. It writes each line in the form Conventional commits reads, and its tests run what it
   writes through that check. A sentence names the bot's release notes, changelog or commits
   where its notes hold them, and a `Not verified:` line, kept on one line, ends it with what those
@@ -379,38 +380,37 @@ jobs:
 
 ## 🔗 See Also
 
-- [Repository Labels][labels]: the waiting, stale and triage labels, and who applies each one.
-- [Repository Hygiene][hygiene-stale]: when an item that waits on its author goes stale, and when
-  it closes.
-- [Pull Requests & Code Reviews][pull-requests]: the description every pull request carries, and
-  the shape of its Summary, Validation and Risk & Rollback.
-- [Universal Workflows][universal]: why these jobs share one file, and how a repository calls and
-  pins it.
-- [Continuous Integration & Delivery][ci]: what a run started by a fork, by Dependabot or by a
-  comment holds.
-- [Repository Settings Workflow](Repository-Settings-Workflow.md): how the shared
-  labels reach every repository.
-- [Callers](../references/Callers.md): which of this repository's callers run it, and what each
-  grants.
-- [Documentation](../README.md): every page about what this repository provides.
+<!-- see also: picked from the pages, so write a link of your own above this block -->
+<!-- turn 2: a run a person starts moves to the next -->
+
+_Related pages, picked automatically, up to four at a time._
+
+[Repository home](https://github.com/tannergolden/.github) · [Operations index](README.md)
+
+- [Labels](../references/Labels.md): Each shared label, with the form, workflow or script that sets,
+  removes or reads it, on...
+- [Calling The Workflows](../distribution/Calling-The-Workflows.md): How another repository on the
+  account calls the universal workflows.
+- [Callers](../references/Callers.md): Each of this repository's callers.
+- [Branch Cleanup](Branch-Cleanup.md): How the Branch Cleanup workflow deletes the branch of a pull
+  request closed...
+
+<!-- end of generated block -->
 
 [grouping]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#grouping-shared-jobs-by-event
 [rules]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#-the-universal-rules
 [coping]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#coping-with-every-repository
 [caller-holds]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#what-a-caller-holds
 [pinning]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#pinning-a-release
-[universal]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md
 [labels]: https://github.com/tannergolden/standards/blob/HEAD/docs/references/Repository-Labels.md
 [who-applies]: https://github.com/tannergolden/standards/blob/HEAD/docs/references/Repository-Labels.md#-who-applies-which
 [stale-labels]: https://github.com/tannergolden/standards/blob/HEAD/docs/references/Repository-Labels.md#when-an-item-goes-stale
 [hygiene-stale]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Repository-Hygiene.md#-closing-stale-issues--pull-requests
-[pull-requests]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Pull-Requests-&-Code-Reviews.md
 [title-body]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Pull-Requests-&-Code-Reviews.md#-the-title--body
 [summary]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Pull-Requests-&-Code-Reviews.md#the-summary
 [validation]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Pull-Requests-&-Code-Reviews.md#validation
 [risk]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Pull-Requests-&-Code-Reviews.md#risk--rollback
 [updates]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Dependency-Management.md#-keeping-dependencies-current
-[ci]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Continuous-Integration-&-Delivery.md
 [forks]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Continuous-Integration-&-Delivery.md#pull-requests-from-forks
 
 ---

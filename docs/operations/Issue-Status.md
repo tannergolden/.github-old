@@ -271,23 +271,27 @@ jobs:
 
 ## 🔗 See Also
 
-- [Repository Labels][labels]: each status label, what it means, and who applies which.
-- [Pull Requests & Code Reviews][title-body]: how a pull request links the issues it closes.
-- [Universal Workflows][universal]: why this workflow keeps its own file, and how a repository calls
-  and pins it.
-- [Versioning & Rollout](../distribution/Versioning-&-Rollout.md): how a release of this repository
-  is cut and published.
-- [Repository Settings Workflow](Repository-Settings-Workflow.md): how the shared labels reach
-  every repository.
-- [Callers](../references/Callers.md): which of this repository's callers run it, and what each
-  grants.
-- [Documentation](../README.md): every page about what this repository provides.
+<!-- see also: picked from the pages, so write a link of your own above this block -->
+<!-- turn 2: a run a person starts moves to the next -->
 
-[labels]: https://github.com/tannergolden/standards/blob/HEAD/docs/references/Repository-Labels.md
+_Related pages, picked automatically, up to four at a time._
+
+[Repository home](https://github.com/tannergolden/.github) · [Operations index](README.md)
+
+- [Labels](../references/Labels.md): Each shared label, with the form, workflow or script that sets,
+  removes or reads it, on...
+- [Versioning & Rollout](../distribution/Versioning-&-Rollout.md): What a release of this repository
+  holds and what reaches every repository...
+- [Release](../distribution/Release.md): What the Release workflow checks on a pushed version tag,
+  the GitHub release it drafts...
+- [Repository Settings Workflow](Repository-Settings-Workflow.md): How the Settings workflow brings
+  every repository the account owns...
+
+<!-- end of generated block -->
+
 [who-applies]: https://github.com/tannergolden/standards/blob/HEAD/docs/references/Repository-Labels.md#-who-applies-which
 [status-lifecycle]: https://github.com/tannergolden/standards/blob/HEAD/docs/references/Repository-Labels.md#status--lifecycle
 [title-body]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Pull-Requests-&-Code-Reviews.md#-the-title--body
-[universal]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md
 [grouping]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#grouping-shared-jobs-by-event
 [pinning]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#pinning-a-release
 [forks]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Continuous-Integration-&-Delivery.md#pull-requests-from-forks

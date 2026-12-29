@@ -998,6 +998,11 @@ class ScriptSource(unittest.TestCase):
     # Each such job, and the title its annotations carry.
     JOBS = {
         ("discussion-posts.yml", "discussion-posts"): "Discussion posts",
+        ("weekly-upkeep.yml", "documentation-index"): "Documentation index",
+        ("weekly-upkeep.yml", "related-links"): "Related links",
+        ("weekly-upkeep.yml", "license-section"): "License section",
+        ("weekly-upkeep.yml", "status-notices"): "Status notices",
+        ("weekly-upkeep.yml", "repository-links"): "Repository links",
         ("pull-request-triage.yml", "release-preview"): "Release preview",
         ("release.yml", "release"): "Release",
     }

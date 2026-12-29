@@ -1,6 +1,7 @@
 name: 📚 Documentation Report
 description: Docs that are wrong, unclear, missing or out of date.
-labels: ['type: documentation', 'status: needs triage']
+labels: ['status: needs triage']
+type: Documentation
 body:
   - type: markdown
     attributes:

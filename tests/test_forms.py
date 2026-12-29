@@ -88,6 +88,42 @@ def read(path):
     return value
 
 
+def misfiled(form, body):
+    """What sets BODY, the text of an issue a workflow opens, apart from one a person opens with
+    FORM, a file of ISSUE_TEMPLATE: a heading the form has no field for or has elsewhere, a
+    required question or an answer that is missing, or an option a dropdown does not offer. Ticking
+    a box is a promise a person makes, so no box counts as missing."""
+    asked = {
+        element["attributes"]["label"]: element
+        for element in read(ISSUE_FORMS / form)["body"]
+        if element["type"] not in ("markdown", "checkboxes")
+    }
+    start, *parts = re.split(r"^### (.+)$", body, flags=re.M)
+    said = {field: answer.strip() for field, answer in zip(parts[::2], parts[1::2], strict=True)}
+    found = [f"text above the first heading: {start.strip()}"] if start.strip() else []
+    found += [f"{field}: not a field of the form" for field in said if field not in asked]
+    if not found and list(said) != [field for field in asked if field in said]:
+        found.append("the fields are out of order")
+    for field, element in asked.items():
+        if (element.get("validations") or {}).get("required") and field not in said:
+            found.append(f"{field}: required, and missing")
+        if field in said and not said[field]:
+            found.append(f"{field}: no answer")
+        options = element["attributes"].get("options")
+        if options and field in said and said[field] not in options:
+            found.append(f"{field}: {said[field]} is not an option")
+    return found
+
+
+def wrapped(body):
+    """The lines of BODY, the text of an issue a workflow opens, that GitHub would show on a second
+    line at the width of a desktop window: those of over 120 characters, a link counted as its text.
+    A table, a log and a folded part have a width of their own."""
+    text = re.sub(r"^(`{3,}).*?^\1$|^<details>.*?^</details>$", "", body, flags=re.M | re.S)
+    shown = [re.sub(r"\]\([^)]*\)", "]", line) for line in text.splitlines()]
+    return [line for line in shown if len(line) > 120 and not line.startswith("|")]
+
+
 def form_files():
     """Each form's path and the syntax its kind takes: every issue form but config.yml, every
     discussion category form, and the vulnerability report form."""
@@ -255,6 +291,20 @@ class Forms(unittest.TestCase):
                     "add the label to LABELS first, as Repository Labels sets",
                 )
 
+    def test_each_type_a_form_sets_is_on_the_page(self):
+        """The owner makes each type and field by hand from the page, and an issue takes one only
+        under the very name the page gives it."""
+        [(_, types)] = tables(["Type", "Description", "Color", "Fields it shows, in order"])
+        listed = {row[0] for row in types}
+        self.assertEqual(
+            {form.get("type") for path, _, form in forms() if path.parent == ISSUE_FORMS},
+            listed - {"Task"},
+        )
+        [(_, fields)] = tables(["Field", "Kind", "Description", "Who sees it"])
+        self.assertEqual(len({row[0] for row in fields}), len(fields))
+        shown = {field for row in types if row[3] != "None" for field in row[3].split(", ")}
+        self.assertEqual(shown, {row[0] for row in fields})
+
     def test_each_form_s_fields_match_its_table_on_the_page(self):
         found = tables(FIELDS)
         for path, _, form in forms():
@@ -278,24 +328,42 @@ class Forms(unittest.TestCase):
                 )
 
     def test_the_issue_forms_table_gives_each_form_s_name_and_labels(self):
-        found = tables(["Form", "File", "Labels it sets", "Title prefix, type, assignees"])
+        found = tables(
+            ["Form", "File", "Labels it sets", "Type it sets", "Title prefix, assignees"]
+        )
         self.assertEqual(len(found), 1, "the page lists the issue forms in one table")
         listed = [
-            [name, re.search(r"`([^`]+)`", file)[1], *rest] for name, file, *rest in found[0][1]
+            [name, re.search(r"`([^`]+)`", file)[1], own.replace("`", ""), *rest]
+            for name, file, own, *rest in found[0][1]
         ]
         expected = [
             [
                 form.get("name"),
                 path.name,
-                ", ".join(f"`{label}`" for label in labels(form)),
+                ", ".join(labels(form)),
+                form.get("type"),
                 # The page has words only for a form that sets none of these.
-                ", ".join(f"`{key}`" for key in ("title", "type", "assignees") if key in form)
-                or "None",
+                ", ".join(f"`{key}`" for key in ("title", "assignees") if key in form) or "None",
             ]
             for path, _, form in forms()
             if path.parent == ISSUE_FORMS
         ]
         self.assertCountEqual(listed, expected)
+
+
+class WorkflowIssues(unittest.TestCase):
+    def test_each_workflow_that_opens_an_issue_has_its_form_on_the_page(self):
+        """Its own tests hold its text against the form, with misfiled(), so a workflow that starts
+        to open issues fails here until it has both."""
+        opens = re.compile(r'"POST",\s*f"[^"]*/issues"|f"[^"]*/issues",\s*"POST"|\bissue create\b')
+        found = {
+            path.stem
+            for folder in (ROOT / ".github" / "workflows", ROOT / ".github" / "scripts")
+            for path in folder.iterdir()
+            if path.suffix in (".yml", ".py") and opens.search(path.read_text("utf-8"))
+        }
+        [(_, rows)] = tables(["Workflow", "Opens an issue when", "Form", "Labels it sets"])
+        self.assertEqual(found, {Path(target(row[0])).stem.lower() for row in rows})
 
 
 @needs_yq

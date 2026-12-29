@@ -87,7 +87,7 @@ class CarriedCommits(unittest.TestCase):
         result = self.lint(f"feat(checks): ✅ try a spike\n\n{TRAILERS}")
         self.assertEqual(result.code, 1, result.log)
         self.assertIn(f"{TOPIC}) | has no body saying why |", result.summary)
-        self.assertNotIn(SQUASH[:12], result.summary)
+        self.assertNotIn(SQUASH[:7], result.summary)
 
     def test_a_branch_that_cannot_be_compared_leaves_its_commits_checked(self):
         failed = route(r"/compare/", status=1, stderr="gh: Server Error (HTTP 502)")
@@ -608,7 +608,7 @@ class BreakingChange(unittest.TestCase):
                 **self.MARKED,
                 message=f"feat(checks)!: ✅ try a spike\n\nTo see if it holds.\n\n{footers}",
             ),
-            ["Commit eeeeeeeeeeee: the 'BREAKING CHANGE:' footer is not the first footer"],
+            ["Commit eeeeeee: the 'BREAKING CHANGE:' footer is not the first footer"],
         )
 
     def test_a_footer_outside_the_last_paragraph_is_told_where_to_go(self):
@@ -617,7 +617,7 @@ class BreakingChange(unittest.TestCase):
         title = "feat(checks)!: ✅ try a spike\n\nTo see if it holds."
         footer = "BREAKING CHANGE: the foo input is renamed to bar"
         misplaced = [
-            "Commit eeeeeeeeeeee: the 'BREAKING CHANGE:' footer is not in the last paragraph; put "
+            "Commit eeeeeee: the 'BREAKING CHANGE:' footer is not in the last paragraph; put "
             "it right above the other trailers, with no blank line between them"
         ]
         for case, message, problems in (
@@ -628,7 +628,7 @@ class BreakingChange(unittest.TestCase):
                 "none at all",
                 f"{title}\n\n{TRAILERS}",
                 [
-                    "Commit eeeeeeeeeeee: marks a breaking change with '!' but has no 'BREAKING "
+                    "Commit eeeeeee: marks a breaking change with '!' but has no 'BREAKING "
                     "CHANGE:' footer"
                 ],
             ),
@@ -645,7 +645,7 @@ class BreakingChange(unittest.TestCase):
             self.errors(title, message=message),
             [
                 *misplaced,
-                "Commit eeeeeeeeeeee: has a 'BREAKING CHANGE:' footer but no '!' before the colon",
+                "Commit eeeeeee: has a 'BREAKING CHANGE:' footer but no '!' before the colon",
             ],
         )
 
@@ -663,7 +663,7 @@ class BreakingChange(unittest.TestCase):
         # It was taken for no footer: named as missing beside a '!', and passed with no '!'.
         footers = f"BREAKING CHANGE: the foo input is\n  renamed to bar\n{TRAILERS}"
         wrapped = (
-            "Commit eeeeeeeeeeee: has a line among its footers that is not 'Key: value'; each "
+            "Commit eeeeeee: has a line among its footers that is not 'Key: value'; each "
             "footer and trailer must be one line: 'renamed to bar'"
         )
         message = f"feat(checks)!: ✅ try a spike\n\nTo see if it holds.\n\n{footers}"
@@ -673,14 +673,14 @@ class BreakingChange(unittest.TestCase):
             self.errors(message=message),
             [
                 wrapped,
-                "Commit eeeeeeeeeeee: has a 'BREAKING CHANGE:' footer but no '!' before the colon",
+                "Commit eeeeeee: has a 'BREAKING CHANGE:' footer but no '!' before the colon",
             ],
         )
         # Footers are no body, so a commit that holds only those has none.
         message = f"feat(checks)!: ✅ try a spike\n\n{footers}"
         self.assertEqual(
             self.errors(**self.MARKED, message=message),
-            [wrapped, "Commit eeeeeeeeeeee: has no body saying why"],
+            [wrapped, "Commit eeeeeee: has no body saying why"],
         )
 
     def test_a_line_close_to_a_footer_is_named_as_no_footer(self):
@@ -736,7 +736,7 @@ class BreakingChange(unittest.TestCase):
         self.assertEqual(
             self.errors(message=message),
             [
-                "Commit eeeeeeeeeeee: marks a breaking change that the pull request's title, all "
+                "Commit eeeeeee: marks a breaking change that the pull request's title, all "
                 "the squash merge keeps, does not; add '!' and a 'BREAKING CHANGE:' footer there, "
                 "or drop this mark if nothing breaks"
             ],

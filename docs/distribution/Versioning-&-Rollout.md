@@ -123,8 +123,7 @@ Each pull request's `semver:` label says how far it moves the version:
     `chore(<scope>): <emoji> <subject>, taken back by #12`, and take out its `BREAKING CHANGE:`
     footer. Pull Request Triage then sets the `semver:` label anew, and sets back one changed by
     hand.
-  - Take off `type: security` or `type: deprecation` where it stays, first from the issue that pull
-    request closed.
+  - Take off `type: security` or `type: deprecation` where it stays.
   - Reopen that issue. The release would otherwise mark it as shipped, since it holds the commit
     that closed it.
 
@@ -209,7 +208,8 @@ as [Pinning A Release][pinning] sets out:
   version updates propose a release only one to two weeks after it is out.
 - **A pin update runs only part of the release it pins.** Its pull request runs the workflow files
   on its own branch, but only the 🔀 Pull Request and 🔔 Tracking callers start on it. So its checks
-  show nothing of Branch Cleanup, CI Failure, Daily Upkeep, Discussion Posts or Release.
+  show nothing of Branch Cleanup, CI Failure, Daily Upkeep, Discussion Posts, Weekly Upkeep or
+  Release.
 - **A moved pin changes nothing else in a caller.** Before you merge, compare each caller with this
   repository's at the release's tag. Copy what changed there in `on:`, `if:`, `needs:`,
   `concurrency:` and the permissions. The notes may not mention it, since they leave out some kinds
@@ -269,14 +269,22 @@ In this repository, the rules work as follows:
 
 ## 🔗 See Also
 
-- [Releases & Versioning][releases]: version numbers, tags, release notes, and rolling back.
-- [Universal Workflows][universal]: how a repository pins this repository, and which changes break
-  a caller.
-- [Conventional Commits][conventional]: how a title and footer mark a breaking change.
-- [Dependency Management][dependabot]: how Dependabot keeps every pin current.
-- [Repository Settings Workflow](../operations/Repository-Settings-Workflow.md): how the shared
-  settings, labels and rulesets reach every repository.
-- [Documentation](../README.md): every page about what this repository provides.
+<!-- see also: picked from the pages, so write a link of your own above this block -->
+<!-- turn 2: a run a person starts moves to the next -->
+
+_Related pages, picked automatically, up to four at a time._
+
+[Repository home](https://github.com/tannergolden/.github) · [Distribution index](README.md)
+
+- [Changing A Universal Workflow](Changing-A-Universal-Workflow.md): How to change a universal
+  workflow in this repository.
+- [Pull Request Checks](Pull-Request-Checks.md): How the Pull Request Checks workflow judges each
+  pull request.
+- [Issue Status](../operations/Issue-Status.md): How the Issue Status workflow keeps each issue's
+  status label true as the pull...
+- [Scripts](../references/Scripts.md): Each script in .github/scripts.
+
+<!-- end of generated block -->
 
 [releases]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Releases-&-Versioning.md
 [version-numbers]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Releases-&-Versioning.md#-version-numbers
@@ -287,7 +295,6 @@ In this repository, the rules work as follows:
 [merging-back]: https://github.com/tannergolden/standards/blob/HEAD/docs/references/Git-Commands.md#merging-a-hotfix-back
 [reports]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Security-&-Secrets.md#-handling-vulnerability-reports
 [rolling-back]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Releases-&-Versioning.md#-rolling-back
-[universal]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md
 [pinning]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#pinning-a-release
 [changing]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#-changing-a-universal-workflow
 [renaming]: Changing-A-Universal-Workflow.md#renaming-a-required-job

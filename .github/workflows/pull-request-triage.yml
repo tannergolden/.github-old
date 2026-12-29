@@ -116,10 +116,12 @@ on:
       inherited-labels:
         description: >-
           Comma-separated labels a pull request takes from the issues it closes. One that ends in a
-          colon, such as 'area:', takes every label that starts with it. Empty for none.
+          colon, such as 'area:', takes every label that starts with it. An issue's type counts as
+          the label of its name, so one of type Accessibility gives 'type: accessibility'. Empty for
+          none.
         type: string
         required: false
-        default: 'type: accessibility, type: security, type: deprecation, area:'
+        default: 'type: accessibility, area:'
       development-branch:
         description: >-
           The branch topic pull requests merge into, which a promotion to the pre-release branch
@@ -802,10 +804,11 @@ jobs:
           query = """query($owner: String!, $name: String!, $number: Int!) {
             repository(owner: $owner, name: $name) { pullRequest(number: $number) {
               closingIssuesReferences(first: 25) { nodes {
-                repository { nameWithOwner } labels(first: 100) { nodes { name } } } } } } }"""
+                repository { nameWithOwner } issueType { name } labels(first: 100) { nodes { name } } } } } } }"""
 
           def from_issues(number):
-              """The labels a pull request takes from the issues it closes in this repository."""
+              """The labels a pull request takes from the issues it closes in this repository. An issue
+              carries no 'type:' label, so its type stands for the one of that name."""
               if not inherited:
                   return frozenset()
               r = gh("graphql", "-f", f"query={query}", "-f", f"owner={owner}", "-f", f"name={name}", "-F", f"number={number}", check=False)
@@ -815,10 +818,13 @@ jobs:
                   unread_issues.add(str(number))
                   return frozenset()
               issues = json.loads(r.stdout)["data"]["repository"]["pullRequest"]["closingIssuesReferences"]["nodes"]
-              return frozenset(
-                  l["name"] for issue in issues if issue["repository"]["nameWithOwner"].lower() == repo.lower()
-                  for l in issue["labels"]["nodes"] if takes(l["name"])
-              )
+              found = set()
+              for issue in issues:
+                  if issue["repository"]["nameWithOwner"].lower() == repo.lower():
+                      found |= {l["name"] for l in issue["labels"]["nodes"]}
+                      if issue.get("issueType"):
+                          found.add(f"type: {issue['issueType']['name'].lower()}")
+              return frozenset(filter(takes, found))
 
           dependabot = "dependabot[bot]"
           security_label = type_labels.get("security", "type: security")

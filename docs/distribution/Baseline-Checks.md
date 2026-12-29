@@ -205,7 +205,16 @@ the value on a later line or split by a lone carriage return, fails on zizmor's 
 passes where an ignore comment or a policy in the repository's zizmor configuration lets zizmor pass
 it.
 
-Another owner's `.github`, like any other repository, gets zizmor's findings as they are.
+For the owner's other repositories, such as `tannergolden/<repository>`, the step only drops
+zizmor's `unpinned-uses` finding, and adds no error of its own:
+
+- **A reusable workflow** passes at a release's version tag or a full commit ID, by the rules above.
+- **An action** passes at a full commit ID alone, of 40 or 64 characters, since the Actions setting
+  that requires pinned actions refuses one at a tag.
+- **At any other ref**, zizmor's finding stays, unless an ignore comment or the repository's zizmor
+  configuration lets it pass.
+
+Another owner's repository, its `.github` included, gets zizmor's findings as they are.
 
 Each finding becomes an annotation at its file and line. actionlint's are errors. zizmor's are
 errors at high severity, warnings at medium or low, and notices otherwise. A finding zizmor marks as
@@ -263,6 +272,18 @@ error annotation on its file, and on its line where the check knows it. The job 
 - A text file Git stores with CRLF or mixed line endings, unless its attributes set `eol=crlf`. The
   rule covers text files only, so it leaves alone a file whose attributes unset `text`, as `binary`
   and `-text` do: Git keeps such a file's bytes as they are.
+
+Where `docs/README.md` holds the lines that [Weekly Upkeep][upkeep] writes its index between,
+it also checks the pages, and fails on:
+
+- A top-level folder, or a folder below `docs/` at any depth, without a `README.md` that says what
+  goes in it. `.github/` is the exception, since GitHub would show a README there in place of the
+  root's.
+- A page under `docs/` that does not open with its metadata, or whose metadata lacks a `title`, a
+  `description` or a `type`.
+- A page under `docs/` without a title, with one that differs from the `title` in its metadata, or
+  with one outside a centered header.
+- A page under `docs/` that does not end in a centered footer with a link back to `#top`.
 
 Which commit it checks depends on the event:
 
@@ -383,6 +404,8 @@ In 🔀 Pull Request, add `if: github.event.pull_request.state == 'open'`, so it
 | `<file> is missing from the repository's root`                                                                                     | `required-files` lists a file the commit does not hold at its root                                                                | Add the file at the root, as [What Every Repository Holds][holds] lists                                                                                                       |
 | `CODEOWNERS belongs at the root alone; GitHub would read this copy first or ignore it`                                             | A `CODEOWNERS` sits in `.github/` or `docs/`                                                                                      | Keep one `CODEOWNERS`, at the root, as [Code Owners][code-owners] sets out                                                                                                    |
 | `a README belongs at the root; GitHub would show this one in place of the root's`                                                  | A file named `README`, in any case and with any extension or none, sits directly in `.github/`                                    | Keep the README at the root, and move or remove this one, as [The README][readme] sets out                                                                                    |
+| `<folder>/ needs a README.md that says what goes in it`                                                                            | The repository keeps a documentation index, and the folder has no `README.md`                                                     | Add one that says what belongs in the folder                                                                                                                                  |
+| `<page>` with `its metadata needs a <field>`, `its heading and the title in its metadata differ` and the like                      | A page under `docs/` lacks a part that the index or its readers use                                                               | Add or correct the part the message names                                                                                                                                     |
 | `the first rule must be '* text=auto eol=lf'`                                                                                      | Another rule comes first in `.gitattributes`                                                                                      | Make `* text=auto eol=lf` the first rule, as [Line Endings & File Types][line-endings] sets out                                                                               |
 | `it needs 'root = true' before its first section` or `its [*] section needs '<key> = <value>'`                                     | `.editorconfig` lacks a line that [Editor Settings][editor-settings] gives every repository                                       | Add the line the message quotes                                                                                                                                               |
 | `starts with a byte order mark; save it as UTF-8 without one`                                                                      | `.gitattributes` or `.editorconfig` holds a hidden mark before its first character, which some editors write                      | Save the file as UTF-8 without a byte order mark, sometimes called a BOM                                                                                                      |
@@ -398,24 +421,30 @@ In 🔀 Pull Request, add `if: github.event.pull_request.state == 'open'`, so it
 
 ## 🔗 See Also
 
-- [Security & Secrets][security]: scanning for secrets, and what to do when one leaks.
-- [Continuous Integration & Delivery][ci]: the required checks, and how a workflow is pinned and
-  secured.
-- [Repository Hygiene][hygiene]: the root files, what never gets committed, and line endings.
-- [Universal Workflows][universal]: the rules a universal workflow meets, and how a repository calls
-  and pins one.
-- [Callers](../references/Callers.md): which of this repository's callers run it, and what each
-  grants.
-- [Documentation](../README.md): every page about what this repository provides.
+<!-- see also: picked from the pages, so write a link of your own above this block -->
+<!-- turn 0: a run a person starts moves to the next -->
 
-[security]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Security-&-Secrets.md
+_Related pages, picked automatically, up to four at a time._
+
+[Repository home](https://github.com/tannergolden/.github) · [Distribution index](README.md)
+
+- [Calling The Workflows](Calling-The-Workflows.md): How another repository on the account calls the
+  universal workflows.
+- [Callers](../references/Callers.md): Each of this repository's callers.
+- [Community Health Files](../references/Community-Health-Files.md): Each default file this
+  repository serves to the account's repositories.
+- [Changing A Universal Workflow](Changing-A-Universal-Workflow.md): How to change a universal
+  workflow in this repository.
+
+<!-- end of generated block -->
+
 [scanning]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Security-&-Secrets.md#scanning-for-secrets
 [leaks]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Security-&-Secrets.md#-when-a-secret-leaks
-[ci]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Continuous-Integration-&-Delivery.md
 [required-checks]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Continuous-Integration-&-Delivery.md#required-checks
 [tokens]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Continuous-Integration-&-Delivery.md#tokens--permissions
 [forks]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Continuous-Integration-&-Delivery.md#pull-requests-from-forks
 [runners]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Continuous-Integration-&-Delivery.md#runners-caches--provenance
+[upkeep]: ../operations/Weekly-Upkeep.md
 [hygiene]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Repository-Hygiene.md
 [holds]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Repository-Hygiene.md#-what-every-repository-holds
 [readme]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Repository-Hygiene.md#the-readme
@@ -425,7 +454,6 @@ In 🔀 Pull Request, add `if: github.event.pull_request.state == 'open'`, so it
 [never]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Repository-Hygiene.md#-what-never-gets-committed
 [large-files]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Repository-Hygiene.md#large-files
 [slips]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Repository-Hygiene.md#-when-something-slips-through
-[universal]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md
 [universal-rules]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#-the-universal-rules
 [grouping]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#grouping-shared-jobs-by-event
 [may-change]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#what-a-repository-may-change

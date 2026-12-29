@@ -410,11 +410,23 @@ This repository's run logs are public, so the summary and the log name a private
 
 ## 🔗 See Also
 
-- [Repository Settings][repository-settings]: every setting a run applies, and why.
-- [Branch Protection][branch-protection]: the rulesets, and what a run keeps and removes in each.
-- [Repository Labels][repository-labels]: the shared labels, and who applies each one.
-- [Security & Secrets][security]: how a token is held and how long it lives.
-- [Documentation](../README.md): every page about what this repository provides.
+<!-- see also: picked from the pages, so write a link of your own above this block -->
+<!-- turn 2: a run a person starts moves to the next -->
+
+_Related pages, picked automatically, up to four at a time._
+
+[Repository home](https://github.com/tannergolden/.github) · [Operations index](README.md)
+
+- [Calling The Workflows](../distribution/Calling-The-Workflows.md): How another repository on the
+  account calls the universal workflows.
+- [Changing A Universal Workflow](../distribution/Changing-A-Universal-Workflow.md): How to change a
+  universal workflow in this repository.
+- [Labels](../references/Labels.md): Each shared label, with the form, workflow or script that sets,
+  removes or reads it, on...
+- [Pull Request Triage](../distribution/Pull-Request-Triage.md): How the Pull Request Triage
+  workflow sizes and labels each pull request and...
+
+<!-- end of generated block -->
 
 [repository-settings]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Repository-Settings.md
 [branch-protection]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Branch-Protection.md

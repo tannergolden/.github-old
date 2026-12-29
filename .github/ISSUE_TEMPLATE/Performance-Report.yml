@@ -1,6 +1,7 @@
 name: ⚡ Performance Report
 description: Something slow, or using more memory, processor time or battery than it should.
-labels: ['type: performance', 'status: needs triage']
+labels: ['status: needs triage']
+type: Performance
 body:
   - type: markdown
     attributes:

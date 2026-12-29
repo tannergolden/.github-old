@@ -45,7 +45,8 @@ release holds and how each repository moves to one.
 
 Start with [Calling The Workflows](docs/distribution/Calling-The-Workflows.md) to call the workflows
 from a repository, or with [Community Health Files](docs/references/Community-Health-Files.md) to
-replace a default.
+replace a default. [Prompts](.agents/PROMPTS.md) holds ready-made requests to give an AI agent for
+work that only this repository has.
 
 ---
 
@@ -60,7 +61,7 @@ replace a default.
 
 ---
 
-## 🚀 Releases
+## 🔖 Releases
 
 This repository follows [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html) (SemVer).
 A repository calls the workflows at a release's version tag, such as `v1.2.0`.
@@ -114,8 +115,37 @@ also runs, and the version each tool is pinned to.
 
 ## 📜 License
 
-No license is granted: all rights reserved. Under GitHub's Terms of Service, other GitHub users can
-still view and fork this public repository, as GitHub's page _Licensing a repository_ explains.
+<!-- license: written from the license file, so change that file and not this block -->
+
+No license is granted: all rights reserved.
+
+| For you         | In short                                                                           |
+| :-------------- | :--------------------------------------------------------------------------------- |
+| **You may**     | View this repository, and fork it on GitHub, as GitHub's Terms of Service allow    |
+| **You may not** | Copy, change, share or sell any of it, or use it in other work, without permission |
+| **To ask**      | Contact [@tannergolden](https://github.com/tannergolden) before you use any of it  |
+
+<!-- end of generated block -->
+
+---
+
+## 🔗 See Also
+
+<!-- see also: picked from the pages, so write a link of your own above this block -->
+<!-- turn 1: a run a person starts moves to the next -->
+
+_Related pages, picked automatically, up to four at a time._
+
+[Documentation index](docs/README.md)
+
+- [Community Health Files](docs/references/Community-Health-Files.md): Each default file this
+  repository serves to the account's repositories.
+- [Changing A Universal Workflow](docs/distribution/Changing-A-Universal-Workflow.md): How to change
+  a universal workflow in this repository.
+- [Scripts](docs/references/Scripts.md): Each script in .github/scripts.
+- [Callers](docs/references/Callers.md): Each of this repository's callers.
+
+<!-- end of generated block -->
 
 ---
 

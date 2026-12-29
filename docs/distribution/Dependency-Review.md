@@ -195,24 +195,26 @@ In 🔀 Pull Request, add `if: github.event.pull_request.state == 'open'`, so it
 
 ## 🔗 See Also
 
-- [Dependency Management][dm]: the vulnerability rules and the license allowlist the review carries
-  out, and who approves an exception.
-- [Universal Workflows][universal]: why a private repository's caller drops the job, and how a
-  repository pins a release.
-- [Security & Secrets][flaws]: the scans for flaws every change passes, which leave vulnerable
-  dependencies to Dependency Management.
-- [Callers](../references/Callers.md): which of this repository's callers run it, and what each
-  grants.
-- [Documentation](../README.md): every page about what this repository provides.
+<!-- see also: picked from the pages, so write a link of your own above this block -->
+<!-- turn 0: a run a person starts moves to the next -->
 
-[dm]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Dependency-Management.md
+_Related pages, picked automatically, up to four at a time._
+
+[Repository home](https://github.com/tannergolden/.github) · [Distribution index](README.md)
+
+- [Callers](../references/Callers.md): Each of this repository's callers.
+- [Repository Settings Workflow](../operations/Repository-Settings-Workflow.md): How the Settings
+  workflow brings every repository the account owns...
+- [Calling The Workflows](Calling-The-Workflows.md): How another repository on the account calls the
+  universal workflows.
+
+<!-- end of generated block -->
+
 [dm-review]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Dependency-Management.md#dependency-review
 [license-policy]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Dependency-Management.md#-license-policy
-[universal]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md
 [grouping]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#grouping-shared-jobs-by-event
 [coping]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#coping-with-every-repository
 [pinning]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Universal-Workflows.md#pinning-a-release
-[flaws]: https://github.com/tannergolden/standards/blob/HEAD/docs/operations/Security-&-Secrets.md#scanning-for-flaws
 [forks]: https://github.com/tannergolden/standards/blob/HEAD/docs/distribution/Continuous-Integration-&-Delivery.md#pull-requests-from-forks
 
 ---

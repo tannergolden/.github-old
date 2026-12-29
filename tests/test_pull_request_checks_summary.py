@@ -26,7 +26,7 @@ def sha(n):
 
 def link(n):
     """Commit N as a summary links it."""
-    return f"[`{sha(n)[:12]}`]({SERVER}/owner/repo/pull/12/commits/{sha(n)})"
+    return f"[`{sha(n)[:7]}`]({SERVER}/owner/repo/pull/12/commits/{sha(n)})"
 
 
 def listed(*commits):
@@ -179,15 +179,15 @@ class SignOff(unittest.TestCase):
             f"| {link(2)} | its `Signed-off-by:` is not at the end, beside the co-authors: "
             "`Reviewed-by: Bo <…@…>` follows it |\n"
             f"| {link(3)} | the sign-off names another address than the commit's author email; "
-            f"compare them with `git log -1 --format='%ae%n%b' {sha(3)[:12]}` |\n"
+            f"compare them with `git log -1 --format='%ae%n%b' {sha(3)[:7]}` |\n"
             f"| {link(4)} | the sign-off names another address than the commit's author email, or "
             "`support@github.com`, set for `dependabot[bot]`; compare them with "
-            f"`git log -1 --format='%ae%n%b' {sha(4)[:12]}` |\n",
+            f"`git log -1 --format='%ae%n%b' {sha(4)[:7]}` |\n",
             result.summary,
         )
         assert_escaped(self, result.summary)
         # The annotations are as they were.
-        self.assertIn(f"::error title=Sign-off::Commit {sha(1)[:12]}: has no", result.log)
+        self.assertIn(f"::error title=Sign-off::Commit {sha(1)[:7]}: has no", result.log)
         self.assertEqual(result.log.count("::error title=Sign-off::"), 4)
 
     def test_a_malformed_sign_off_at_the_end_is_named_as_malformed(self):
@@ -206,7 +206,7 @@ class SignOff(unittest.TestCase):
                 result.summary,
             )
             self.assertIn(
-                f"::error title=Sign-off::Commit {sha(n)[:12]}: its sign-off, '{line}', is not "
+                f"::error title=Sign-off::Commit {sha(n)[:7]}: its sign-off, '{line}', is not "
                 "'Signed-off-by: Name <email>'\n",
                 result.log,
             )
@@ -222,7 +222,7 @@ class SignOff(unittest.TestCase):
             f"| {link(3)} | has no `Signed-off-by:`; merge with `--signoff` |\n", result.summary
         )
         self.assertIn(
-            f"::error title=Sign-off::Commit {sha(3)[:12]}: has no 'Signed-off-by:'; merge with "
+            f"::error title=Sign-off::Commit {sha(3)[:7]}: has no 'Signed-off-by:'; merge with "
             "--signoff\n",
             result.log,
         )
@@ -323,7 +323,7 @@ class SignOff(unittest.TestCase):
         self.assertIn(
             f"| {link(3)} | has no `Signed-off-by:`; merge with `--signoff` |\n", result.summary
         )
-        self.assertNotIn(sha(1)[:12], result.summary)
+        self.assertNotIn(sha(1)[:7], result.summary)
         result = self.back_merge(carried, release)
         self.assertEqual(result.code, 0, result.log)
         self.assertTrue(
@@ -821,7 +821,7 @@ class ConventionalCommits(unittest.TestCase):
         self.assertIn(
             f"<details><summary>1 commit checked</summary>\n\n- {link(2)} ", result.summary
         )
-        self.assertNotIn(sha(1)[:12], result.summary)
+        self.assertNotIn(sha(1)[:7], result.summary)
         self.assertIn("checked when they merged there: 1", result.log)
 
     def test_a_branch_that_cannot_be_compared_is_a_warning(self):
@@ -865,7 +865,7 @@ class ConventionalCommits(unittest.TestCase):
         self.assertNotIn("change 51", result.summary)
         self.assertEqual(result.summary.count("…and 5 more, listed in the log."), 2)
         self.assertEqual(result.log.count("::error title=Conventional commits::"), 55)
-        self.assertIn(f"{sha(55)[:12]} fix(auth): 🐛 change 55", result.log)
+        self.assertIn(f"{sha(55)[:7]} fix(auth): 🐛 change 55", result.log)
 
     def test_a_title_listed_in_the_log_cannot_run_a_workflow_command(self):
         # The runner reads a CR as the start of a new line, which could pass for a workflow
@@ -881,13 +881,11 @@ class ConventionalCommits(unittest.TestCase):
             result = self.check(commits, COMMITS="52", HEAD_REPOSITORY="someone/fork")
             self.assertEqual(result.code, 0, result.log)
             self.assertIn(
-                f"{sha(51)[:12]} fix(auth): 🐛 x ::warning title=Forged::Injected\n", result.log
+                f"{sha(51)[:7]} fix(auth): 🐛 x ::warning title=Forged::Injected\n", result.log
             )
             # A control character that is no whitespace shows as its code, so none can color or
             # hide part of the log.
-            self.assertIn(
-                f"{sha(52)[:12]} fix(auth): 🐛 x\\x1b[31m ##[warning]Forged\n", result.log
-            )
+            self.assertIn(f"{sha(52)[:7]} fix(auth): 🐛 x\\x1b[31m ##[warning]Forged\n", result.log)
             tokens.append(only_stopped(self, result.log))
         # A new token each run, so no title can name the one that resumes commands.
         self.assertNotEqual(*tokens)

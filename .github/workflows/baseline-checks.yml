@@ -206,11 +206,11 @@ jobs:
 
           def commit(value):
               """A commit the event or the report names, linked when it is a full SHA."""
-              return f"[`{value[:12]}`]({server}/{repo}/commit/{value})" if re.fullmatch(sha, value) else code(value)
+              return f"[`{value[:7]}`]({server}/{repo}/commit/{value})" if re.fullmatch(sha, value) else code(value)
 
           def compare(base, head):
               if re.fullmatch(sha, base) and re.fullmatch(sha, head):
-                  return f"[`{base[:12]}...{head[:12]}`]({server}/{repo}/compare/{base}...{head})"
+                  return f"[`{base[:7]}...{head[:7]}`]({server}/{repo}/compare/{base}...{head})"
               return code(f"{base}..{head}")
 
           def read(path):
@@ -246,7 +246,7 @@ jobs:
               where = compare(before, after)
           elif kind == "new":
               start = (f"This push created the {env('REF_TYPE', 'ref')} {code(ref)}" if re.fullmatch(r"0+", before)
-                       else f"This push moved {code(ref)} from {code(before[:12])}, a commit the clone does not hold")
+                       else f"This push moved {code(ref)} from {code(before[:7])}, a commit the clone does not hold")
               held = "on it that no other branch holds" if env("REF_TYPE") == "branch" else "in its history that no branch holds"
               lead = f"{start}, so no earlier commit marks where its new commits start. Scanned the commits {held}, for credentials."
               where = code(env("SCOPE", ""))
@@ -315,7 +315,7 @@ jobs:
                        for f in findings[:50]]
               if len(findings) > 50:
                   rows += ["", f"…and {len(findings) - 50} more, listed in the log."]
-                  logged("Findings:", (f"{f['RuleID']} in {f['File']}, line {f['StartLine']}, commit {f['Commit'][:12]}" for f in findings))
+                  logged("Findings:", (f"{f['RuleID']} in {f['File']}, line {f['StartLine']}, commit {f['Commit'][:7]}" for f in findings))
           elif outcome == "failed":
               icon, words = "❌", "could not finish"
               lead = f"Gitleaks stopped with exit code {env('STATUS')}, so the scan did not finish: {code(stopped())}"
@@ -550,7 +550,7 @@ jobs:
               # names it, and a live value on that line later still fails.
               whole = f["Fingerprint"].replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
               entry = whole.removeprefix(f"{f['Commit']}:")
-              print(f"::error file={esc(f['File'])},line={f['StartLine']},title=Secret scan::{f['RuleID']} in commit {f['Commit'][:12]}. If it is a credential, revoke it first, then rewrite a topic branch to drop it. On a long-lived branch it stays in the history, so add {whole} to .gitleaksignore. If it is not a credential, add {entry} to .gitleaksignore; for a value that recurs, add an allowlist to the Gitleaks configuration instead, starting it with [extend] and useDefault = true. A topic pull request reads both files from its base commit, so merge the change there in a pull request of its own, then push to this branch again: a re-run still reads the old base commit.")
+              print(f"::error file={esc(f['File'])},line={f['StartLine']},title=Secret scan::{f['RuleID']} in commit {f['Commit'][:7]}. If it is a credential, revoke it first, then rewrite a topic branch to drop it. On a long-lived branch it stays in the history, so add {whole} to .gitleaksignore. If it is not a credential, add {entry} to .gitleaksignore; for a value that recurs, add an allowlist to the Gitleaks configuration instead, starting it with [extend] and useDefault = true. A topic pull request reads both files from its base commit, so merge the change there in a pull request of its own, then push to this branch again: a re-run still reads the old base commit.")
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
               out.write(f"leaks-found={len(findings)}\n")
           PY
@@ -780,7 +780,8 @@ jobs:
           part, status = sys.argv[1], int(sys.argv[2])
           # The owner's .github, such as tannergolden/.github, in lower case, since GitHub
           # matches owner and repository names in any case.
-          dot_github = f"{os.environ['OWNER']}/.github".lower()
+          owner = f"{os.environ['OWNER']}/".lower()
+          dot_github = f"{owner}.github"
 
           def esc(value):
               """A workflow command property: its separators and line breaks escaped."""
@@ -795,9 +796,22 @@ jobs:
               release tag, such as v1.0.0 or v1.0.0-rc.4, which only the owner can move. zizmor
               1.33.1 counts only a commit ID of 40 characters as a pin, but .github is a SHA-256
               repository, whose IDs are 64, so the step judges these refs itself."""
-              commit = re.fullmatch(r"[0-9a-fA-F]{40}|[0-9a-fA-F]{64}", ref)
               release = re.fullmatch(r"v(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}(?:-rc\.[1-9][0-9]*)?", ref)
-              return bool(commit or release)
+              return commit(ref) or bool(release)
+
+          def commit(ref):
+              """Whether a ref is a full commit ID, of a SHA-1 or a SHA-256 repository."""
+              return bool(re.fullmatch(r"[0-9a-fA-F]{40}|[0-9a-fA-F]{64}", ref))
+
+          def pinned(uses):
+              """Whether a uses: value names another repository of the owner's at a ref that passes: a
+              reusable workflow as passes() has it, or an action at a full commit ID, since the
+              Actions setting that requires pinned actions refuses one at a tag."""
+              named = re.fullmatch(r"([^/\s@]+/[^/\s@]+)(/[^@]*)?@(.+)", unquoted(uses), re.S)
+              if not named or not named[1].lower().startswith(owner) or named[1].lower() == dot_github:
+                  return False
+              workflow = re.fullmatch(r"/\.github/workflows/[^/]+\.ya?ml", named[2] or "")
+              return passes(named[3]) if workflow else commit(named[3])
 
           def call(uses):
               """The repository, as written, and the ref of a uses: value, quoted or not, that names
@@ -922,12 +936,13 @@ jobs:
               primary = next((loc for loc in f["locations"] if loc["symbolic"]["kind"] == "Primary"), f["locations"][0])
               path = primary["symbolic"]["key"].get("Local", {}).get("verbatim_path", "").removeprefix("./")
               line = primary["concrete"]["location"]["start_point"]["row"] + 1
-              # An unpinned-uses finding names the uses: value it is on, as written, so one on the
-              # owner's .github at a ref that passes is dropped, and one on any other action stays.
-              # One at a ref that fails gives way to the step's own error, below, on the same uses:.
+              # An unpinned-uses finding names the uses: value it is on, as written, so one on a
+              # repository of the owner's at a ref that passes is dropped, and any other stays. One
+              # on the owner's .github at a ref that fails gives way to the step's own error, below,
+              # on the same uses:.
               uses = primary["concrete"].get("feature", "") if f["ident"] == "unpinned-uses" else ""
               named = call(uses)
-              if named and (passes(named[1]) or (path, line, uses) in failing):
+              if pinned(uses) or named and (passes(named[1]) or (path, line, uses) in failing):
                   continue
               severity = f["determinations"]["severity"]
               message = f"{f['desc']}: {primary['symbolic']['annotation']}"
@@ -1188,10 +1203,10 @@ jobs:
               sha = re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", head)
               if os.environ["EVENT"] == "pull_request":
                   number = os.environ["NUMBER"]
-                  commit = f"the merge commit `{head[:12]}`" if sha else "the merge commit"
+                  commit = f"the merge commit `{head[:7]}`" if sha else "the merge commit"
                   commit += f" of pull request [#{number}]({server}/{repo}/pull/{number}) into {code(os.environ['BASE_REF'])}"
               else:
-                  commit = f"commit [`{head[:12]}`]({server}/{repo}/commit/{head})" if sha else "the checked-out commit"
+                  commit = f"commit [`{head[:7]}`]({server}/{repo}/commit/{head})" if sha else "the checked-out commit"
                   commit += f" on {code(os.environ['REF_NAME'])}"
               never = ", ".join(code(g) for g in lines("NEVER")) or "nothing"
               if lines("ALLOWED"):
@@ -1327,6 +1342,47 @@ jobs:
               index_eol, _, attrs = info.split()[0], None, info.partition("attr/")[2]
               if index_eol in ("i/crlf", "i/mixed") and "eol=crlf" not in attrs and attrs.split() != ["-text"]:
                   problems.append((path, 0, f"is stored with {index_eol[2:].upper()} line endings; text files are stored with LF"))
+
+          # Pages: where docs/README.md holds the lines Weekly Upkeep writes its index between,
+          # each folder says what goes in it, and each page has the parts the index and its readers use.
+          def page(path):
+              return open(path, encoding="utf-8-sig", errors="replace").read() if os.path.isfile(path) else ""
+
+          if "docs/README.md" in tracked and re.search("^<!-- documentation index:", page("docs/README.md"), re.M):
+              folders = {path.split("/")[0] for path in tracked if "/" in path} - {".github"}
+              for path in tracked:
+                  parts = path.split("/")[:-1]
+                  if parts[:1] == ["docs"]:
+                      folders |= {"/".join(parts[:n]) for n in range(1, len(parts) + 1)}
+              for folder in sorted(folders):
+                  if f"{folder}/README.md" not in tracked:
+                      problems.append((f"{folder}/README.md", 0, f"{folder}/ needs a README.md that says what goes in it"))
+              for path in sorted(p for p in tracked if p.startswith("docs/") and p.endswith(".md") and page(p)):
+                  body = page(path)
+                  opening = re.match(r"\s*<!--\n(.*?)\n-->", body, re.S)
+                  if not opening:
+                      problems.append((path, 1, "needs its metadata first, in an HTML comment: title, description and type"))
+                  fields = {}
+                  for key, value in re.findall(r"^(\w+):[ \t]*(\S.*)$", opening[1] if opening else "", re.M):
+                      quoted = re.fullmatch(r"'(.*)'|\"(.*)\"", value.strip())
+                      fields[key] = " ".join((quoted[1] or quoted[2] or "").replace("''", "'").split()) if quoted else value.strip()
+                  for key in ("title", "description", "type") if opening else ():
+                      if not fields.get(key):
+                          problems.append((path, 1, f"its metadata needs a {key}"))
+                  # The heading, past the metadata and any code, whose lines can start with a # too.
+                  plain = re.sub(r"^(`{3,}|~{3,}).*?^\1|<!--.*?-->", lambda m: re.sub(r"[^\n]", " ", m[0]), body, flags=re.M | re.S)
+                  heading = re.search(r"^# +(.+?)\s*$", plain, re.M)
+                  if not heading:
+                      problems.append((path, 0, "needs a title, as its one '# ' heading"))
+                      continue
+                  at = plain.count("\n", 0, heading.start()) + 1
+                  if fields.get("title") and fields["title"] != " ".join(heading[1].split()):
+                      problems.append((path, at, "its heading and the title in its metadata differ"))
+                  center = '<div align="center">'
+                  if plain.rfind(center, 0, heading.start()) <= plain.rfind("</div>", 0, heading.start()):
+                      problems.append((path, at, f"its title goes in a centered header, in {center}"))
+                  if "](#top)" not in plain[max(plain.rfind(center), heading.end()):]:
+                      problems.append((path, 0, "needs its footer: a centered block at the end that links back to #top"))
 
           def esc(value):
               return str(value).replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A").replace(":", "%3A").replace(",", "%2C")

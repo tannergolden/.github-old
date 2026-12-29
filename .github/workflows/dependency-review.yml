@@ -157,7 +157,7 @@ jobs:
           problems = vulnerable + forbidden + unresolved
 
           base, head, sha = env("BASE_SHA", ""), env("HEAD_SHA", ""), r"[0-9a-f]{40}|[0-9a-f]{64}"
-          compared = (f"[`{base[:12]}...{head[:12]}`]({server}/{repo}/compare/{base}...{head})"
+          compared = (f"[`{base[:7]}...{head[:7]}`]({server}/{repo}/compare/{base}...{head})"
                       if re.fullmatch(sha, base) and re.fullmatch(sha, head) else code(f"{base}...{head}"))
           pull = f"pull request [#{number}]({server}/{repo}/pull/{number}), {compared}"
           scope = f"the dependency changes of {pull}"

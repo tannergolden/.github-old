@@ -119,8 +119,8 @@ jobs:
           def commit_link(home, oid):
               """A commit, linked where it lives when its repository and ID are ones GitHub could give."""
               if home and re.fullmatch(r"[0-9a-f]{40,64}", oid):
-                  return f"[`{oid[:12]}`]({home}/commit/{oid})"
-              return code(oid[:12])
+                  return f"[`{oid[:7]}`]({home}/commit/{oid})"
+              return code(oid[:7])
 
           def summary(icon, outcome, lead):
               # Every outcome names the event and what the run read, then each issue whose status
