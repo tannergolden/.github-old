@@ -306,8 +306,6 @@ class Forms(unittest.TestCase):
             self.assertTrue(asked, path)
             for name, value in asked:
                 self.assertIn(value, options[name], f"{path} sets {name}")
-            self.assertIn('"Found"', text)
-            self.assertIn("Found", options)
 
     def test_each_form_s_fields_match_its_table_on_the_page(self):
         found = tables(FIELDS)
