@@ -1,6 +1,7 @@
 """Documentation Index: the block the script writes from the pages, and how it offers the result,
 against a fake GitHub that keeps real git objects, so every tree and commit is one git accepts."""
 
+import base64
 import contextlib
 import datetime
 import importlib.util
@@ -1033,11 +1034,14 @@ class GitHub:
 STALE = {"docs/README.md": EMPTY, "docs/A.md": page("One: more"), "docs/B.md": page("Two")}
 
 
-class Offers(Docs):
+class Runs(Docs):
+    """Runs of the script on a checkout, against a pretend GitHub."""
+
     def github(self, files=STALE, **about):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.write(files)
+        subprocess.run(["git", "init", "-q", "."], cwd=self.root, check=True)
         return GitHub(folder.name, files, **about)
 
     def go(self, github, code=0, job="documentation-index", cron="", event="schedule"):
@@ -1094,6 +1098,8 @@ class Offers(Docs):
         where, _, query = address.partition("?")
         return address, where, dict(urllib.parse.parse_qsl(query))
 
+
+class Offers(Runs):
     def test_a_stale_index_waits_on_a_branch_with_one_issue_that_links_its_pull_request(self):
         for ids in ("sha256", "sha1"):
             with self.subTest(ids):
@@ -1353,10 +1359,11 @@ class Offers(Docs):
             "docs/C.md": page("Three", status="draft"),
         }
         github = self.github(files)
-        for job in index.JOBS:
+        offers = {name: job for name, job in index.JOBS.items() if job.branch}
+        for job in offers:
             self.go(github, job=job)
         self.assertEqual(
-            sorted(i["title"] for i in github.issues), sorted(j.issue for j in index.JOBS.values())
+            sorted(i["title"] for i in github.issues), sorted(j.issue for j in offers.values())
         )
         for job, paths in (
             ("documentation-index", "docs/README.md"),
@@ -1425,9 +1432,181 @@ class Offers(Docs):
             )
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("written: docs/README.md", r.stdout)
-        self.assertIn("License section: only GitHub names a license", r.stdout)
+        for name in ("License section", "Repository links"):
+            self.assertIn(f"{name}: it needs GitHub's answers", r.stdout)
         self.assertEqual(index.written(self.root).fresh, {})
         self.assertEqual(github.calls, [])
+
+
+class RepositoryLinks(Runs):
+    """The links to the owner's repositories, followed on a GitHub that holds one other, `rules`."""
+
+    HERE = f"{SERVER}/{REPO.split('/')[0]}"
+    GUIDE = "# 📏 Guide\n\n## 🧪 Tests & Checks\n\n## `Two` words\n\n## Same\n\n## Same\n"
+
+    def follow(self, text, code=0, private=False, **more):
+        """One run over a page that holds TEXT. Gives the GitHub, the log and the summary."""
+        github = self.github({"docs/A.md": text}, private=private)
+        other = self.github({"docs/A-&-B.md": self.GUIDE, "LICENSE": "x"})
+        self.write({"docs/A.md": text})
+        subprocess.run(["git", "add", "docs"], cwd=self.root, check=True)
+        real, start = github.answer, f"repos/{REPO.split('/')[0]}/rules"
+
+        def answer(method, path, body):
+            if path == start:
+                return {"private": False}
+            if not path.startswith(f"{start}/"):
+                return (
+                    None
+                    if path.startswith("repos/") and REPO not in path
+                    else real(method, path, body)
+                )
+            what, _, name = path.removeprefix(f"{start}/git/").partition("/")
+            if what == "blobs":
+                text = other.git("cat-file", "blob", name).encode("utf-8")
+                return {"content": base64.b64encode(text).decode("ascii")}
+            self.assertEqual(what, "trees")
+            if name.partition("?")[0] not in ("HEAD", "v1.0.0"):
+                return None
+            names = ("-r", "-t", "--format=%(path)%x00%(objectname)", other.base)
+            rows = [line.split("\0") for line in other.git("ls-tree", *names).split("\n")]
+            return {"tree": [{"path": p, "sha": s} for p, s in rows], "truncated": False}
+
+        github.answer = answer
+        return github, *self.go(github, code, "repository-links", **more)
+
+    def test_a_link_that_leads_somewhere_is_passed(self):
+        for link in (
+            "rules",
+            "rules.git",
+            "rules#readme",
+            "rules/issues/7",
+            "rules/tree/HEAD",
+            "rules/tree/HEAD/docs",
+            "rules/tree/HEAD/docs/",
+            "rules/blob/v1.0.0/LICENSE",
+            "rules/blob/HEAD/docs/A-&-B.md",
+            "rules/blob/HEAD/docs/A-%26-B.md",
+            "rules/blob/HEAD/docs/A-&-B.md#-guide",
+            "rules/blob/HEAD/docs/A-&-B.md#-tests--checks",
+            "rules/blob/HEAD/docs/A-&-B.md#two-words",
+            "rules/blob/HEAD/docs/A-&-B.md#same-1",
+            "rules/blob/HEAD/docs/A-&-B.md?plain=1#L10-L20",
+        ):
+            with self.subTest(link):
+                github, _, summary = self.follow(
+                    f"[a]({self.HERE}/{link}) and <{self.HERE}/{link}>"
+                )
+                self.assertIn("✅ Repository links: up to date", summary)
+                self.assertEqual(github.writes(), [])
+
+    def test_a_link_that_leads_nowhere_is_listed_with_its_line_and_why(self):
+        for link, why in (
+            ("gone", "No public repository has that name"),
+            ("rules/blob/v9/LICENSE", "It has no long-lived branch, tag or commit v9"),
+            ("rules/blob/HEAD/docs/B.md", "Nothing is at that path"),
+            ("rules/blob/HEAD/docs/a-&-b.md", "Nothing is at that path"),
+            (
+                "rules/blob/HEAD/guides/A-&-B.md",
+                "Nothing is at that path, but `docs/A-&-B.md` has its name",
+            ),
+            ("rules/tree/HEAD/tests", "Nothing is at that path"),
+            (
+                "rules/blob/HEAD/docs/A-&-B.md#same-2",
+                "The page is there, but not that heading; the closest is `#same-1`",
+            ),
+            ("rules/blob/HEAD/docs/A-&-B.md#zzz", "The page is there, but not that heading"),
+        ):
+            with self.subTest(link):
+                github, log, summary = self.follow(f"One.\n\n[a]: {self.HERE}/{link}\n")
+                [issue] = github.issues
+                self.assertEqual(issue["title"], index.JOBS["repository-links"].issue)
+                at = f"{SERVER}/{REPO}/blob/{github.base}/docs/A.md?plain=1#L3"
+                row = f"| [`docs/A.md`]({at}), line 3 | `{self.HERE}/{link}` | {why} |"
+                self.assertIn(row, issue["body"])
+                self.assertIn(row, summary)
+                self.assertIn("1 link to other repositories leads nowhere.", log)
+                self.assertEqual({call[1] for call in github.writes()}, {f"repos/{REPO}/issues"})
+
+    def test_an_address_that_is_no_link_is_not_followed(self):
+        gone = f"{self.HERE}/gone"
+        for text in (
+            f"`{gone}`",
+            f"```\n{gone}\n```",
+            f"<!-- {gone} -->",
+            f"{self.HERE}/<name>",
+            f"{self.HERE}/gone/blob/<ref>/a.md",
+            f"{SERVER}/another/gone",
+            "https://example.com/gone",
+        ):
+            with self.subTest(text):
+                github, _, summary = self.follow(text)
+                self.assertNotIn("to mend", summary)
+                self.assertEqual(github.issues, [])
+
+    def test_punctuation_after_an_address_is_not_part_of_it(self):
+        text = (
+            f"See {self.HERE}/rules. ({self.HERE}/rules) **{self.HERE}/rules**, {self.HERE}/rules/."
+        )
+        self.assertIn("up to date", self.follow(text)[2])
+
+    def test_a_private_repository_passes_over_one_it_may_not_read(self):
+        text = f"[a]({self.HERE}/gone) [b]({self.HERE}/gone/blob/HEAD/a.md)"
+        self.assertIn("up to date", self.follow(text, private=True)[2])
+        self.assertIn("2 links to mend", self.follow(text)[2])
+
+    @needs_yq
+    def test_one_issue_is_kept_and_closed_once_each_link_is_mended(self):
+        github, _, _ = self.follow(f"[a]({self.HERE}/gone)")
+        self.go(github, job="repository-links")
+        self.assertEqual(github.writes(), [], "the same list is not written twice")
+        self.write({"docs/A.md": f"[a]({self.HERE}/gone) [b]({self.HERE}/lost)"})
+        self.go(github, job="repository-links")
+        [issue] = github.issues
+        self.assertIn("/lost`", issue["body"])
+        self.assertEqual(misfiled("Documentation-Report.yml", issue["body"]), [])
+        self.assertEqual(issue["labels"], [index.REPORT_LABEL])
+        self.write({"docs/A.md": f"[a]({self.HERE}/rules)"})
+        self.go(github, job="repository-links")
+        self.assertEqual([i["state"] for i in github.issues], ["closed"])
+        self.write({"docs/A.md": f"[a]({self.HERE}/gone)"})
+        self.go(github, job="repository-links")
+        self.assertEqual([i["state"] for i in github.issues], ["open"])
+
+    def test_without_issues_the_summary_alone_lists_them(self):
+        github = self.github({"docs/A.md": "x"}, has_issues=False)
+        with (
+            mock.patch.object(index, "followed", None),
+            mock.patch.dict(
+                index.JOBS,
+                {
+                    "repository-links": index.JOBS["repository-links"]._replace(
+                        find=lambda root: index.Found(["A.md"], {"A.md": [(1, "gone", "no")]}, [])
+                    )
+                },
+            ),
+        ):
+            _, summary = self.go(github, job="repository-links")
+        self.assertIn("/gone` | No |", summary)
+        self.assertEqual(github.writes(), [])
+
+    def test_each_repository_and_page_is_asked_for_once(self):
+        link = f"[a]({self.HERE}/rules/blob/HEAD/docs/A-&-B.md#same) "
+        github, _, _ = self.follow(link * 9)
+        asked = [path for _, path in github.calls if "/rules" in path]
+        self.assertEqual(len(asked), 3, asked)
+
+    def test_a_long_list_is_cut_to_what_an_issue_takes(self):
+        text = "".join(f"[a]({self.HERE}/gone/blob/HEAD/{n}{'x' * 200}.md)\n" for n in range(90))
+        body = self.follow(text)[0].issues[0]["body"]
+        self.assertIn("| …and 30 more | | |", body)
+        self.assertIn("90 links on 1 page lead nowhere.", body)
+        self.assertLess(len(body), 65_536)
+
+    def test_a_page_with_no_such_link_needs_nothing(self):
+        github, _, summary = self.follow("One.")
+        self.assertIn("➖ Repository links: none here", summary)
+        self.assertEqual(github.writes(), [])
 
 
 @needs_yq
@@ -1437,6 +1616,7 @@ class Workflow(unittest.TestCase):
         "related-links": "Pick the related links",
         "license-section": "Write the License section",
         "status-notices": "Write the status notices",
+        "repository-links": "Follow the links to other repositories",
     }
 
     def test_the_step_hands_the_script_what_it_reads(self):

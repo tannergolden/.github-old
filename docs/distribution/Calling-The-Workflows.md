@@ -97,7 +97,7 @@ Then copy each caller from this repository's caller of the same name:
    A private repository's runs draw on the account's Actions minutes, and GitHub bills each job at
    least one whole minute. So a pull request costs it about 13 minutes when it opens, and 12 for
    each later push or edit. Each push to a long-lived branch costs 7, and each scheduled run 15. A
-   daily cron alone comes to about 456 minutes a month, and a weekly one to about 65.
+   daily cron alone comes to about 487 minutes a month, and a weekly one to about 70.
 
    All the account's private repositories share one monthly allowance, which GitHub's page _GitHub
    Actions billing_ gives, so prefer the weekly cron where there are several. Once it is used up,

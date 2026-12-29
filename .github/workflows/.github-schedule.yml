@@ -80,6 +80,6 @@ jobs:
     name: documentation-upkeep
     permissions:
       contents: write # put each fresh part on a branch of its own
-      issues: write # keep the issues that link the pull requests to open
+      issues: write # keep the issues that link the pull requests to open and list the links to mend
       pull-requests: read # find a pull request already open from such a branch
     uses: ./.github/workflows/documentation-upkeep.yml

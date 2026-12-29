@@ -1,8 +1,8 @@
 <!--
 title: '📇 DOCUMENTATION UPKEEP'
-description: 'How the Documentation Upkeep workflow keeps the index, the related links, the License section of the README and the status notices in step with the pages: the lines each goes between, where each part comes from, when the related links change, how to run it by hand, the issue that links the pull request, and each warning. Read it before you add the index to a README, call the workflow or change it, or when an index, a link or a notice is wrong.'
+description: 'How the Documentation Upkeep workflow keeps the index, the related links, the License section of the README and the status notices in step with the pages, and finds links to other repositories that lead nowhere: the lines each part goes between, where it comes from, when the related links change, how to run it by hand, the issue that links the pull request, and each warning. Read it before you add the index to a README, call the workflow or change it, or when an index, a link or a notice is wrong.'
 type: reference
-keywords: [documentation upkeep, documentation index, related links, see also, license section, rights, docs readme, generated index, weekly, folder readme, status, draft, deprecated, archived, verified, pull request link]
+keywords: [documentation upkeep, documentation index, related links, see also, license section, rights, docs readme, generated index, weekly, folder readme, status, draft, deprecated, archived, verified, broken links, repository links, pull request link]
 -->
 
 <!-- markdownlint-disable MD041 -->
@@ -25,7 +25,7 @@ _You open each pull request with one link._
 
 Documentation Upkeep, [`documentation-upkeep.yml`](../../.github/workflows/documentation-upkeep.yml),
 reads every page under `docs/` on the default branch and brings up to date what follows from them.
-It holds four jobs, and each runs
+It holds five jobs, and each runs
 [`documentation-upkeep.py`](../../.github/scripts/documentation-upkeep.py) for its own part:
 
 - **Documentation index** writes the index of `docs/` from what each page says of itself.
@@ -33,12 +33,13 @@ It holds four jobs, and each runs
   changes them every three months.
 - **License section** says in the root `README.md` what the repository's license allows.
 - **Status notices** warns under a page's title when the page is a draft, old or no longer holds.
+- **Repository links** lists the links to the owner's repositories that lead nowhere.
 
 None writes to a long-lived branch or opens a pull request of its own. A pull request a workflow
 opens needs a setting that also lets workflows approve pull requests, which
 [Repository Settings][settings] keeps off, and its checks wait for a person. So each job leaves its
 change on a branch, and one issue holds a link. You open the pull request with it, and its checks
-run at once.
+run at once. Repository links changes nothing, and its issue is a list.
 
 Of this repository's callers, only [⏰ Schedule](../../.github/workflows/.github-schedule.yml) calls
 it. On its daily run the jobs do their work on Mondays, in UTC, and pass at once on other days, as
@@ -237,6 +238,31 @@ The notice goes between two lines the job writes itself:
 
 ---
 
+## 🌉 Finding Links That Lead Nowhere
+
+A pull request's checks follow the links inside a repository. A link to another one breaks later,
+when a page there is moved, renamed or given another heading, and no check here sees it. Once a
+week, Repository links follows each link that the repository's Markdown has to a repository of the
+same owner, and keeps one issue that lists those that lead nowhere, laid out as a
+[Documentation Report][workflow-issues]:
+
+| The link goes to            | It leads nowhere when                                                         |
+| :-------------------------- | :---------------------------------------------------------------------------- |
+| A repository                | No public repository has that name                                            |
+| A branch, a tag or a commit | The repository has none of that name. A topic branch's name counts as missing |
+| A file or a folder          | Nothing is at that path                                                       |
+| A heading of a page         | The page has no heading, or name, at that address                             |
+
+- **You mend each link by hand**, since only a person knows where it should lead now. The issue
+  names the closest heading, or the one file elsewhere with the same name, where there is one. The
+  run after you mend the last link closes the issue.
+- **An address in code, or with a placeholder** such as `<name>`, is an example, so it is not
+  followed. Neither is a link to an issue, a pull request or another of GitHub's own pages.
+- **In a private repository**, a link to a repository the run cannot read is passed over. It may be
+  a private one, which the run's token cannot tell from one that does not exist.
+
+---
+
 ## 🔧 The Jobs
 
 Each job checks out the default branch and compares its part with what the pages say. What it does
@@ -246,6 +272,7 @@ next depends on what it finds:
 - **Everything is right**: it passes, as `up to date`. It closes its issue if that is open, and
   deletes its branch if no pull request uses it.
 - **Something is out of date**: it offers the fresh one, as below, and passes, as `out of date`.
+  Repository links lists what it found in its issue instead, and passes, as `<number> links to mend`.
 
 To offer a change, a job works through these steps:
 
@@ -268,6 +295,7 @@ To offer a change, a job works through these steps:
 | Related links       | `docs/related-links`       | 📚 See Also links are out of date                                |
 | License section     | `docs/license-section`     | 📚 The License section in `README.md` does not match the license |
 | Status notices      | `docs/status-notices`      | 📚 Status notices in `docs/` do not match their pages            |
+| Repository links    | None                       | 📚 Broken links to other repositories need a new target          |
 
 Each commit's title takes an emoji that none of the last hundred commits' titles holds, while one is
 left. A page with neither a `description:` nor a bold line gets an empty row and a warning.
@@ -303,6 +331,7 @@ the API with the run's own token.
 | Related links       | `related-links`       | `contents: write`: put the fresh links on a branch of its own<br />`issues: write`: keep the issue that links the pull request to open<br />`pull-requests: read`: find the pull request already open from that branch   |
 | License section     | `license-section`     | `contents: write`: put the fresh section on a branch of its own<br />`issues: write`: keep the issue that links the pull request to open<br />`pull-requests: read`: find the pull request already open from that branch |
 | Status notices      | `status-notices`      | `contents: write`: put the fresh notices on a branch of its own<br />`issues: write`: keep the issue that links the pull request to open<br />`pull-requests: read`: find the pull request already open from that branch |
+| Repository links    | `repository-links`    | `contents: read`: read each page<br />`issues: write`: keep the issue that lists the links to mend                                                                                                                       |
 
 <!-- end of generated block -->
 
@@ -321,7 +350,7 @@ jobs:
     name: documentation-upkeep
     permissions:
       contents: write # put the fresh index on a branch of its own; put the fresh links on a branch of its own; put the fresh section on a branch of its own; put the fresh notices on a branch of its own
-      issues: write # keep the issue that links the pull request to open
+      issues: write # keep the issue that links the pull request to open; keep the issue that lists the links to mend
       pull-requests: read # find the pull request already open from that branch
     uses: tannergolden/.github/.github/workflows/documentation-upkeep.yml@<version>
 ```
@@ -343,6 +372,7 @@ jobs:
 | `README.md has the line that starts the license, but no '<line>' after it`   | The block's last line is gone. The job fails                                       | Put the line back                                                                        |
 | `<page>: a status notice starts, but …`                                      | The notice's last line is gone. The job fails                                      | Put the line back                                                                        |
 | `<page>: it has no title for a status notice to go under`                    | The page has a status and no title. The job fails                                  | Give the page its title                                                                  |
+| `<number> links to other repositories lead nowhere.`                         | A page they lead to was moved, renamed or removed                                  | Mend each link the issue lists                                                           |
 | `The branch <branch> ends in a commit this workflow did not make, …`         | A person committed to the job's branch                                             | Merge the branch through a pull request, or delete it                                    |
 | `This repository has issues turned off, …`                                   | The job has no issue to keep the link in                                           | Open the link from the run's summary, or turn issues on                                  |
 | `<method> <path>: <answer>`                                                  | A call to GitHub failed. The job fails, and the summary says `could not finish`    | Read GitHub's answer and fix its cause. The next run finishes what this one left         |

@@ -1,5 +1,5 @@
-"""Keep the parts of the documentation that follow from the pages in step with them, and offer each
-change for review.
+"""Keep the parts of the documentation that follow from the pages in step with them, offer each
+change for review, and name the links to other repositories that lead nowhere.
 
 The Documentation Upkeep workflow runs this once for each of its jobs, on a checkout of the default
 branch:
@@ -35,16 +35,22 @@ branch:
       <!-- status notice: written from the metadata above, so change that and not this block -->
       <!-- end of generated block -->
 
+- Repository links follows each link a page has to one of the owner's repositories, and keeps one
+  issue that lists those that lead nowhere. It changes no page: only a person knows where a link
+  should lead now.
+
 On a daily schedule each does its work on Mondays, in UTC, and in any other run at once.
 
-A job writes nothing to the default branch. When its part is out of date, it puts the fresh one on
-a branch of its own, in one commit, and keeps one issue with a link that opens the pull request,
-filled in. A person opens it, so its checks run as they do for anyone's.
+The jobs write nothing to the default branch. When a job's part is out of date, it puts the fresh
+one on a branch of its own, in one commit, and keeps one issue with a link that opens the pull
+request, filled in. A person opens it, so its checks run as they do for anyone's.
 
-With no REPOSITORY in the environment, as on a computer, it does the work of each job but License
-section in the folder it runs in, and calls no API. Only GitHub names a license.
+With no REPOSITORY in the environment, as on a computer, it does the work of the jobs that need no
+answer from GitHub, in the folder it runs in, and calls no API: all but the License section and the
+Repository links.
 """
 
+import base64
 import calendar
 import collections
 import datetime
@@ -535,7 +541,7 @@ class Found(NamedTuple):
     """What a job found."""
 
     held: list  # each file its part is in
-    fresh: dict  # the whole text of each file where that part is out of date
+    fresh: dict  # the whole text of each file where that part is out of date, or its broken links
     silent: list  # each page with nothing that says what it covers
 
 
@@ -809,25 +815,133 @@ def statuses(root):
     return Found(held, fresh, [])
 
 
+def linked(text, server, owner):
+    """Each link of TEXT to a repository of OWNER, with its line, as the address stands."""
+    start = re.compile(rf"{re.escape(server)}/{re.escape(owner)}/([^\s<>\"'`\]|]+)(<?)", re.I)
+    for number, (line, plain) in enumerate(outline(text), 1):
+        # Code shows an address, and does not link it.
+        for found in start.finditer(re.sub(r"`[^`]*`", "", line) if plain else ""):
+            address = found[1]
+            while address.count(")") > address.count("("):
+                address = address[: address.rindex(")")]
+            if not found[2]:  # one that goes on with a placeholder is an example
+                yield number, address.rstrip(".,;:!?*_")
+
+
+def anchors(text):
+    """The addresses inside a page: one for each heading, as GitHub makes it, and each name set."""
+    count, found = (
+        collections.Counter(),
+        set(re.findall(r"<[^>]*?\b(?:id|name)=\"([^\"]+)\"", text)),
+    )
+    for line, plain in outline(text):
+        heading = re.match(r" {0,3}#{1,6}\s+(.+?)\s*#*\s*$", line) if plain else None
+        if not heading:
+            continue
+        said = re.sub(r"!?\[([^\]]*)\](?:\([^)]*\)|\[[^\]]*\])", r"\1", heading[1]).lower()
+        kinds = ((c, unicodedata.category(c)) for c in said)
+        kept = (c for c, kind in kinds if c in "- " or kind[0] in "LM" or kind in ("Nd", "Pc"))
+        name = "".join(kept).replace(" ", "-")
+        found.add(f"{name}-{count[name]}" if count[name] else name)
+        count[name] += 1
+    return found
+
+
+class Repositories:
+    """What the owner's repositories hold, asked of GitHub once for each."""
+
+    def __init__(self, repo):
+        self.repo, self.owner, self.known = repo, repo.split("/")[0], {}
+
+    def ask(self, path):
+        if path not in self.known:
+            self.known[path] = api(path, missing={})
+        return self.known[path]
+
+    def wrong(self, address):
+        """Why ADDRESS, the part after the owner, leads nowhere, or an empty string."""
+        address, _, anchor = address.partition("#")
+        name, kind, ref, path = [*address.partition("?")[0].split("/", 3), "", "", ""][:4]
+        repo = f"repos/{self.owner}/{name.removesuffix('.git')}"
+        if not name:
+            return ""
+        if not self.ask(repo):
+            # From a private repository, the run's token cannot tell one it may not read from none.
+            private = self.ask(f"repos/{self.repo}").get("private")
+            return "" if private else "no public repository has that name"
+        if kind not in ("blob", "tree") or not ref:
+            return ""
+        tree = self.ask(f"{repo}/git/trees/{ref}?recursive=1")
+        if not tree:
+            return f"it has no long-lived branch, tag or commit {urllib.parse.unquote(ref)}"
+        path = urllib.parse.unquote(path).strip("/")
+        held = {item["path"]: item for item in tree["tree"]}
+        if path and path not in held:
+            # GitHub cuts a very long list short, and then one path is asked for alone.
+            asked = f"{repo}/contents/{urllib.parse.quote(path)}?ref={ref}"
+            if tree.get("truncated") and self.ask(asked):
+                return ""
+            namesakes = [other for other in held if other.split("/")[-1] == path.split("/")[-1]]
+            hint = f", but {code(namesakes[0])} has its name" if len(namesakes) == 1 else ""
+            return f"nothing is at that path{hint}"
+        # One to a line of a file, such as L10-L20, names no heading.
+        lines = re.fullmatch(r"L\d+(C\d+)?(-L\d+(C\d+)?)?", anchor)
+        if not anchor or lines or not path.lower().endswith(".md") or path not in held:
+            return ""
+        page = self.ask(f"{repo}/git/blobs/{held[path]['sha']}")
+        text = base64.b64decode(page["content"]).decode("utf-8", "replace").replace("\r\n", "\n")
+        wanted, there = urllib.parse.unquote(anchor).lower(), {n.lower() for n in anchors(text)}
+        if wanted in there:
+            return ""
+        close = difflib.get_close_matches(wanted, sorted(there), 1)
+        hint = f"; the closest is {code('#' + close[0])}" if close else ""
+        return f"the page is there, but not that heading{hint}"
+
+
+def followed(root):
+    """The links of each page to the owner's repositories that lead nowhere."""
+    env, held, fresh = os.environ, [], {}
+    there = Repositories(env["REPOSITORY"])
+    for path in tracked(root):
+        text = (root / path).read_bytes().decode("utf-8").replace("\r\n", "\n")
+        links = list(linked(text, env["SERVER_URL"], there.owner))
+        if links:
+            held.append(path.as_posix())
+        wrong = [(line, link, why) for line, link in links if (why := there.wrong(link))]
+        if wrong:
+            fresh[path.as_posix()] = wrong
+    return Found(held, fresh, [])
+
+
+def tracked(root):
+    """The Markdown files Git tracks."""
+    args = ["git", "ls-files", "-z", "--", "*.md"]
+    r = subprocess.run(args, cwd=root, capture_output=True, check=False)
+    if r.returncode:
+        raise ValueError(f"git ls-files: {r.stderr.decode('utf-8', 'replace').strip()}")
+    paths = [pathlib.PurePosixPath(p) for p in r.stdout.decode("utf-8").split("\0") if p]
+    return [p for p in paths if (root / p).is_file() and not (root / p).is_symlink()]
+
+
 class Job(NamedTuple):
-    """What one job keeps, and the words it offers a change with."""
+    """What one job keeps, and the words it offers a change with. With no branch, it reports."""
 
     name: str  # as its check shows it
     find: Callable  # what reads the pages
-    branch: str
     issue: str  # the title of the one issue it keeps
-    subject: str  # the commit's title, after its emoji
-    emoji: str  # one for each title: the first that no recent commit's title holds
     none: str  # why there is nothing for it here
     fine: str  # what its files match, once they do
     stale: str  # what happened, for the issue, the commit and the pull request
     why: str  # what brings it about, for the issue
     cost: str  # what it does to a reader until it is mended, for the issue
-    bullet: str  # what the commit does, before the names of the files
-    left: str
-    passed: str  # what was checked
-    doubt: str  # what was not
-    risk: str
+    branch: str = ""
+    subject: str = ""  # the commit's title, after its emoji
+    emoji: str = ""  # one for each title: the first that no recent commit's title holds
+    bullet: str = ""  # what the commit does, before the names of the files
+    left: str = ""
+    passed: str = ""  # what was checked
+    doubt: str = ""  # what was not
+    risk: str = ""
 
 
 JOBS = {
@@ -912,6 +1026,18 @@ JOBS = {
         passed="each notice matches the metadata of its page",
         doubt="whether the claims a notice calls old still hold.",
         risk="A notice on a page that holds is the sign of a problem, and comes from its metadata.",
+    ),
+    "repository-links": Job(
+        name="Repository links",
+        find=followed,
+        issue="📚 Broken links to other repositories need a new target",
+        none="No page links to a repository of this one's owner.",
+        fine="Every link to another repository leads somewhere",
+        stale="What these links lead to was moved, renamed or removed.",
+        why="Each run follows every link from a page here to a repository of the same owner, down "
+        "to the heading. A page there can change without a run here, so a link breaks unseen.",
+        cost="A reader who follows one meets a page that is not there, or lands at the top of a "
+        "long page with nothing to say which part was meant.",
     ),
 }
 BOT = "github-actions[bot]"
@@ -1165,6 +1291,14 @@ class Offer:
         by = f", in [this run]({self.server}/{self.repo}/actions/runs/{run})" if run else ""
         return f"{code(self.default)} at {at}, read on {day.day} {day:%B %Y}{by}."
 
+    def opened(self, body):
+        """The issue, opened with BODY and the form's label. GitHub makes a label it is given and
+        lacks, so a label that is missing here is left off."""
+        label = urllib.parse.quote(REPORT_LABEL, safe="")
+        labels = [REPORT_LABEL] if api(f"{self.path}/labels/{label}", missing={}) else []
+        given = {"title": self.job.issue, "body": body, "labels": labels}
+        return api(f"{self.path}/issues", "POST", given)
+
     def said(self, index, url):
         """The issue's text."""
         counts, lines = changes(index.fresh)
@@ -1215,7 +1349,7 @@ class Offer:
         if issue and issue["state"] == "open":
             path = f"{self.path}/issues/{issue['number']}"
             api(path, "PATCH", {"state": "closed", "state_reason": "completed"})
-        tip = self.tip()
+        tip = self.tip() if self.job.branch else None
         if tip and is_ours(tip) and not self.pull():
             api(f"{self.path}/git/refs/heads/{self.job.branch}", "DELETE", missing={})
         count = len(index.held)
@@ -1267,21 +1401,70 @@ class Offer:
             return
         issue = self.issue()
         if not issue:
-            # The link names the issue, so the issue comes first and its text right after. GitHub
-            # makes a label it is given and lacks, so a label that is missing here is left off.
-            label = urllib.parse.quote(REPORT_LABEL, safe="")
-            labels = [REPORT_LABEL] if api(f"{self.path}/labels/{label}", missing={}) else []
-            issue = api(
-                f"{self.path}/issues",
-                "POST",
-                {"title": self.job.issue, "body": "Being written.", "labels": labels},
-            )
+            # The link names the issue, so the issue comes first and its text right after.
+            issue = self.opened("Being written.")
         number = issue["number"]
         body = self.said(index, self.compare(index.fresh, sha, title, number))
         api(f"{self.path}/issues/{number}", "PATCH", {"state": "open", "body": body})
         print(f"#{number} holds the link that opens the pull request.")
         lead = f"{self.numbered('issues', number)} holds the link that opens the pull request."
         summary(self.job, "📬", "out of date", lead, index)
+
+    def report(self, found):
+        """Keeps the issue that lists what a person has to mend."""
+        count = sum(len(links) for links in found.fresh.values())
+        start = f"{self.server}/{self.repo.split('/')[0]}"
+        rows = [
+            (f"{self.source(page, line)}, line {line}", code(f"{start}/{link}"), why)
+            for page, links in found.fresh.items()
+            for line, link, why in links
+        ]
+        lines = [
+            "| "
+            + " | ".join(cell.replace("|", "\\|") for cell in (at, to, why[0].upper() + why[1:]))
+            + " |"
+            for at, to, why in rows
+        ]
+        more = [f"| …and {count - 60} more | | |"] if count > 60 else []
+        head = ["| Page | The link | What is wrong |", "| :-- | :-- | :-- |"]
+        links = "\n".join(head + lines[:60] + more)
+        issue = None
+        what = f"{count} link{'' if count == 1 else 's'}"
+        leads = "leads" if count == 1 else "lead"
+        pages = "1 page" if len(found.fresh) == 1 else f"{len(found.fresh)} pages"
+        body = report(
+            {
+                WHERE: links,
+                VERSION: self.read(),
+                KIND: "A link or example is broken",
+                PROBLEM: f"{what} on {pages} {leads} nowhere. {self.job.stale}\n\n{self.job.why}",
+                COST: self.job.cost,
+                FIX: "Mend each link in the table, in one pull request:\n\n"
+                "- **The path is gone:** find where the page went, and point the link there. "
+                "The table names the file where just one other has the same name.\n"
+                "- **The heading is gone:** open the page, and link the heading that says it now. "
+                "The table names the closest one.\n"
+                "- **The branch, tag or repository is gone:** link the one that took its place.\n"
+                "- **Nothing took its place:** take the link out, and any words that lean on it.",
+                MORE: "- **This issue closes by itself** at the next run that finds every link "
+                "leads somewhere.\n- **Until then, each run writes the table again**, so it holds "
+                "what is still to mend.\n"
+                f"- **How it works:** [Documentation Upkeep]({GUIDE}) says which links it follows.",
+            }
+        )
+        if self.has_issues:
+            issue = self.issue()
+            if not issue:
+                issue = self.opened(body)
+            elif (issue["state"], issue.get("body")) != ("open", body):
+                api(
+                    f"{self.path}/issues/{issue['number']}",
+                    "PATCH",
+                    {"state": "open", "body": body},
+                )
+        where = f"{self.numbered('issues', issue['number'])} lists them.\n\n" if issue else ""
+        print(f"::warning title={self.job.name}::{what} to other repositories {leads} nowhere.")
+        summary(self.job, "⚠️", f"{what} to mend", f"{where}{self.job.stale}\n\n{links}")
 
 
 def is_ours(commit):
@@ -1304,8 +1487,8 @@ def waits(cron, day):
 def write_here(root):
     """Does the work of each job that needs no answer from GitHub, in the folder ROOT."""
     for job in JOBS.values():
-        if job.find is licensed:
-            print(f"{job.name}: only GitHub names a license, so a run there writes it")
+        if job.find in (licensed, followed):
+            print(f"{job.name}: it needs GitHub's answers, so only a run there does it")
             continue
         found = job.find(root)
         for path, text in found.fresh.items():
@@ -1338,6 +1521,8 @@ def main():
         if not index.held:
             print(f"::notice title={job.name}::{job.none}")
             summary(job, "➖", "none here", re.sub(r"docs/\S*", lambda m: code(m[0]), job.none))
+        elif index.fresh and not job.branch:
+            Offer(job, os.environ).report(index)
         elif index.fresh:
             Offer(job, os.environ).make(index)
         else:

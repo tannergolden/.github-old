@@ -327,10 +327,10 @@ asks a reporter to name the repository when reporting here for another of the ow
 An issue a workflow opens reads like one a person opens with the form that fits it. The workflow
 answers each required question, and any other it can, under the form's own headings:
 
-| Workflow                                                      | Opens an issue when                              | Form                    | Labels it sets                 |
-| :------------------------------------------------------------ | :----------------------------------------------- | :---------------------- | :----------------------------- |
-| [CI Failure](../distribution/CI-Failure.md)                   | A workflow starts to fail on a long-lived branch | 🐛 Bug Report           | `type: bug`, and `ci: failure` |
-| [Documentation Upkeep](../operations/Documentation-Upkeep.md) | A part of the pages it keeps is out of date      | 📚 Documentation Report | `type: documentation`          |
+| Workflow                                                      | Opens an issue when                                                                        | Form                    | Labels it sets                 |
+| :------------------------------------------------------------ | :----------------------------------------------------------------------------------------- | :---------------------- | :----------------------------- |
+| [CI Failure](../distribution/CI-Failure.md)                   | A workflow starts to fail on a long-lived branch                                           | 🐛 Bug Report           | `type: bug`, and `ci: failure` |
+| [Documentation Upkeep](../operations/Documentation-Upkeep.md) | A part of the pages it keeps is out of date, or a link to another repository leads nowhere | 📚 Documentation Report | `type: documentation`          |
 
 - **Its title names what is wrong and where**, after the form's emoji, such as
   ``🐛 Push is failing on `Development` ``. The title stays the same from run to run, since the
