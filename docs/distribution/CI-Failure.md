@@ -86,22 +86,20 @@ label is missing, the issue it opens goes without it, so it lists every open iss
   that failed and the end of its log, for up to 50 jobs and five logs. It links the last run that
   passed and what changed since, and says how to reproduce the failure and when the issue closes. It
   carries the label `failure-label` names, `type: bug`, `priority: high` and `status: ready`, each if
-  the repository has it, and the type Bug. Its [fields][types-fields] are optional.
-  A person who owns the repository is assigned it.
-  Where GitHub gives no log or no earlier run, the issue says so and opens all the same.
+  the repository has it, and the [type][types-fields] Bug. A person who owns the repository is
+  assigned it. Where GitHub gives no log or no earlier run, the issue says so and opens all the same.
 - **On a failure with the issue open**, it comments `It failed again at <sha>`, with a link to the
   run and the jobs that failed. A re-run finds its run's link already in the issue, or in a comment
   the job wrote on it, and adds no second one. A link to the run in anyone else's comment does not
-  count. With more than one such issue open, it comments on the first listed. It also turns the
-  issue's Frequency from Once to Every time, since a pass would have closed the issue.
+  count. With more than one such issue open, it comments on the first listed.
 - **On a pass**, it comments `<workflow> passes again on <branch> at <sha>` on each such issue, with
   a link to the run, and closes it as completed. With none open, it says there is nothing to close.
 - **On a pass in a re-run**, when the issue, or a comment the job wrote on it, names the commit as
   one that failed, it comments `<workflow> passes on <branch> at <sha> only on a re-run` on each
   such issue, with the attempt and a link to the run, and leaves it open. A re-run diagnoses a
   failed check, never fixes it, as [When A Check Fails][when-fails] sets out, and a check that
-  fails and then passes on the same commit may be flaky, so the issue's Frequency becomes Sometimes.
-  A comment anyone else writes does not count. The next run that passes on its first attempt closes the issue.
+  fails and then passes on the same commit may be flaky. A comment anyone else writes does not count.
+  The next run that passes on its first attempt closes the issue.
 
 An issue renamed or closed by hand is no longer found, so the next failure opens another. Once the
 label exists, an issue without it is not found either, such as one opened while the label was

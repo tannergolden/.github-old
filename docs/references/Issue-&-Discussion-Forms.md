@@ -326,57 +326,36 @@ asks a reporter to name the repository when reporting here for another of the ow
 
 ## 🧬 Issue Types & Fields
 
-A type says what kind of issue it is, and a field holds one fact about it, such as its priority. The
-owner makes both once, under **Settings > Planning** of the account, and every repository of theirs
-has them. **An issue's type is required, and its fields are optional**, for workflows and people
-alike. Make the types first, since a field asks which types show it. An issue without a type
-shows Priority alone.
+A type says what kind of issue it is, and a field holds one fact about it, such as when it is
+due. The owner makes both once, under **Settings > Planning** of the account, and every
+repository of theirs has them. **An issue's type is required, and its fields are optional**, for
+workflows and people alike. Make the types first, since a field asks which types show it. An issue
+without a type shows no field.
 
-| Type            | Description                                              | Color  | Fields it shows, in order                 |
-| :-------------- | :------------------------------------------------------- | :----- | :---------------------------------------- |
-| `Bug`           | An unexpected problem or behavior                        | Red    | Priority, Impact, Frequency, Effort       |
-| `Feature`       | A request, idea, or new functionality                    | Blue   | Priority, Effort, Start date, Target date |
-| `Task`          | A specific piece of work                                 | Yellow | Priority, Effort, Start date, Target date |
-| `Accessibility` | A barrier for people who use assistive technology        | Green  | Priority, Impact, Effort                  |
-| `Documentation` | Docs that are wrong, unclear, missing or out of date     | Purple | Priority, Effort                          |
-| `Feedback`      | Something that works but is confusing or tiring to use   | Pink   | Priority, Impact, Frequency               |
-| `Performance`   | Something slow, or heavy on memory, processor or battery | Orange | Priority, Impact, Frequency, Effort       |
+| Type            | Description                                              | Color  | Fields it shows, in order |
+| :-------------- | :------------------------------------------------------- | :----- | :------------------------ |
+| `Bug`           | An unexpected problem or behavior                        | Red    | None                      |
+| `Feature`       | A request, idea, or new functionality                    | Blue   | Start date, Target date   |
+| `Task`          | A specific piece of work                                 | Yellow | Start date, Target date   |
+| `Accessibility` | A barrier for people who use assistive technology        | Green  | None                      |
+| `Documentation` | Docs that are wrong, unclear, missing or out of date     | Purple | None                      |
+| `Feedback`      | Something that works but is confusing or tiring to use   | Pink   | None                      |
+| `Performance`   | Something slow, or heavy on memory, processor or battery | Orange | None                      |
 
 GitHub gives each account the first three. No form sets `Task`: it is for work the owner plans.
 
-| Field         | Kind          | Description                                                 | Who sees it   |
-| :------------ | :------------ | :---------------------------------------------------------- | :------------ |
-| `Priority`    | Single-select | How soon this needs attention                               | Everyone      |
-| `Effort`      | Single-select | How much work this is likely to take                        | Everyone      |
-| `Impact`      | Single-select | How much this gets in the way of the person who reported it | Everyone      |
-| `Frequency`   | Single-select | How often this happens                                      | Everyone      |
-| `Start date`  | Date          | When work on this is planned to start                       | Collaborators |
-| `Target date` | Date          | When this is planned to be done                             | Collaborators |
+| Field         | Kind | Description                           | Who sees it   |
+| :------------ | :--- | :------------------------------------ | :------------ |
+| `Start date`  | Date | When work on this is planned to start | Collaborators |
+| `Target date` | Date | When this is planned to be done       | Collaborators |
 
-Each single-select field offers these options, in this order:
-
-| Field       | Option             | Description                                                    | Color  |
-| :---------- | :----------------- | :------------------------------------------------------------- | :----- |
-| `Priority`  | `Critical`         | Production is down, or data or security is at risk: fix it now | Red    |
-| `Priority`  | `High`             | Blocks a release or a main function: fix it next               | Orange |
-| `Priority`  | `Medium`           | Planned work that blocks nothing                               | Yellow |
-| `Priority`  | `Low`              | Nice to have, when time allows                                 | Green  |
-| `Effort`    | `High`             | Several pull requests, or a design first                       | Red    |
-| `Effort`    | `Medium`           | One full pull request                                          | Yellow |
-| `Effort`    | `Low`              | One small pull request                                         | Green  |
-| `Impact`    | `Blocked`          | The task cannot be done, and nothing gets around it            | Red    |
-| `Impact`    | `Has a workaround` | The usual way fails, but another way works                     | Orange |
-| `Impact`    | `Slowed down`      | The task can be done, but takes longer or more effort          | Yellow |
-| `Impact`    | `Minor`            | Barely gets in the way, such as a cosmetic flaw                | Gray   |
-| `Frequency` | `Every time`       | It happens on every try                                        | Red    |
-| `Frequency` | `Often`            | It happens on most tries                                       | Orange |
-| `Frequency` | `Sometimes`        | It happens now and then                                        | Yellow |
-| `Frequency` | `Once`             | It has been seen one time so far                               | Gray   |
-
-- **The names must match.** A form finds a type by its name, and a workflow each type, field and
-  option by its own. One that is renamed is left off, not made again.
+- **The names must match.** A form and a workflow each find a type by its name. One that is renamed
+  is left off, not made again.
 - **The labels stay.** Types and fields mark issues alone, and pull requests, the release notes and
-  Daily Upkeep read the `type:` and `priority:` labels. So give an issue its `priority:` label too.
+  Daily Upkeep read the `type:` and `priority:` labels.
+- **No field repeats a label or the form.** An issue's `priority:` label says how soon it needs
+  attention, the `size:` label of its pull request how much work it took, and the answers in the form
+  how often it happens and how much it gets in the way.
 
 ---
 
@@ -402,22 +381,18 @@ answers each required question, and any other it can, under the form's own headi
   their issue.
 - **It leaves off a label the repository lacks**, as a form does.
 - **It fills in the issue's sidebar too**, as the table below shows. Its assignee, labels, type and
-  the pull request that closes it are required, and its fields are optional.
-- **It keeps what a person chose.** A later run fills in only a type or field that is empty, and
-  changes a value only where the run shows it is wrong.
+  the pull request that closes it are required, and the rest is optional.
+- **It keeps what a person chose.** A later run gives a type only to an issue without one.
 - **A repository's own forms do not change it.** The headings come from the forms here.
 
-| Part of the sidebar                   | Required | CI Failure                                                                     | Documentation Upkeep                                                         |
-| :------------------------------------ | :------- | :----------------------------------------------------------------------------- | :--------------------------------------------------------------------------- |
-| Assignees                             | Yes      | The repository's owner, unless an organization owns it                         | The same                                                                     |
-| Labels                                | Yes      | Those in the table above                                                       | The same                                                                     |
-| Type                                  | Yes      | Bug                                                                            | Documentation                                                                |
-| Priority                              | No       | High                                                                           | Low                                                                          |
-| Effort                                | No       | Left empty, since it depends on the cause                                      | Low                                                                          |
-| Impact                                | No       | Has a workaround                                                               | Not shown for this type                                                      |
-| Frequency                             | No       | Once, then Every time if it fails again, or Sometimes if a re-run alone passes | Not shown for this type                                                      |
-| Projects, Milestone and Relationships | No       | Left to a person                                                               | The same                                                                     |
-| Development                           | Yes      | The pull request that fixes it, by its line `Closes: #<number>`                | The same, and the issue names the branch where the workflow wrote the change |
+| Part of the sidebar                   | Required | CI Failure                                                      | Documentation Upkeep                                                         |
+| :------------------------------------ | :------- | :-------------------------------------------------------------- | :--------------------------------------------------------------------------- |
+| Assignees                             | Yes      | The repository's owner, unless an organization owns it          | The same                                                                     |
+| Labels                                | Yes      | Those in the table above                                        | The same                                                                     |
+| Type                                  | Yes      | Bug                                                             | Documentation                                                                |
+| Start date and Target date            | No       | Not shown for this type                                         | The same                                                                     |
+| Projects, Milestone and Relationships | No       | Left to a person                                                | The same                                                                     |
+| Development                           | Yes      | The pull request that fixes it, by its line `Closes: #<number>` | The same, and the issue names the branch where the workflow wrote the change |
 
 ---
 

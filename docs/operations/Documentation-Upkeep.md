@@ -286,12 +286,11 @@ To offer a change, a job works through these steps:
 3. **It puts its change on the branch**, in one commit on top of the default branch, made and signed
    off by `github-actions[bot]`. A branch that already holds the same commit stays.
 4. **It opens or reopens its issue.** There is only ever one, found by its title and by the bot that
-   opened it. It reads as a [Documentation Report][workflow-issues], with its labels and its type, and a
-   person who owns the repository is assigned it. Its [fields][types-fields] are optional. It
-   lists each file with the lines it gains and loses, says what brought that about and what it
-   costs a reader, and shows the lines themselves, up to 20,000 characters of them. The fix is a
-   link that opens the pull request with the title and the description filled in, and the merge
-   closes the issue.
+   opened it. It reads as a [Documentation Report][workflow-issues], with its labels and its
+   [type][types-fields], and a person who owns the repository is assigned it. It lists each file with
+   the lines it gains and loses, says what brought that about and what it costs a reader, and shows
+   the lines themselves, up to 20,000 characters of them. The fix is a link that opens the pull
+   request with the title and the description filled in, and the merge closes the issue.
 
 | Job                 | Its branch                 | Its issue                                                        |
 | :------------------ | :------------------------- | :--------------------------------------------------------------- |
