@@ -272,7 +272,7 @@ jobs:
 ## 🔗 See Also
 
 <!-- see also: picked from the pages, so write a link of your own above this block -->
-<!-- picked for 2026, quarter 4: turn 0 -->
+<!-- picked for 2026, quarter 4: turn 1 -->
 
 _Related pages in this repository, picked automatically. Up to four show at a time, and they
 change every three months._
@@ -281,12 +281,11 @@ change every three months._
 
 - [Labels](../references/Labels.md): Each shared label, with the form, workflow or script that sets,
   removes or reads it, on...
-- [Versioning & Rollout](../distribution/Versioning-&-Rollout.md): What a release of this repository
-  holds and what reaches every repository...
-- [Issue & Discussion Forms](../references/Issue-&-Discussion-Forms.md): Each issue form, discussion
-  category form and the vulnerability report...
-- [Repository Settings Workflow](Repository-Settings-Workflow.md): How the Settings workflow brings
-  every repository the account owns...
+- [Callers](../references/Callers.md): Each of this repository's callers.
+- [Calling The Workflows](../distribution/Calling-The-Workflows.md): How another repository on the
+  account calls the universal workflows.
+- [Release](../distribution/Release.md): What the Release workflow checks on a pushed version tag,
+  the GitHub release it drafts...
 
 <!-- end of generated block -->
 

@@ -412,7 +412,7 @@ jobs:
 ## 🔗 See Also
 
 <!-- see also: picked from the pages, so write a link of your own above this block -->
-<!-- picked for 2026, quarter 4: turn 0 -->
+<!-- picked for 2026, quarter 4: turn 1 -->
 
 _Related pages in this repository, picked automatically. Up to four show at a time, and they
 change every three months._
@@ -422,10 +422,9 @@ change every three months._
 - [Labels](../references/Labels.md): Each shared label, with the form, workflow or script that sets,
   removes or reads it, on...
 - [Callers](../references/Callers.md): Each of this repository's callers.
-- [Release](../distribution/Release.md): What the Release workflow checks on a pushed version tag,
-  the GitHub release it drafts...
-- [Versioning & Rollout](../distribution/Versioning-&-Rollout.md): What a release of this repository
-  holds and what reaches every repository...
+- [Pull Request Triage](../distribution/Pull-Request-Triage.md): How the Pull Request Triage
+  workflow sizes and labels each pull request and...
+- [Scripts](../references/Scripts.md): Each script in .github/scripts.
 
 <!-- end of generated block -->
 

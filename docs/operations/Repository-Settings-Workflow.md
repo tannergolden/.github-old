@@ -411,21 +411,20 @@ This repository's run logs are public, so the summary and the log name a private
 ## 🔗 See Also
 
 <!-- see also: picked from the pages, so write a link of your own above this block -->
-<!-- picked for 2026, quarter 4: turn 0 -->
+<!-- picked for 2026, quarter 4: turn 1 -->
 
 _Related pages in this repository, picked automatically. Up to four show at a time, and they
 change every three months._
 
 [Repository home](../../README.md) · [Operations index](README.md)
 
-- [Calling The Workflows](../distribution/Calling-The-Workflows.md): How another repository on the
-  account calls the universal workflows.
-- [Changing A Universal Workflow](../distribution/Changing-A-Universal-Workflow.md): How to change a
-  universal workflow in this repository.
+- [Scripts](../references/Scripts.md): Each script in .github/scripts.
+- [Dependency Review](../distribution/Dependency-Review.md): What the Dependency Review workflow
+  checks on a pull request, what fails it...
 - [CI Failure](../distribution/CI-Failure.md): How the CI Failure workflow tracks a workflow failing
   on a long-lived branch in one...
-- [Pull Request Triage](../distribution/Pull-Request-Triage.md): How the Pull Request Triage
-  workflow sizes and labels each pull request and...
+- [Issue & Discussion Forms](../references/Issue-&-Discussion-Forms.md): Each issue form, discussion
+  category form and the vulnerability report...
 
 <!-- end of generated block -->
 

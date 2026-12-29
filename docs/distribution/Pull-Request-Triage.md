@@ -455,7 +455,7 @@ jobs:
 ## 🔗 See Also
 
 <!-- see also: picked from the pages, so write a link of your own above this block -->
-<!-- picked for 2026, quarter 4: turn 0 -->
+<!-- picked for 2026, quarter 4: turn 1 -->
 
 _Related pages in this repository, picked automatically. Up to four show at a time, and they
 change every three months._
@@ -464,10 +464,12 @@ change every three months._
 
 - [Labels](../references/Labels.md): Each shared label, with the form, workflow or script that sets,
   removes or reads it, on...
-- [Callers](../references/Callers.md): Each of this repository's callers.
-- [Scripts](../references/Scripts.md): Each script in .github/scripts.
-- [Issue & Discussion Forms](../references/Issue-&-Discussion-Forms.md): Each issue form, discussion
-  category form and the vulnerability report...
+- [Pull Request Checks](Pull-Request-Checks.md): How the Pull Request Checks workflow judges each
+  pull request.
+- [Discussion Posts](../operations/Discussion-Posts.md): How the Discussion Posts workflow announces
+  each release, points a question...
+- [Repository Settings Workflow](../operations/Repository-Settings-Workflow.md): How the Settings
+  workflow brings every repository the account owns...
 
 <!-- end of generated block -->
 

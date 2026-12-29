@@ -348,7 +348,7 @@ jobs:
 ## 🔗 See Also
 
 <!-- see also: picked from the pages, so write a link of your own above this block -->
-<!-- picked for 2026, quarter 4: turn 0 -->
+<!-- picked for 2026, quarter 4: turn 1 -->
 
 _Related pages in this repository, picked automatically. Up to four show at a time, and they
 change every three months._
@@ -358,7 +358,6 @@ change every three months._
 - [Scripts](../references/Scripts.md): Each script in .github/scripts.
 - [Changing A Universal Workflow](../distribution/Changing-A-Universal-Workflow.md): How to change a
   universal workflow in this repository.
-- [Callers](../references/Callers.md): Each of this repository's callers.
 
 <!-- end of generated block -->
 

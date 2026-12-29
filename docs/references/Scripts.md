@@ -168,7 +168,7 @@ workflow does, with a fake `gh`.
 ## 🔗 See Also
 
 <!-- see also: picked from the pages, so write a link of your own above this block -->
-<!-- picked for 2026, quarter 4: turn 0 -->
+<!-- picked for 2026, quarter 4: turn 1 -->
 
 _Related pages in this repository, picked automatically. Up to four show at a time, and they
 change every three months._
@@ -177,11 +177,12 @@ change every three months._
 
 - [Documentation Upkeep](../operations/Documentation-Upkeep.md): How the Documentation Upkeep
   workflow keeps the index, the related links...
+- [Repository Settings Workflow](../operations/Repository-Settings-Workflow.md): How the Settings
+  workflow brings every repository the account owns...
 - [Release](../distribution/Release.md): What the Release workflow checks on a pushed version tag,
   the GitHub release it drafts...
-- [Discussion Posts](../operations/Discussion-Posts.md): How the Discussion Posts workflow announces
-  each release, points a question...
-- [Callers](Callers.md): Each of this repository's callers.
+- [Versioning & Rollout](../distribution/Versioning-&-Rollout.md): What a release of this repository
+  holds and what reaches every repository...
 
 <!-- end of generated block -->
 
