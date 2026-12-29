@@ -90,10 +90,8 @@ class CIFailure(unittest.TestCase):
                 route(r"/issues/\d+/comments\?", [[]]),
                 route(r"/labels/", {"name": "ci: failure"}),
                 route(r"/issue-types$", [{"name": "Bug"}, {"name": "Task"}]),
-                route(r"graphql", {"data": {"repository": {"issueFields": None}}}, method="POST"),
                 route(r"/issues$", {"number": 9}, method="POST"),
                 route(r"/issues/\d+/comments", {}, method="POST"),
-                route(r"/issues/\d+/issue-field-values", [], method="POST"),
                 route(r"/issues/\d+$", {}, method="PATCH"),
             ],
         )
@@ -563,58 +561,28 @@ class CIFailure(unittest.TestCase):
         sent = [call[-1] for call in result.calls if call[-2:-1] == ["-"]]
         return [json.loads(body) for body in sent], result.log
 
-    def test_the_issue_takes_the_form_s_type_and_the_fields_its_owner_has(self):
-        nodes = [
-            {"fullDatabaseId": "1", "name": "Priority", "options": [{"name": "High"}]},
-            {"fullDatabaseId": "2", "name": "Impact", "options": [{"name": "Minor"}]},
-            {"fullDatabaseId": "3", "name": "Frequency", "options": [{"name": "Once"}]},
-            {},
-        ]
-        fields = route(
-            r"graphql", {"data": {"repository": {"issueFields": {"nodes": nodes}}}}, method="POST"
-        )
-        values = [
-            {"field_id": 1, "value": "High"},
-            {"field_id": 3, "value": "Once"},
-        ]
-        none = route(r"/issue-types$", [])
-        self.assertEqual(
-            self.sorted_as(fields)[0], [{"type": "Bug"}, {"issue_field_values": values}]
-        )
-        self.assertEqual(self.sorted_as(fields, none)[0], [{"issue_field_values": values}])
+    def test_the_issue_takes_the_form_s_type_where_its_owner_has_it(self):
         self.assertEqual(self.sorted_as()[0], [{"type": "Bug"}])
-        self.assertEqual(self.sorted_as(none)[0], [])
+        self.assertEqual(self.sorted_as(route(r"/issue-types$", []))[0], [])
 
-    def test_what_a_later_run_learns_changes_how_often_and_nothing_a_person_chose(self):
-        names = ("Once", "Sometimes", "Every time")
-        nodes = [
-            {"fullDatabaseId": "1", "name": "Priority", "options": [{"name": "High"}]},
-            {"fullDatabaseId": "3", "name": "Frequency", "options": [{"name": n} for n in names]},
-        ]
-        fields = route(
-            r"graphql", {"data": {"repository": {"issueFields": {"nodes": nodes}}}}, method="POST"
-        )
+    def test_a_later_run_gives_a_type_only_to_an_issue_without_one(self):
         broke = [job(8, "x / y", "failure")]
         said = {"body": f"Push failed on `Development` at {AT}, in [run 1]({RUN}9)."}
-        for case, jobs, held, attempt, often in (
-            ("it fails again", broke, "Once", "1", "Every time"),
-            ("it fails again, and a person chose", broke, "Sometimes", "1", None),
-            ("it passes on a re-run alone", [PASSED], "Every time", "2", "Sometimes"),
+        for case, jobs, attempt in (
+            ("it fails again", broke, "1"),
+            ("it passes on a re-run alone", [PASSED], "2"),
         ):
-            with self.subTest(case):
-                there = {**issue(3), **said, "type": {"name": "Task"}}
-                there["issue_field_values"] = [
-                    {"issue_field_name": "Priority", "single_select_option": {"name": "Low"}},
-                    {"issue_field_name": "Frequency", "single_select_option": {"name": held}},
-                ]
-                listed = route(r"/attempts/2/jobs", [{"jobs": [*jobs, ITSELF]}])
-                result = self.track(
-                    jobs, issues=[there], routes=[fields, listed], RUN_ATTEMPT=attempt
-                )
-                self.assertEqual(result.code, 0, result.log)
-                sent = [json.loads(call[-1]) for call in result.calls if call[-2:-1] == ["-"]]
-                value = [{"issue_field_values": [{"field_id": 3, "value": often}]}]
-                self.assertEqual(sent, value if often else [])
+            for held, given in (
+                ({"type": {"name": "Task"}}, []),
+                ({"type": None}, [{"type": "Bug"}]),
+            ):
+                with self.subTest(case, held=held):
+                    listed = route(r"/attempts/2/jobs", [{"jobs": [*jobs, ITSELF]}])
+                    there = {**issue(3), **said, **held}
+                    result = self.track(jobs, issues=[there], routes=[listed], RUN_ATTEMPT=attempt)
+                    self.assertEqual(result.code, 0, result.log)
+                    sent = [json.loads(call[-1]) for call in result.calls if call[-2:-1] == ["-"]]
+                    self.assertEqual(sent, given)
 
     def test_the_issue_is_assigned_to_the_owner_unless_that_is_an_organization(self):
         for kind, given in (("User", ["assignees[]=ada"]), ("Organization", [])):
@@ -627,7 +595,7 @@ class CIFailure(unittest.TestCase):
                 [sent] = fields(result, "POST", "repos/owner/repo/issues")
                 self.assertEqual([s for s in sent if s.startswith("assignees")], given)
 
-    def test_a_type_github_refuses_warns_and_an_optional_field_it_refuses_does_not(self):
+    def test_a_type_github_refuses_warns_and_the_issue_opens_all_the_same(self):
         refused = {"status": 1, "stderr": "gh: Forbidden (HTTP 403)"}
         for at, method in ((r"/issue-types$", "GET"), (r"/9$", "PATCH")):
             with self.subTest(at):
@@ -637,11 +605,6 @@ class CIFailure(unittest.TestCase):
                     "gh: Forbidden (HTTP 403)\n",
                     log,
                 )
-        with self.subTest("the fields"):
-            sent, log = self.sorted_as(route(r"graphql", method="POST", **refused))
-            self.assertEqual(sent, [{"type": "Bug"}])
-            self.assertIn("#9: its optional fields stay as they are (gh: Forbidden", log)
-            self.assertNotIn("::warning", log)
 
     def test_a_detail_that_cannot_be_read_leaves_the_issue_to_open_without_it(self):
         broken = {"status": 1, "stderr": "gh: Bad Gateway (HTTP 502)"}

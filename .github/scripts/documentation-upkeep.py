@@ -1058,17 +1058,6 @@ BOT = "github-actions[bot]"
 READY = "status: ready"
 REPORT_LABELS = ("type: documentation", "priority: low", READY)
 REPORT_TYPE = "Documentation"
-# The owner's issue fields this issue answers.
-REPORT_FIELDS = {"Priority": "Low", "Effort": "Low"}
-FIELDS = """query($owner: String!, $name: String!) {
-  repository(owner: $owner, name: $name) {
-    issueFields(first: 25) {
-      nodes {
-        ... on IssueFieldSingleSelect { fullDatabaseId name options { name } }
-      }
-    }
-  }
-}"""
 WHERE = "📍 Where Is It?"
 VERSION = "🔖 Which Version Of The Docs?"
 KIND = "🏷️ What's Wrong With It?"
@@ -1340,38 +1329,16 @@ class Offer:
         return api(f"{self.path}/issues", "POST", {**given, "assignees": self.assignees})
 
     def sort(self, issue):
-        """Gives ISSUE the form's type, and a value for each field its owner has. A form can set the
-        type alone. What the issue holds already may be a person's choice, so it stays. The fields
-        are optional, so one left empty is no warning. No failed call here fails the job."""
+        """Gives ISSUE the form's type, unless it holds one, which may be a person's choice. A call
+        that fails does not fail the job."""
         number = issue["number"]
-        path = f"{self.path}/issues/{number}"
-        held = {value.get("issue_field_name") for value in issue.get("issue_field_values") or []}
         try:
             types = {t["name"] for t in api(f"{self.path}/issue-types", missing=[])}
             if REPORT_TYPE in types and not issue.get("type"):
-                api(path, "PATCH", {"type": REPORT_TYPE})
+                api(f"{self.path}/issues/{number}", "PATCH", {"type": REPORT_TYPE})
         except (CallFailed, LookupError, TypeError) as error:
             message = f"#{number} has no type, since GitHub did not take it: {error}"
             print(f"::warning title={self.job.name}::{escaped(message)}")
-        try:
-            owner, name = self.repo.split("/")
-            asked = {"query": FIELDS, "variables": {"owner": owner, "name": name}}
-            found = api("graphql", "POST", asked)["data"]["repository"]["issueFields"] or {}
-            wanted = {name: value for name, value in REPORT_FIELDS.items() if name not in held}
-            values = [
-                {"field_id": int(field["fullDatabaseId"]), "value": value}
-                for field in found.get("nodes") or []
-                if field
-                and (value := wanted.get(field.get("name")))
-                and value in {o["name"] for o in field["options"]}
-            ]
-            # An empty list would clear every value the issue has.
-            if values:
-                api(f"{path}/issue-field-values", "POST", {"issue_field_values": values})
-        except (CallFailed, LookupError, TypeError, ValueError) as error:
-            print(
-                f"#{number}: its optional fields stay as they are ({' '.join(str(error).split())})."
-            )
 
     def said(self, index, url):
         """The issue's text."""

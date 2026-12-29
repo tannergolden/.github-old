@@ -313,53 +313,24 @@ jobs:
               }
               return "\n\n".join(f"### {field}\n\n{said}" for field, said in answers.items()) + "\n"
 
-          def sort(issue, often, instead_of=()):
-              """Gives ISSUE the Bug Report form's type, and a value for each field its owner has. A
-              form can set the type alone. What the issue holds already may be a person's choice, so it
-              stays, except a Frequency in INSTEAD_OF, which this run shows is wrong. The fields are
-              optional, so one left empty is no warning. No failed call here fails the job."""
+          def sort(issue):
+              """Gives ISSUE the Bug Report form's type, unless it holds one, which may be a person's
+              choice. A call that fails does not fail the job."""
               number = issue["number"]
-              path = f"repos/{repo}/issues/{number}"
-              held = {v.get("issue_field_name"): (v.get("single_select_option") or {}).get("name")
-                      for v in issue.get("issue_field_values") or []}
               def answer(*args, sent=None):
                   r = gh(*args, check=False, sent=sent)
                   if r.returncode:
                       raise ValueError(r.stderr.strip() or f"exit code {r.returncode}")
                   return json.loads(r.stdout)
 
-              query = """query($owner: String!, $name: String!) {
-                repository(owner: $owner, name: $name) {
-                  issueFields(first: 25) {
-                    nodes {
-                      ... on IssueFieldSingleSelect { fullDatabaseId name options { name } }
-                    }
-                  }
-                }
-              }"""
-              wanted = {"Priority": "High", "Impact": "Has a workaround", "Frequency": often}
-              wanted = {name: value for name, value in wanted.items()
-                        if name not in held or name == "Frequency" and held[name] in instead_of}
               try:
                   types = {t["name"] for t in answer(f"repos/{repo}/issue-types")}
                   if "Bug" in types and not issue.get("type"):
-                      answer("-X", "PATCH", path, "--input", "-", sent=json.dumps({"type": "Bug"}))
+                      answer("-X", "PATCH", f"repos/{repo}/issues/{number}", "--input", "-",
+                             sent=json.dumps({"type": "Bug"}))
               except (LookupError, TypeError, ValueError) as error:
                   said = f"#{number} has no type, since GitHub did not take it: {error}"
                   print("::warning title=CI failure::" + said.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))
-              try:
-                  owner, name = repo.split("/")
-                  found = answer("graphql", "-f", f"query={query}", "-f", f"owner={owner}", "-f", f"name={name}")
-                  fields = (found["data"]["repository"]["issueFields"] or {}).get("nodes") or []
-                  values = [{"field_id": int(f["fullDatabaseId"]), "value": wanted[f["name"]]} for f in fields
-                            if f and f.get("name") in wanted
-                            and wanted[f["name"]] in {o["name"] for o in f["options"]}]
-                  # An empty list would clear every value the issue has.
-                  if values:
-                      answer("-X", "POST", f"{path}/issue-field-values", "--input", "-",
-                             sent=json.dumps({"issue_field_values": values}))
-              except (LookupError, TypeError, ValueError) as error:
-                  print(f"#{number}: its optional fields stay as they are ({' '.join(str(error).split())}).")
 
           if failed:
               names = "\n".join(f"- {code(name)}" for name in failed)
@@ -372,8 +343,7 @@ jobs:
                   else:
                       gh("-X", "POST", f"repos/{repo}/issues/{number}/comments",
                          "-f", f"body=It failed again at {at_commit}, in {run_link}:\n\n{names}\n")
-                      # A run that passed would have closed the issue, so every run since has failed.
-                      sort(tracking[0], "Every time", instead_of=("Once",))
+                      sort(tracking[0])
                       print(f"#{number}: added this failed run.")
                       lead = f"Added this run to {link}, which tracks the failure."
               else:
@@ -400,7 +370,7 @@ jobs:
                   issue = json.loads(gh(*args).stdout)
                   number = issue["number"]
                   print(f"#{number}: opened for this failure.")
-                  sort(issue, "Once")
+                  sort(issue)
                   lead = f"Opened [#{number}]({server}/{repo}/issues/{number}) to track the failure{labeled}."
               summary("⚠️", head, lead)
           else:
@@ -414,7 +384,7 @@ jobs:
                          "-f", f"body={workflow} passes on {code(branch)} at {at_commit} only on a re-run, attempt {attempt} "
                                f"of {run_link}. The same commit failed before, so a check may be flaky. "
                                "A re-run never fixes a failed check, so this issue stays open.")
-                      sort(issue, "Sometimes", instead_of=("Once", "Every time"))
+                      sort(issue)
                       print(f"#{issue['number']}: left open, since this commit passes only on a re-run.")
                       kept.append(f"[#{issue['number']}]({server}/{repo}/issues/{issue['number']})")
                   summary("🔁", f"{code(branch)} passes only on a re-run",

@@ -282,7 +282,7 @@ class Forms(unittest.TestCase):
                     "add the label to LABELS first, as Repository Labels sets",
                 )
 
-    def test_each_type_a_form_or_a_workflow_sets_is_on_the_page(self):
+    def test_each_type_a_form_sets_is_on_the_page(self):
         """The owner makes each type and field by hand from the page, and an issue takes one only
         under the very name the page gives it."""
         [(_, types)] = tables(["Type", "Description", "Color", "Fields it shows, in order"])
@@ -293,19 +293,8 @@ class Forms(unittest.TestCase):
         )
         [(_, fields)] = tables(["Field", "Kind", "Description", "Who sees it"])
         self.assertEqual(len({row[0] for row in fields}), len(fields))
-        shown = {field for row in types for field in row[3].split(", ")}
+        shown = {field for row in types if row[3] != "None" for field in row[3].split(", ")}
         self.assertEqual(shown, {row[0] for row in fields})
-        [(_, rows)] = tables(["Field", "Option", "Description", "Color"])
-        options = {row[0]: [] for row in fields}
-        for name, option, description, _ in rows:
-            self.assertTrue(description, f"{name}: {option} has no description")
-            options[name].append(option)
-        for path in (".github/workflows/ci-failure.yml", ".github/scripts/documentation-upkeep.py"):
-            text = (ROOT / path).read_text("utf-8")
-            asked = re.findall(r'"(Priority|Effort|Impact|Frequency)": "([^"]+)"', text)
-            self.assertTrue(asked, path)
-            for name, value in asked:
-                self.assertIn(value, options[name], f"{path} sets {name}")
 
     def test_each_form_s_fields_match_its_table_on_the_page(self):
         found = tables(FIELDS)
