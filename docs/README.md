@@ -129,7 +129,7 @@ How this repository is built, and how its parts fit together. [Technical index](
 _Related pages in this repository, picked automatically. Up to four show at a time, and they
 change every three months._
 
-[Repository home](../README.md)
+[Repository home](https://github.com/tannergolden/.github)
 
 - [Calling The Workflows](distribution/Calling-The-Workflows.md): How another repository on the
   account calls the universal workflows.

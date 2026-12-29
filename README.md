@@ -131,9 +131,24 @@ No license is granted: all rights reserved.
 
 ## 🔗 See Also
 
-- [Template](https://github.com/tannergolden/template): the files every repository on the account
-  starts with.
-- [Callers](docs/references/Callers.md): what each caller runs, and what it grants.
+<!-- see also: picked from the pages, so write a link of your own above this block -->
+<!-- picked for 2026, quarter 4: turn 0 -->
+
+_Related pages in this repository, picked automatically. Up to four show at a time, and they
+change every three months._
+
+[Documentation index](docs/README.md)
+
+- [Community Health Files](docs/references/Community-Health-Files.md): Each default file this
+  repository serves to the account's repositories.
+- [Versioning & Rollout](docs/distribution/Versioning-&-Rollout.md): What a release of this
+  repository holds and what reaches every repository...
+- [Calling The Workflows](docs/distribution/Calling-The-Workflows.md): How another repository on the
+  account calls the universal workflows.
+- [Issue & Discussion Forms](docs/references/Issue-&-Discussion-Forms.md): Each issue form,
+  discussion category form and the vulnerability report...
+
+<!-- end of generated block -->
 
 ---
 

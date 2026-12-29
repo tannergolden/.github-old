@@ -13,10 +13,10 @@ branch:
   own README gives the section its name, its emoji and its opening line. A page's row comes from its
   file name and its description. A README without the block is left as it is.
 
-- Related links fills the See Also section of each page under docs/, where docs/README.md holds the
-  block above: with a line to the repository's README and the index above it, and with the pages
-  closest to it. Those change with each quarter of the year, or in a run a person starts. The links
-  a person wrote there stay, and a block below them holds the rest:
+- Related links fills the See Also section of the root README and each page under docs/, where
+  docs/README.md holds the block above: with a line to the repository's home on GitHub and the index
+  above it, and with the pages closest to it. Those change with each quarter of the year, or in a
+  run a person starts. The links a person wrote there stay, and a block below them holds the rest:
 
       <!-- see also: picked from the pages, so write a link of your own above this block -->
       <!-- end of generated block -->
@@ -293,7 +293,7 @@ def targets(text, defined, page):
 
 
 class Page(NamedTuple):
-    """What a page under docs/ gives to the choice of its See Also links."""
+    """What a page gives to the choice of its See Also links."""
 
     text: str  # the page, with each line ending in LF
     words: dict  # each word of its name, keywords, description and headings, by weight
@@ -429,14 +429,32 @@ def footer(lines):
     return next(rules, None)
 
 
-def ways_up(page, root):
-    """The line that always links the repository's README and the nearest index above PAGE."""
+def home(root):
+    """The address of the repository in the folder ROOT on GitHub. On a computer it comes from the
+    clone's origin, and is empty where that names no repository."""
+    server = os.environ.get("SERVER_URL", "https://github.com")
+    if os.environ.get("REPOSITORY"):
+        return f"{server}/{os.environ['REPOSITORY']}"
+    call = ["git", "-C", str(root), "remote", "get-url", "origin"]
+    origin = subprocess.run(call, capture_output=True, text=True, check=False).stdout.strip()
+    # Only the owner and the name are taken, so a token in the address goes nowhere.
+    host = r"(?:https?://(?:[^/@]*@)?[^/]+/|(?:ssh://)?[^/@:]+@[^/:]+[:/])"
+    named = re.fullmatch(host + r"([\w.-]+/[\w.-]+?)(?:\.git)?/?", origin)
+    return f"{server}/{named[1]}" if named else ""
+
+
+def ways_up(page, root, at):
+    """The line that always links the repository's home, AT, and the nearest index above PAGE. The
+    root README is that home, so it gets the index below it alone."""
+    if page.parent == root:
+        front = root / "docs" / "README.md"
+        return [f"[{cell(called(front.parent))} index]({address(front, root)})", ""]
     above = page.parent if page.name != "README.md" else page.parent.parent
     while above != root and not (above / "README.md").is_file():
         above = above.parent
     ways = []
-    if (root / "README.md").is_file():
-        ways.append(f"[Repository home]({address(root / 'README.md', page.parent)})")
+    if at:
+        ways.append(f"[Repository home]({at})")
     if above != root:
         ways.append(f"[{cell(called(above))} index]({address(above / 'README.md', page.parent)})")
     return [" · ".join(ways), ""] if ways else []
@@ -486,8 +504,8 @@ def related(root):
     front, found, raw = root / "docs" / "README.md", {}, {}
     if not front.is_file() or START not in front.read_text(encoding="utf-8"):
         return Found([], {}, [])
-    for page in sorted((root / "docs").rglob("*.md")):
-        if page.is_symlink():
+    for page in [root / "README.md", *sorted((root / "docs").rglob("*.md"))]:
+        if page.is_symlink() or not page.is_file():
             continue
         raw[page] = page.read_bytes().decode("utf-8")
         text = raw[page].replace("\r\n", "\n")
@@ -497,13 +515,14 @@ def related(root):
                 found[page] = read_page(page, text)
             except ValueError as error:
                 raise ValueError(f"{page.relative_to(root).as_posix()}: {error}") from None
+    at = home(root)
     # The event that started the run, which is none on a computer.
     fresh, by_hand = {}, os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch"
     for page, near in closest(found).items():
         picks, turn = chosen(found[page], near, today(), by_hand)
         picks = [item(p, covers(found[p].text), page.parent) for p in picks]
         try:
-            text = with_picks(found[page].text, ways_up(page, root), picks, turn)
+            text = with_picks(found[page].text, ways_up(page, root, at), picks, turn)
         except ValueError as error:
             raise ValueError(f"{page.relative_to(root).as_posix()}: {error}") from None
         text = text.replace("\n", "\r\n") if "\r\n" in raw[page] else text
@@ -836,12 +855,12 @@ JOBS = {
         name="Related links",
         find=related,
         branch="docs/related-links",
-        issue="📚 See Also links are out of date in `docs/`",
+        issue="📚 See Also links are out of date",
         subject="docs(see-also): {} bring the related links up to date",
         emoji="🔗🧷🧲🪢🧵🪡🕸🧩🗺🚏🪃",
         none="docs/README.md does not hold the lines the index goes between, so no page is linked.",
         fine="The See Also links match the pages",
-        stale="Some See Also links under `docs/` are due to change, or no longer match the pages.",
+        stale="Some See Also links are due to change, or no longer match the pages.",
         why="Each page shows up to four related pages at a time, and the rest take turns. The next "
         "turn comes with each quarter of the year, or at once in a run a person starts. Between "
         "turns, a link changes when its page is gone, no longer holds or describes itself in other "

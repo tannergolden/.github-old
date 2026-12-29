@@ -56,7 +56,7 @@ How a change is checked and released goes in `distribution/`.
 _Related pages in this repository, picked automatically. Up to four show at a time, and they
 change every three months._
 
-[Repository home](../../README.md) · [Documentation index](../README.md)
+[Repository home](https://github.com/tannergolden/.github) · [Documentation index](../README.md)
 
 - [Documentation Upkeep](Documentation-Upkeep.md): How the Documentation Upkeep workflow keeps the
   index, the related links...

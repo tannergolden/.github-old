@@ -84,12 +84,13 @@ nor a `README.md` gets no section.
 
 ## 🧲 Linking Related Pages
 
-Where `docs/README.md` holds the index, Related links keeps the See Also section of every page under
-`docs/`. It adds the section where a page has none, above the footer.
+Where `docs/README.md` holds the index, Related links keeps the See Also section of the root
+`README.md` and every page under `docs/`. It adds the section where a page has none, above the
+footer.
 
-One line of links always shows, above the others: to the repository's own README, and to the index
-of the page's folder or the nearest one above it. On a folder's `README.md` it links the index one
-folder up.
+One line of links always shows, above the others: to the repository's home on GitHub, and to the
+index of the page's folder or the nearest one above it. On a folder's `README.md` it links the index
+one folder up. The root `README.md` is that home, so its line links the documentation index alone.
 
 Below it the job picks the pages closest to this one. A `README.md` gets them too, even where its
 index lists the same pages, but is never picked itself:
@@ -264,7 +265,7 @@ To offer a change, a job works through these steps:
 | Job                 | Its branch                 | Its issue                                                        |
 | :------------------ | :------------------------- | :--------------------------------------------------------------- |
 | Documentation index | `docs/documentation-index` | 📚 The index in `docs/` does not match its pages                 |
-| Related links       | `docs/related-links`       | 📚 See Also links are out of date in `docs/`                     |
+| Related links       | `docs/related-links`       | 📚 See Also links are out of date                                |
 | License section     | `docs/license-section`     | 📚 The License section in `README.md` does not match the license |
 | Status notices      | `docs/status-notices`      | 📚 Status notices in `docs/` do not match their pages            |
 
@@ -356,7 +357,7 @@ jobs:
 _Related pages in this repository, picked automatically. Up to four show at a time, and they
 change every three months._
 
-[Repository home](../../README.md) · [Operations index](README.md)
+[Repository home](https://github.com/tannergolden/.github) · [Operations index](README.md)
 
 - [Scripts](../references/Scripts.md): Each script in .github/scripts.
 - [Changing A Universal Workflow](../distribution/Changing-A-Universal-Workflow.md): How to change a

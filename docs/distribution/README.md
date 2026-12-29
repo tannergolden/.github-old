@@ -60,7 +60,7 @@ What keeps running between changes goes in `operations/`.
 _Related pages in this repository, picked automatically. Up to four show at a time, and they
 change every three months._
 
-[Repository home](../../README.md) · [Documentation index](../README.md)
+[Repository home](https://github.com/tannergolden/.github) · [Documentation index](../README.md)
 
 - [Changing A Universal Workflow](Changing-A-Universal-Workflow.md): How to change a universal
   workflow in this repository.
