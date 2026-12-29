@@ -281,8 +281,7 @@ which reads at 3.43:1 on the first, under the 4.5:1 that text needs, and at 5.61
 <!-- see also: picked from the pages, so write a link of your own above this block -->
 <!-- picked for 2026, quarter 4: turn 1 -->
 
-_Related pages in this repository, picked automatically. Up to four show at a time, and they
-change every three months._
+_Related pages, picked automatically. Up to four show at a time, and change every three months._
 
 [Repository home](https://github.com/tannergolden/.github) · [References index](README.md)
 

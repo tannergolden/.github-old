@@ -215,8 +215,8 @@ def block(base):
 PICKED = "<!-- see also: picked from the pages, so write a link of your own above this block -->"
 # What a reader is told of them, the same on every page.
 TOLD = (
-    "_Related pages in this repository, picked automatically. Up to four show at a time, and they\n"
-    "change every three months._"
+    "_Related pages, picked automatically. "
+    "Up to four show at a time, and change every three months._"
 )
 # The line that says when a page's links were picked, and which of its turns they are.
 TURN = "<!-- picked for {}, quarter {}: turn {} -->"
