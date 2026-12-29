@@ -374,6 +374,8 @@ answers each required question, and any other it can, under the form's own headi
 - **It gives what the run knows, not only the fact.** That is each file or job with a link to it,
   what went wrong and what it costs, numbered steps to put it right, and the lines or the end of the
   log to judge by. A long list is cut, and says how many it leaves out.
+- **Each sentence or two fits on one line** at the width of a desktop window. A long file name, a
+  commit's title or a table can still take a second one.
 - **It leaves out the boxes to tick**, since each one is a promise a person makes.
 - **It skips triage.** The issue says what to do next, so it opens with the `priority:` label and the
   `status: ready` that triage would give it. Both workflows take `status: ready` off as they close

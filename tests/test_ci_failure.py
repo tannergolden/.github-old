@@ -7,7 +7,7 @@ import unittest
 
 from fake_api import needs_yq
 from fake_gh import route, run, step
-from test_forms import misfiled
+from test_forms import misfiled, wrapped
 
 ENV = {
     "REPOSITORY": "owner/repo",
@@ -283,8 +283,8 @@ class CIFailure(unittest.TestCase):
         }
         flaky = (
             f"body=Push passes on `Development` at {AT} only on a re-run, attempt 2 of "
-            f"[run 41]({RUN}). The same commit failed before, so a check may be flaky. A re-run "
-            "never fixes a failed check, so this issue stays open."
+            f"[run 41]({RUN}).\n\nThe same commit failed before, so a check may be flaky, and "
+            "this issue stays open."
         )
         for case, (attempt, body, comments, kept) in cases.items():
             with self.subTest(case):
@@ -496,7 +496,7 @@ class CIFailure(unittest.TestCase):
                 {"name": "Scan | the commits", "conclusion": "failure"},
             ],
         }
-        said, _ = self.opened(
+        said, body = self.opened(
             [failed, PASSED],
             [
                 route(r"/actions/runs/100$", {"id": 100, "workflow_id": 5, "head_commit": head}),
@@ -506,8 +506,9 @@ class CIFailure(unittest.TestCase):
                 ),
             ],
         )
+        self.assertEqual(wrapped(body), [])
         what = said["🐛 What Happened?"]
-        self.assertIn("The commit is ``fix(x): `y` | z (#12)``, by `Ada`, from #12.", what)
+        self.assertIn("The commit is ``fix(x): `y` | z``, by `Ada`, from #12.", what)
         self.assertIn("| Failed | `Scan \\| the commits` |", what)
         self.assertIn("The run's other jobs", what)
         self.assertIn("- `content-checks / License check`: `success`", what)

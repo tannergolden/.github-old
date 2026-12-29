@@ -253,10 +253,10 @@ jobs:
               subject = (commit.get("message") or "").split("\n")[0][:200]
               what = f"{workflow} failed on {code(branch)} at {at_commit}, in {run_link}."
               if subject:
-                  what += f" The commit is {code(subject)}"
+                  pull = re.search(r" ?\(#(\d+)\)$", subject)
+                  what += f"\n\nThe commit is {code(subject[:pull.start()] if pull else subject)}"
                   author = (commit.get("author") or {}).get("name")
                   what += f", by {code(author)}" if author else ""
-                  pull = re.search(r"\(#(\d+)\)$", subject)
                   what += f", from #{pull[1]}." if pull else "."
               what += "\n\n| Job | Result | Step that failed |\n| :-- | :-- | :-- |\n" + "\n".join(rows)
               fine = [f"- {code(name[:200])}: {code(result)}" for name, result in jobs if name not in failed]
@@ -292,8 +292,8 @@ jobs:
                   "🔁 How Can It Be Reproduced?":
                       f"1. Open {run_link}, and select a job from the table above.\n"
                       "2. Read the log of the step that failed. The end of it is below.\n"
-                      "3. Run the same check on that commit on a branch of your own. If it passes there, or on a "
-                      "re-run, the check may be flaky, which needs a fix too.",
+                      "3. Run the same check on that commit on a branch of your own. A flaky check may pass, and "
+                      "needs a fix too.",
                   "📆 How Often Does It Happen?": "Only once so far",
                   "🔖 Which Version?": version,
                   "⏪ Did It Work Before?": "Yes, in an earlier version" if passed else "I don't know",
@@ -303,11 +303,10 @@ jobs:
                   "📜 Any Error Or Log Output?": "\n\n".join(logs) or "GitHub gave no log. Open the job for it.",
                   "💬 Anything Else?":
                       "- **Link the fix:** put `Closes: #` with this issue's number in its pull request.\n"
-                      "- **This comes before any other work**, as a failed check on a long-lived branch does: whoever "
-                      "merged the change fixes it or reverts it.\n"
+                      "- **This comes before any other work:** whoever merged the change fixes it or reverts it.\n"
                       "- **Each later failure adds a comment here**, with its run and the jobs that failed.\n"
-                      f"- **This issue closes by itself** at the first run that passes on {code(branch)}. A pass "
-                      "only on a re-run leaves it open.\n"
+                      f"- **This issue closes by itself** once {code(branch)} passes. A pass only on a re-run leaves "
+                      "it open.\n"
                       "- **How it works:** [CI Failure](https://github.com/tannergolden/.github/blob/HEAD/docs/"
                       "distribution/CI-Failure.md) says how it finds a failure and what each message means.",
               }
@@ -382,8 +381,8 @@ jobs:
                   for issue in tracking:
                       gh("-X", "POST", f"repos/{repo}/issues/{issue['number']}/comments",
                          "-f", f"body={workflow} passes on {code(branch)} at {at_commit} only on a re-run, attempt {attempt} "
-                               f"of {run_link}. The same commit failed before, so a check may be flaky. "
-                               "A re-run never fixes a failed check, so this issue stays open.")
+                               f"of {run_link}.\n\nThe same commit failed before, so a check may be flaky, and this "
+                               "issue stays open.")
                       sort(issue)
                       print(f"#{issue['number']}: left open, since this commit passes only on a re-run.")
                       kept.append(f"[#{issue['number']}]({server}/{repo}/issues/{issue['number']})")

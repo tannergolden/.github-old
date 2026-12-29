@@ -115,6 +115,15 @@ def misfiled(form, body):
     return found
 
 
+def wrapped(body):
+    """The lines of BODY, the text of an issue a workflow opens, that GitHub would show on a second
+    line at the width of a desktop window: those of over 120 characters, a link counted as its text.
+    A table, a log and a folded part have a width of their own."""
+    text = re.sub(r"^(`{3,}).*?^\1$|^<details>.*?^</details>$", "", body, flags=re.M | re.S)
+    shown = [re.sub(r"\]\([^)]*\)", "]", line) for line in text.splitlines()]
+    return [line for line in shown if len(line) > 120 and not line.startswith("|")]
+
+
 def form_files():
     """Each form's path and the syntax its kind takes: every issue form but config.yml, every
     discussion category form, and the vulnerability report form."""

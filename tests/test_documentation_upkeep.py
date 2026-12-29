@@ -18,7 +18,7 @@ from unittest import mock
 
 import fake_gh
 from fake_api import needs_yq
-from test_forms import misfiled
+from test_forms import misfiled, wrapped
 
 SCRIPT = Path(__file__).resolve().parents[1] / ".github" / "scripts" / "documentation-upkeep.py"
 REPO = "owner/repo"
@@ -1141,6 +1141,7 @@ class Offers(Runs):
                 offer.server, offer.repo = SERVER, REPO
                 body = offer.said(found, "https://github.com/x")
                 self.assertEqual(misfiled("Documentation-Report.yml", body), [])
+                self.assertEqual(wrapped(body), [])
                 for words in (job.stale, job.why, job.cost, job.left, job.doubt):
                     self.assertIn(words, body)
         for labels in ([*index.REPORT_LABELS], ["priority: low"], []):
@@ -1558,12 +1559,12 @@ class RepositoryLinks(Runs):
             ("rules/tree/HEAD/tests", "Nothing is at that path"),
             (
                 "rules/blob/HEAD/docs/A-&-B.md#same-2",
-                "The page is there, but not that heading; the closest is `#same-1`",
+                "The page has no such heading; the closest is `#same-1`",
             ),
-            ("rules/blob/HEAD/docs/A-&-B.md#zzz", "The page is there, but not that heading"),
+            ("rules/blob/HEAD/docs/A-&-B.md#zzz", "The page has no such heading"),
             (
                 "rules/blob/Release/docs/A-&-B.md#same",
-                "It is on `Development`, and waits for the promotion that brings it to `Release`",
+                "It waits for its promotion to `Release`",
             ),
             ("rules/blob/Release/docs/A-&-B.md#zzz", "Nothing is at that path"),
             ("rules/blob/v0.9.0/docs/A-&-B.md", "Nothing is at that path"),
@@ -1573,7 +1574,7 @@ class RepositoryLinks(Runs):
                 [issue] = github.issues
                 self.assertEqual(issue["title"], index.JOBS["repository-links"].issue)
                 at = f"{SERVER}/{REPO}/blob/{github.base}/docs/A.md?plain=1#L3"
-                row = f"| [`docs/A.md`]({at}), line 3 | `{self.HERE}/{link}` | {why} |"
+                row = f"| [`docs/A.md`]({at}), line 3 | `{link}` | {why} |"
                 self.assertIn(row, issue["body"])
                 self.assertIn(row, summary)
                 self.assertIn("1 link to other repositories leads nowhere.", log)
@@ -1615,8 +1616,9 @@ class RepositoryLinks(Runs):
         self.write({"docs/A.md": f"[a]({self.HERE}/gone) [b]({self.HERE}/lost)"})
         self.go(github, job="repository-links")
         [issue] = github.issues
-        self.assertIn("/lost`", issue["body"])
+        self.assertIn("| `lost` |", issue["body"])
         self.assertEqual(misfiled("Documentation-Report.yml", issue["body"]), [])
+        self.assertEqual(wrapped(issue["body"]), [])
         self.assertEqual(issue["labels"], [*index.REPORT_LABELS])
         self.write({"docs/A.md": f"[a]({self.HERE}/rules)"})
         self.go(github, job="repository-links")
@@ -1642,7 +1644,7 @@ class RepositoryLinks(Runs):
             ),
         ):
             _, summary = self.go(github, job="repository-links")
-        self.assertIn("/gone` | No |", summary)
+        self.assertIn("| `gone` | No |", summary)
         self.assertEqual(github.writes(), [])
 
     def test_each_repository_and_page_is_asked_for_once(self):
